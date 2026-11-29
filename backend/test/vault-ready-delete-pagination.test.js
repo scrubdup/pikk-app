@@ -51,7 +51,7 @@ describe('ready-media owner delete + signed-link invalidation', () => {
     const urlA = await call('POST', `/media/${id}/access-url`, { cookie: a.cookie, ip: freshIp() });
     expect(urlA.status).toBe(200);
     const signedPath = urlA.json.url;
-    const before = await SELF.fetch(`https://api.test${signedPath}`, { method: 'GET' });
+    const before = await SELF.fetch(`https://api.test${signedPath}`, { headers: { Cookie: a.cookie } });
     expect(before.status).toBe(200);
 
     const cross = await call('DELETE', `/media/${id}`, { cookie: b.cookie, ip: freshIp() });
@@ -72,7 +72,7 @@ describe('ready-media owner delete + signed-link invalidation', () => {
 
     expect((await call('GET', `/media/${id}`, { cookie: a.cookie, ip: freshIp() })).status).toBe(404);
     expect((await call('POST', `/media/${id}/access-url`, { cookie: a.cookie, ip: freshIp() })).status).toBe(404);
-    const afterSigned = await SELF.fetch(`https://api.test${signedPath}`, { method: 'GET' });
+    const afterSigned = await SELF.fetch(`https://api.test${signedPath}`, { headers: { Cookie: a.cookie } });
     expect(afterSigned.status).toBe(404);
 
     // Unfinished cancel path still distinct — pending not deletable via ready-delete

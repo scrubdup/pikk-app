@@ -40,7 +40,7 @@ export function bindServerUserActions(host) {
       const data = await messagesApi.start(btn.dataset.userMessage);
       navigate('#/messages?t=' + encodeURIComponent(data.conversation.id));
     } catch (err) {
-      toast(err?.code === 'email_unverified' ? 'Verify your email before starting messages' : (err?.message || 'Could not start conversation'));
+      toast(err?.message || 'Could not start conversation');
     }
   }));
 }

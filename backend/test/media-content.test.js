@@ -50,8 +50,13 @@ describe('PIKK Vault slice 2: content + signed URLs', () => {
     expect((await raw(`/media/${fol}/content`, { cookie: b.cookie })).status).toBe(200);
     const ent = await upload(a, { type: 'audio', content_type: 'audio/mpeg', bytes: MP3, access: 'entitled' });
     expect((await raw(`/media/${ent}/content`, { cookie: c.cookie })).status).toBe(404);
-    await env.DB.prepare(`INSERT INTO media_entitlements(media_id,user_id,source,created_at) VALUES (?,?,'grant',?)`).bind(ent, c.id, new Date().toISOString()).run();
+    await env.DB.prepare(`INSERT INTO media_entitlements(media_id,user_id,source,order_id,created_at) VALUES (?,?,'purchase','test-order',?)`).bind(ent, c.id, new Date().toISOString()).run();
     expect((await raw(`/media/${ent}/content`, { cookie: c.cookie })).status).toBe(200);
+    const purchased = await call('POST', `/media/${ent}/access-url?download=1`, { cookie: c.cookie });
+    expect(purchased.status).toBe(200);
+    expect((await raw(purchased.json.url, { cookie: c.cookie })).status).toBe(200);
+    expect((await raw(purchased.json.url, { cookie: b.cookie })).status).toBe(404);
+    expect((await raw(purchased.json.url)).status).toBe(401);
     const pub = await upload(a, { type: 'video', content_type: 'video/mp4', bytes: MP4, access: 'public' });
     const p = await raw(`/media/${pub}/content`, { cookie: c.cookie });
     expect(p.status).toBe(200); expect(p.res.headers.get('Cache-Control')).toBe('private, max-age=300');
@@ -97,7 +102,7 @@ describe('PIKK Vault slice 2: content + signed URLs', () => {
     expect((await call('POST', `/media/${id}/access-url`, { cookie: u.cookie })).status).toBe(404);
   });
 
-  it('signed URL works without a session; expiry and tampering are rejected', async () => {
+  it('private signed URLs require the intended account and reject expiry and tampering', async () => {
     const a = await newUser(); const b = await newUser();
     const id = await upload(a, { type: 'audio', content_type: 'audio/mpeg', bytes: MP3 });
     expect((await call('POST', `/media/${id}/access-url`, { cookie: b.cookie })).status).toBe(404);
@@ -106,7 +111,9 @@ describe('PIKK Vault slice 2: content + signed URLs', () => {
     expect(s.status).toBe(200);
     const ttl = (Date.parse(s.json.expires_at) - Date.now()) / 1000;
     expect(ttl).toBeGreaterThan(290); expect(ttl).toBeLessThanOrEqual(300);
-    const ok = await raw(s.json.url, { headers: { Range: 'bytes=0-9' } });
+    expect((await raw(s.json.url)).status).toBe(401);
+    expect((await raw(s.json.url, { cookie: b.cookie })).status).toBe(404);
+    const ok = await raw(s.json.url, { cookie: a.cookie, headers: { Range: 'bytes=0-9' } });
     expect(ok.status).toBe(206); eq(ok.bytes, MP3.slice(0, 10));
     expect(ok.res.headers.get('Cache-Control')).toBe('private, no-store');
 
@@ -136,9 +143,9 @@ describe('PIKK Vault slice 2: content + signed URLs', () => {
     const id = await upload(a, { type: 'photo', content_type: 'image/jpeg', bytes: JPEG, access: 'followers' });
     await call('POST', '/follows', { cookie: b.cookie, body: { handle: a.handle } });
     const s = await call('POST', `/media/${id}/access-url`, { cookie: b.cookie });
-    expect((await raw(s.json.url)).status).toBe(200);
+    expect((await raw(s.json.url, { cookie: b.cookie })).status).toBe(200);
     await call('POST', '/blocks', { cookie: a.cookie, body: { handle: b.handle } });
-    expect((await raw(s.json.url)).status).toBe(404);
+    expect((await raw(s.json.url, { cookie: b.cookie })).status).toBe(404);
   });
 
   it('downloads are audited (session and signed), plain playback is not', async () => {
@@ -147,7 +154,7 @@ describe('PIKK Vault slice 2: content + signed URLs', () => {
     await raw(`/media/${id}/content`, { cookie: u.cookie });
     await raw(`/media/${id}/content?download=1`, { cookie: u.cookie });
     const s = await call('POST', `/media/${id}/access-url?download=1`, { cookie: u.cookie });
-    const d = await raw(s.json.url);
+    const d = await raw(s.json.url, { cookie: u.cookie });
     expect(d.res.headers.get('Content-Disposition')).toMatch(/^attachment/);
     const rows = await env.DB.prepare(`SELECT actor_id, meta FROM audit_log WHERE action='media.download' AND target=? ORDER BY created_at`).bind(id).all();
     expect(rows.results.length).toBe(2);

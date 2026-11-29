@@ -40,9 +40,11 @@ export function renderMastermind() {
   return shellPage('PIKK Master Mind', `
     <div class="mastermind">
       <header class="row wrap mastermind-head"><img src="${esc(asset('brand/pikk-logo-official.png'))}" alt="PIKK" width="40" height="40" loading="eager"/>
-        <p class="muted">Owner-only, read-only operations view. Every status comes from the server; unknown means unknown.</p></header>
+        <p class="muted">Owner-only operations view.</p></header>
+      <a href="#/owner-emergency">Owner emergency controls and alerts</a>
+      <div id="mastermindAgents"></div>
       <div id="mastermindBody">${stateCard('loading')}</div>
-    </div>`, { badge: 'READ-ONLY' });
+    </div>`);
 }
 
 export async function bindMastermind(root = document) {
@@ -50,4 +52,59 @@ export async function bindMastermind(root = document) {
   if (!el) return;
   const r = await loadOpsSummary(apiBase(import.meta.env || {}));
   el.innerHTML = r.state === 'ok' ? renderPanels(r.summary) : stateCard(r.state);
+  const controls = root.querySelector('#mastermindAgents');
+  if (r.state !== 'ok' || !controls) return;
+  try {
+    const { agents } = await ownerRequest('/admin/ops/agents');
+    controls.innerHTML = `<div class="card"><h3>Agents</h3>${agentButtons(agents)}<p role="status"></p></div>`;
+    bindDisable(controls, '/admin/ops/agents', () => bindMastermind(root));
+  } catch (error) {
+    controls.textContent = error.message;
+  }
+}
+
+async function ownerRequest(path, method = 'GET') {
+  const base = apiBase(import.meta.env || {});
+  if (!base) throw new Error('PIKK API unavailable');
+  const response = await fetch(base + path, { method, credentials: 'include' });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || 'Control unavailable');
+  return result;
+}
+
+function agentButtons(agents) {
+  return agents.map(agent => `<p><button type="button" class="btn danger" data-disable-agent="${esc(agent.id)}" ${agent.disabled_at ? 'disabled' : ''}>${agent.disabled_at ? 'Disabled' : 'Disable'} ${esc(agent.id)}</button></p>`).join('');
+}
+
+function bindDisable(host, endpoint, reload) {
+  host.querySelectorAll('[data-disable-agent]').forEach(button => button.addEventListener('click', async () => {
+    const id = button.dataset.disableAgent;
+    if (!globalThis.confirm('Disable ' + id + '?')) return;
+    button.disabled = true;
+    try {
+      await ownerRequest(endpoint + '/' + encodeURIComponent(id) + '/disable', 'POST');
+      await reload();
+    } catch (error) {
+      host.querySelector('[role=status]').textContent = error.message;
+      button.disabled = false;
+    }
+  }));
+}
+
+export function renderEmergency() {
+  return shellPage('Owner emergency controls', '<div class="card" id="ownerEmergency"><p role="status">Checking owner access…</p></div>');
+}
+
+export async function bindEmergency(root = document) {
+  const host = root.querySelector('#ownerEmergency');
+  if (!host) return;
+  try {
+    const { alerts, agents } = await ownerRequest('/owner/emergency/alerts');
+    host.innerHTML = agentButtons(agents) + `<h3>Owner alerts</h3><ul>${alerts.map(alert =>
+      `<li>${esc(alert.agent_id)} disabled · ${esc(new Date(alert.created_at).toLocaleString())}</li>`
+    ).join('')}</ul><p role="status"></p>`;
+    bindDisable(host, '/owner/emergency/agents', () => bindEmergency(root));
+  } catch (error) {
+    host.querySelector('[role=status]').textContent = error.message;
+  }
 }

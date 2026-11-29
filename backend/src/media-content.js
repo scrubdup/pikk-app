@@ -64,6 +64,7 @@ async function content(env, req, ctx, id) {
   const url = new URL(req.url);
   const { uid, via } = await resolveViewer(env, ctx, url, id);
   const r = await loadViewable(env, id, uid);
+  if (via === 'signature' && r.access_policy !== 'public' && requireAuth(ctx).user.id !== uid) throw notFound();
   if (!env.MEDIA) throw new ApiError(503, 'vault_storage_not_configured', 'Vault storage not configured');
   const size = r.size_bytes;
   const download = url.searchParams.get('download') === '1';

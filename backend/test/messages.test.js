@@ -104,12 +104,46 @@ describe('persistent messages', () => {
     expect(sendAttempt.json.error.code).toBe('blocked');
   });
 
-  it('requires verified email to start or send DMs', async () => {
-    const unverified = await newUser({ verify: false });
-    const b = await newUser();
-    const r = await start(unverified, b.handle);
-    expect(r.status).toBe(403);
-    expect(r.json.error.code).toBe('email_unverified');
+  it('requires a session and persists messages in both directions for unverified users', async () => {
+    async function signIn(handle) {
+      const email = handle + '@example.com';
+      const password = 'local test passphrase 42';
+      const signup = await call('POST', '/auth/signup', {
+        ip: freshIp(), body: { handle, email, password, display_name: handle, gender: 'undisclosed' },
+      });
+      expect(signup.status).toBe(201);
+      const login = await call('POST', '/auth/login', { ip: freshIp(), body: { email, password } });
+      expect(login.status).toBe(200);
+      return { handle, cookie: login.cookie };
+    }
+    const a = await signIn('pikk_tester_01');
+    const b = await signIn('pikk_tester_02');
+    expect((await start({}, b.handle)).status).toBe(401);
+    const first = await start(a, b.handle);
+    expect(first.status).toBe(201);
+    const { id } = first.json.conversation;
+    const reverse = await start(b, a.handle);
+    expect(reverse.status).toBe(200);
+    expect(reverse.json.conversation.id).toBe(id);
+
+    const thread = '/messages/conversations/' + id;
+    for (const sender of [a, b]) {
+      const sent = await call('POST', thread + '/messages', {
+        cookie: sender.cookie, ip: freshIp(), body: { message: 'From ' + sender.handle },
+      });
+      expect(sent.status).toBe(201);
+    }
+    expect((await call('POST', thread + '/messages', {
+      ip: freshIp(), body: { message: 'Anonymous' },
+    })).status).toBe(401);
+
+    for (const reader of [a, b]) {
+      const refreshed = await call('GET', thread, { cookie: reader.cookie, ip: freshIp() });
+      expect(refreshed.status).toBe(200);
+      expect(refreshed.json.messages.map(m => m.body).sort()).toEqual(
+        [a, b].map(sender => 'From ' + sender.handle).sort(),
+      );
+    }
   });
 
   it('tracks persistent unread counts and clears them after mark read', async () => {
