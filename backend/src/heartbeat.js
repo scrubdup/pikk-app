@@ -1,3 +1,4 @@
+import { agentDisabled } from './agents.js';
 import { enqueue, dueJobs, runJob, reclaimExpired } from './jobs.js';
 /**
  * PIKK Master Mind phase 2 (slice 1): durable worker heartbeats.
@@ -51,6 +52,7 @@ export async function runMasterMindScheduled(env, _event, now = () => Date.now()
 }
 
 export async function runScheduled(env, now = () => Date.now()) {
+  if (await agentDisabled(env, 'master-mind')) return { skipped: 'agent_disabled' };
   const t0 = now();
   await reclaimExpired(env, t0); // crashed workers: expired leases become failed attempts before new claims
   await enqueue(env, { kind: DB_CHECK_KIND, key: dbCheckKey(t0), maxAttempts: 3, now: t0 });

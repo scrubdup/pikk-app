@@ -1,3 +1,4 @@
+import { agentRequest, agentControls } from './agents.js';
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
 import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
 import { requirePermission, GRANTABLE_ROLES, OWNER_ROLE } from './permissions.js';
@@ -47,6 +48,12 @@ async function route(req, env, ctx) {
   const { pathname: p } = url; const m = req.method;
   const ip = clientIp(req);
 
+  const authorization = req.headers.get('Authorization') || '';
+  if (authorization.startsWith('Bearer pikk_agent_')) {
+    await rateLimit(env, `ip:${ip}`, 120, 60);
+    return agentRequest(env, req, p, authorization.slice(7));
+  }
+
   if (m === 'POST' && p === '/webhooks/stripe') return stripeWebhook(env, req);
   if (m === 'POST' && p === '/webhooks/age-verification') return ageVerificationWebhook(env, req);
   { const w = m === 'POST' && p.match(/^\/webhooks\/idv\/([a-z]{2,20})$/); if (w) return idvWebhook(env, req, w[1], ip); }
@@ -57,6 +64,9 @@ async function route(req, env, ctx) {
 
   await rateLimit(env, `ip:${ip}`, 120, 60);
   ctx.session = await loadSession(env, req);
+
+  const control = await agentControls(env, req, ctx, p);
+  if (control) return control;
 
   const withCookie = (r) => json(r.status, r.body, { 'Set-Cookie': r.cookie });
 

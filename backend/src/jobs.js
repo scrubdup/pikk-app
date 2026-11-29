@@ -15,15 +15,19 @@ const iso = (ms) => new Date(ms).toISOString();
 export async function enqueue(env, { kind, key, maxAttempts = 3, now = Date.now() }) {
   const t = iso(now);
   await env.DB.prepare(`INSERT INTO jobs(id,kind,idempotency_key,state,attempts,max_attempts,next_run_at,created_at,updated_at)
-      VALUES (?,?,?,'queued',0,?,?,?,?) ON CONFLICT(idempotency_key) DO NOTHING`)
-    .bind(newId('job'), kind, key, maxAttempts, t, t, t).run();
+      SELECT ?,?,?,'queued',0,?,?,?,?
+      WHERE ? <> 'db-check' OR EXISTS (SELECT 1 FROM agent_accounts WHERE id='master-mind' AND disabled_at IS NULL)
+      ON CONFLICT(idempotency_key) DO NOTHING`)
+    .bind(newId('job'), kind, key, maxAttempts, t, t, t, kind).run();
   return env.DB.prepare(`SELECT * FROM jobs WHERE idempotency_key = ?`).bind(key).first();
 }
 
 /** Atomically moves a due queued/failed job to running and counts the attempt. Returns the row or null. */
 export async function claim(env, id, now = Date.now()) {
   return env.DB.prepare(`UPDATE jobs SET state='running', attempts=attempts+1, updated_at=?1
-      WHERE id=?2 AND state IN ('queued','failed') AND next_run_at <= ?1 RETURNING *`).bind(iso(now), id).first();
+      WHERE id=?2 AND state IN ('queued','failed') AND next_run_at <= ?1
+      AND (kind <> 'db-check' OR EXISTS (SELECT 1 FROM agent_accounts WHERE id='master-mind' AND disabled_at IS NULL))
+      RETURNING *`).bind(iso(now), id).first();
 }
 
 /**
