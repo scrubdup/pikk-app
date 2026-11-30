@@ -19,6 +19,7 @@ import social from './routes/social'
 import rooms from './routes/rooms'
 import merch from './routes/merch'
 import ads from './routes/ads'
+import { agents, owner, service } from './routes/agents'
 
 type Bindings = {
   DB: D1Database
@@ -42,10 +43,13 @@ app.use('*', cors({
     return origin
   },
   allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization'],
+  allowHeaders: ['Content-Type', 'Authorization', 'X-Owner-Confirm'],
   credentials: true,
 }))
 
+app.route('/admin/agents', agents)
+app.route('/owner', owner)
+app.route('/agent', service)
 app.route('/health', health)
 app.route('/auth', auth)
 app.route('/admin', admin)
