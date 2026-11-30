@@ -1,0 +1,25 @@
+{
+  "name": "pikk-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-19",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pikk-engine-db",
+      "database_id": "7019f730-4eeb-4f00-b8f1-bd5a034fed6e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "VAULT_BUCKET",
+      "bucket_name": "pikk-vault"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production"
+  }
+}
