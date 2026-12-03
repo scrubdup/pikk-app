@@ -27,4 +27,4 @@ jobs:
           node-version: '24'
       - run: npm ci
       - name: Local Cloudflare Vitest tests (no remote migration)
-        run: npx --no-install vitest run test/interests.test.js test/migration-order.test.js
+        run: npx --no-install vitest run test/interests.test.js test/interest-topics.test.js test/migration-order.test.js test/posts.test.js test/post-engagement.test.js

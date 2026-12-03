@@ -24,6 +24,7 @@ import { idvStatus, startIdv, idvWebhook } from './idv/index.js';
 import { getConsent, postConsent } from './idv/consent.js';
 import { contestRoute } from './contests.js';
 import { interestRoute } from './interests.js';
+import { TOPICS, findInterestTopic } from './interest-topics.js';
 
 const HANDLE = /^[a-zA-Z0-9_]{3,30}$/;
 
@@ -58,6 +59,7 @@ async function route(req, env, ctx) {
 
   await rateLimit(env, `ip:${ip}`, 120, 60);
   ctx.session = await loadSession(env, req);
+  if (m === 'GET' && p === '/interests/topics') return json(200,{topics:TOPICS});
   if (p.startsWith('/interests/')) { const r=await interestRoute(env,req,ctx,m,p); if (r) return r; }
 
   const withCookie = (r) => json(r.status, r.body, { 'Set-Cookie': r.cookie });
@@ -140,6 +142,11 @@ async function route(req, env, ctx) {
 
   if (m === 'GET' && p === '/posts') {
     const s = requireAuth(ctx);
+    const rawTopic = url.searchParams.get('topic');
+    const topic = rawTopic === null ? null : findInterestTopic(rawTopic);
+    if (rawTopic !== null && !topic) throw new ApiError(422, 'invalid_topic', 'Unknown interest topic');
+    const topicSql = topic ? (topic.parent === null ? ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND (it.topic_id=?2 OR it.topic_id LIKE ?3))' : ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND it.topic_id=?2)') : '';
+    const args=topic ? (topic.parent === null ? [s.user.id,topic.id,topic.id+'-%'] : [s.user.id,topic.id]) : [s.user.id];
     const r = await env.DB.prepare(
       `SELECT p.id, p.kind, p.body, p.created_at, p.author_id, u.handle AS author, u.display_name,
               (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id=p.id) AS like_count,
@@ -147,9 +154,9 @@ async function route(req, env, ctx) {
               EXISTS(SELECT 1 FROM post_likes mine WHERE mine.post_id=p.id AND mine.user_id=?1) AS liked_by_me
          FROM posts p JOIN users u ON u.id = p.author_id
         WHERE p.deleted_at IS NULL AND u.banned_at IS NULL
-          AND ${NOT_BLOCKED_SQL('p.author_id')}
+          AND ${NOT_BLOCKED_SQL('p.author_id')}${topicSql}
         ORDER BY p.created_at DESC, p.id DESC LIMIT 100`
-    ).bind(s.user.id).all();
+    ).bind(...args).all();
     return json(200, { posts: r.results });
   }
 
@@ -162,8 +169,12 @@ async function route(req, env, ctx) {
     if (!['text', 'link'].includes(kind)) throw new ApiError(422, 'validation_failed', 'Invalid input', { kind: 'text or link (media upload not yet supported)' });
     const body = requireString(b, 'body', { max: 5000 });
     const id = newId('pst');
-    await env.DB.prepare(`INSERT INTO posts(id,author_id,kind,body,created_at) VALUES (?,?,?,?,?)`).bind(id, s.user.id, kind, body, new Date().toISOString()).run();
-    return json(201, { post: { id, kind, body, author: s.user.handle } });
+    const topic = b.topic === undefined ? null : findInterestTopic(b.topic);
+    if (b.topic !== undefined && (!topic || kind !== 'text')) throw new ApiError(422,'invalid_topic','Select a valid topic for a text post');
+    const insert = env.DB.prepare(`INSERT INTO posts(id,author_id,kind,body,created_at) VALUES (?,?,?,?,?)`).bind(id, s.user.id, kind, body, new Date().toISOString());
+    if (topic) await env.DB.batch([insert,env.DB.prepare('INSERT INTO post_interest_topics(post_id,topic_id) VALUES (?,?)').bind(id,topic.id)]);
+    else await insert.run();
+    return json(201, { post: { id, kind, body, author: s.user.handle, ...(topic?{topic:topic.id}:{}) } });
   }
 
   if (m === 'POST' && (p === '/follows' || p === '/blocks')) {

@@ -102,6 +102,7 @@ import { renderPikkShop, bindPikkShop } from './pages/pikk-shop.js';
 import { renderSpotlight, bindSpotlight } from './pages/spotlight.js';
 import { renderConnect, bindConnect } from './pages/connect.js';
 import { renderInterests, bindInterests } from './pages/interests.js';
+import { renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
 import { renderCommunities, bindCommunities } from './pages/communities.js';
 import { renderShorts, bindShorts } from './pages/shorts.js';
 import { renderBlockWars, bindBlockWars } from './pages/blockwars.js';
@@ -209,6 +210,7 @@ const ROUTES = {
   '/clips': { render: renderShorts, bind: bindShorts },
   '/connect': { render: renderConnect, bind: bindConnect },
   '/interests': { render: renderInterests, bind: bindInterests },
+  '/topics': { render: renderTopicPosts, bind: bindTopicPosts },
   '/blockwars': { render: renderBlockWars, bind: bindBlockWars },
   '/games': { render: renderGames, bind: bindGames },
   '/dating': { render: renderDating, bind: bindDating },

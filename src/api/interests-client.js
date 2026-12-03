@@ -11,6 +11,7 @@ async function request(path,{method='GET',body,signal}={}){
 }
 export const interestApi={
   interestCatalog:signal=>request('/interests/catalog',{signal}),
+  topics:signal=>request('/interests/topics',{signal}),
   myInterests:signal=>request('/interests/me',{signal}),
   saveInterests:(interests,signal)=>request('/interests/me',{method:'PUT',body:{interests},signal}),
 };

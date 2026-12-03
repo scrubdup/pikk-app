@@ -14,6 +14,8 @@ async function request(path,{method='GET',body}={}){
 }
 export const postsApi={
   discover:()=>request('/posts'),
+  discoverTopic:(topic)=>request('/posts?topic='+encodeURIComponent(topic)),
+  createTopicText:(topic,body)=>request('/posts',{method:'POST',body:{kind:'text',topic,body}}),
   following:()=>request('/feed'),
   createText:(body)=>request('/posts',{method:'POST',body:{kind:'text',body}}),
   user:(handle)=>request('/users/'+encodeURIComponent(String(handle||'').replace(/^@/,''))),
