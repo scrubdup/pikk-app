@@ -19,3 +19,8 @@ Source: owner-supplied 47-document PIKK Master Development Ecosystem ZIP. Review
 - Clear with PUT {"interests":[]}. No profile publication, inferred sensitive attributes, external account or game integrations.
 - Node 24 local SQLite integration tests: `node --test backend/tests/interest-preferences.test.mjs` (3 tests). Hono integration/build, Cloudflare migration and published multi-account acceptance still pending. Merge only after reviewing competing migration numbers and CI; no remote migration or production deployment from this branch.
 - Deferred owner projects: PIKK Local, external integrations, Eats, Delivery and Rides; local classifieds distinct.
+
+## Frontend follow-up
+- Connect has a single My interests shortcut to a separate route. Existing global navigation/branding are untouched.
+- Fetch catalog and account selection through the real API; save and clear explicitly. No local/demo fallback, no simulated success. Personalized feeds remain pending.
+- Local backend and frontend helper/wiring checks: 6 tests passed; DOM runtime, full Worker/Vite build and published multi-account verification remain pending.
