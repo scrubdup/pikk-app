@@ -2,5 +2,6 @@
   "_comment": "Reserved migration numbers for PRs not yet merged. Changes need owner/reviewer approval (see backend/README.md 'Migration numbering'). Remove an entry in the same PR that adds its .sql file.",
   "0016": "membership_billing (backend/migrations-pending/, LOCAL ONLY, pending owner approval)",
   "0017": "interest_preferences (backend/migrations-pending/, LOCAL ONLY, pending approval)",
-  "0018": "post_interest_topics (backend/migrations-pending/, LOCAL ONLY, pending approval)"
+  "0018": "post_interest_topics (backend/migrations-pending/, LOCAL ONLY, pending approval)",
+  "0019": "post_bookmarks (backend/migrations-pending/, LOCAL ONLY, pending approval)"
 }

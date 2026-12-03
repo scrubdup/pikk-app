@@ -12,7 +12,7 @@ export function renderTopicPosts(){
     <p class="kicker">PIKK CONNECT · INTERESTS</p>
     <h2>Find the conversation</h2>
     <p>Browse interests and gaming genres. Discuss games; third-party games are not playable inside PIKK.</p>
-    <div class="row wrap" style="gap:8px;margin:12px 0"><a class="btn primary" href="#/topics?feed=personalized">My interest feed</a><a class="btn ghost" href="#/topics">Browse topics</a></div>
+    <div class="row wrap" style="gap:8px;margin:12px 0"><a class="btn primary" href="#/topics?feed=personalized">My interest feed</a><a class="btn ghost" href="#/topics">Browse topics</a><a class="btn ghost" href="#/topics?feed=saved">Saved posts</a></div>
     <label for="topicChoice">Discussion topic</label>
     <select id="topicChoice" disabled></select>
     <p id="topicStatus" role="status" aria-live="polite">Loading topics…</p>
@@ -29,7 +29,7 @@ export function renderTopicPosts(){
 export function bindTopicPosts(root, clients={interests:interestApi,posts:postsApi,safety:safetyApi}){
  const panel=root.querySelector('#pikkTopicDiscussions');if(!panel)return;
  const choice=panel.querySelector('#topicChoice'),status=panel.querySelector('#topicStatus'),feed=panel.querySelector('#topicFeed'),form=panel.querySelector('#topicCompose'),sign=panel.querySelector('#topicSignIn');
- const authGen=currentAuthGeneration(); const personalized=getRoute().query.feed==='personalized'; let topics=[],generation=0,busy=false;
+ const authGen=currentAuthGeneration(); const personalized=getRoute().query.feed==='personalized', saved=getRoute().query.feed==='saved'; let topics=[],generation=0,busy=false;
  const alive=v=>panel.isConnected&&v===generation&&isAuthGenerationCurrent(authGen);
  const error=e=>{
   status.textContent=e?.status===401?'Sign in to read and participate.': e?.code==='email_unverified'?'Verify your email before posting.':'Request failed. Please retry.';
@@ -43,28 +43,29 @@ export function bindTopicPosts(root, clients={interests:interestApi,posts:postsA
    <div class="row wrap" style="gap:8px">
     <button type="button" class="btn ghost" data-action="like" data-liked="${Number(p.liked_by_me)?1:0}">${Number(p.liked_by_me)?'Unlike':'Like'} · ${Number(p.like_count)||0}</button>
     <button type="button" class="btn ghost" data-action="comments">Comments · ${Number(p.comment_count)||0}</button>
+    <button type="button" class="btn ghost" data-action="bookmark" data-saved="${Number(p.bookmarked_by_me)?1:0}">${Number(p.bookmarked_by_me)?'Unsave':'Save'}</button>
     <button type="button" class="btn ghost" data-action="report">Report</button>
    </div>
    <div class="topic-comments" hidden><div class="topic-comment-list"></div><form class="topic-comment-form"><label>Comment <input name="body" required maxlength="2000"></label><button class="btn ghost" type="submit">Send</button></form></div>
    <form class="topic-report-form" hidden><label>Report reason <select name="category">${REPORT_CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c.replaceAll('_',' '))}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Submit report</button></form>
-  </article>`).join('') : personalized ? '<p class="muted">No posts match your saved interests yet. <a href="#/interests">Choose interests</a> or <a href="#/topics">browse topics</a>.</p>' : '<p class="muted">No posts in this topic yet. Start the conversation.</p>';
+  </article>`).join('') : saved ? '<p class="muted">No accessible saved posts yet.</p>' : personalized ? '<p class="muted">No posts match your saved interests yet. <a href="#/interests">Choose interests</a> or <a href="#/topics">browse topics</a>.</p>' : '<p class="muted">No posts in this topic yet. Start the conversation.</p>';
  }
  async function load(){
   const v=++generation;feed.replaceChildren();form.hidden=true;status.textContent='Loading posts…';
-  try{const data=await (personalized ? clients.posts.myInterestFeed() : clients.posts.discoverTopic(choice.value));if(!alive(v))return;
-   if(!Array.isArray(data?.posts))throw new Error();draw(data.posts);form.hidden=personalized;sign.hidden=true;status.textContent=personalized?'Latest posts matching your saved interests.':'Showing latest posts in this topic.';
+  try{const data=await (saved ? clients.posts.savedPosts() : personalized ? clients.posts.myInterestFeed() : clients.posts.discoverTopic(choice.value));if(!alive(v))return;
+   if(!Array.isArray(data?.posts))throw new Error();draw(data.posts);form.hidden=personalized||saved;sign.hidden=true;status.textContent=saved?'Your private saved posts.':personalized?'Latest posts matching your saved interests.':'Showing latest posts in this topic.';
   }catch(e){if(alive(v))error(e)}
  }
  async function init(){
   const v=++generation;
-  if(personalized){choice.hidden=true;panel.querySelector('label[for="topicChoice"]').hidden=true;await load();return}
+  if(personalized||saved){choice.hidden=true;panel.querySelector('label[for="topicChoice"]').hidden=true;await load();return}
   try{topics=normalizeTopics(await clients.interests.topics());if(!alive(v))return;
    choice.innerHTML=topics.map(t=>`<option value="${esc(t.id)}">${t.parent?' — ':''}${esc(t.label)}</option>`).join('');
    choice.value=pickTopic(topics,getRoute().query.topic);choice.disabled=false;await load();
   }catch(e){if(alive(v))error(e)}
  }
  choice.addEventListener('change',()=>{if(isAuthGenerationCurrent(authGen))navigate('#/topics?topic='+encodeURIComponent(choice.value))});
- form.addEventListener('submit',async e=>{e.preventDefault();if(personalized||busy||!isAuthGenerationCurrent(authGen)||form.hidden)return;
+ form.addEventListener('submit',async e=>{e.preventDefault();if(personalized||saved||busy||!isAuthGenerationCurrent(authGen)||form.hidden)return;
   const body=panel.querySelector('#topicBody'), text=body.value.trim(),topic=choice.value,v=generation;if(!text)return;
   busy=true;form.querySelector('button').disabled=true;
   try{await clients.posts.createTopicText(topic,text);if(alive(v)){body.value='';await load()}}catch(err){if(alive(v))error(err)}finally{busy=false;form.querySelector('button').disabled=false}
@@ -74,6 +75,7 @@ export function bindTopicPosts(root, clients={interests:interestApi,posts:postsA
   const v=generation,id=post.dataset.id,action=btn.dataset.action;btn.disabled=true;
   try{
    if(action==='like'){await (btn.dataset.liked==='1'?clients.posts.unlike(id):clients.posts.like(id));if(alive(v))await load()}
+   if(action==='bookmark'){await (btn.dataset.saved==='1'?clients.posts.unbookmark(id):clients.posts.bookmark(id));if(alive(v))await load()}
    if(action==='report')post.querySelector('.topic-report-form').hidden=!post.querySelector('.topic-report-form').hidden;
    if(action==='comments'){const box=post.querySelector('.topic-comments');box.hidden=!box.hidden;if(!box.hidden){const d=await clients.posts.comments(id);if(alive(v)&&post.isConnected)box.querySelector('.topic-comment-list').innerHTML=(d.comments||[]).map(c=>`<p><strong>@${esc(c.author||'member')}</strong> ${esc(c.body)}</p>`).join('')||'<p>No comments yet.</p>'}}
   }catch(err){if(alive(v))error(err)}finally{btn.disabled=false}
