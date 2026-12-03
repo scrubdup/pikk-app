@@ -1,0 +1,41 @@
+name: PIKK Interest Expansion QA (no deploy)
+on:
+  push:
+    branches: [review/interest-preferences-20261203]
+  pull_request:
+    branches: [master]
+    paths:
+      - 'backend/src/lib/interests.ts'
+      - 'backend/src/routes/interests.ts'
+      - 'backend/migrations/*interest*'
+      - 'src/pages/interests.js'
+      - 'src/lib/interest-preferences.js'
+      - 'tests/pikk-interest-preferences-ui.test.mjs'
+      - '.github/workflows/pikk-interest-expansion-qa.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci
+      - name: Run frontend regression suite
+        run: npm test
+      - name: Build frontend (no publish)
+        run: npm run build
+      - name: Test interest preferences with local SQLite
+        run: node --test backend/tests/interest-preferences.test.mjs
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Compile Worker in dry run (no deploy or migrations)
+        working-directory: backend
+        run: npx --no-install wrangler deploy --dry-run --config wrangler.toml --outdir /tmp/pikk-interest-worker-build
