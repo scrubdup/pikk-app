@@ -15,6 +15,7 @@ async function request(path,{method='GET',body}={}){
 export const postsApi={
   discover:()=>request('/posts'),
   discoverTopic:(topic)=>request('/posts?topic='+encodeURIComponent(topic)),
+  myInterestFeed:()=>request('/posts?interests=1'),
   createTopicText:(topic,body)=>request('/posts',{method:'POST',body:{kind:'text',topic,body}}),
   following:()=>request('/feed'),
   createText:(body)=>request('/posts',{method:'POST',body:{kind:'text',body}}),

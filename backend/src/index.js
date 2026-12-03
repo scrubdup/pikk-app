@@ -143,9 +143,17 @@ async function route(req, env, ctx) {
   if (m === 'GET' && p === '/posts') {
     const s = requireAuth(ctx);
     const rawTopic = url.searchParams.get('topic');
+    const rawInterestFeed = url.searchParams.get('interests');
+    const personalized = rawInterestFeed === '1';
+    if (rawInterestFeed !== null && (!personalized || rawTopic !== null)) throw new ApiError(422,'invalid_feed','Choose either a topic or the interest feed');
+    if (personalized) requireActive(ctx);
     const topic = rawTopic === null ? null : findInterestTopic(rawTopic);
     if (rawTopic !== null && !topic) throw new ApiError(422, 'invalid_topic', 'Unknown interest topic');
-    const topicSql = topic ? (topic.parent === null ? ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND (it.topic_id=?2 OR it.topic_id LIKE ?3))' : ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND it.topic_id=?2)') : '';
+    const topicSql = personalized ? ` AND EXISTS (
+      SELECT 1 FROM post_interest_topics it JOIN user_interest_preferences pref ON pref.user_id=?1
+      JOIN json_each(pref.interests_json) selected
+      WHERE it.post_id=p.id AND (it.topic_id=selected.value OR it.topic_id LIKE selected.value || '-%')
+    )` : topic ? (topic.parent === null ? ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND (it.topic_id=?2 OR it.topic_id LIKE ?3))' : ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND it.topic_id=?2)') : '';
     const args=topic ? (topic.parent === null ? [s.user.id,topic.id,topic.id+'-%'] : [s.user.id,topic.id]) : [s.user.id];
     const r = await env.DB.prepare(
       `SELECT p.id, p.kind, p.body, p.created_at, p.author_id, u.handle AS author, u.display_name,

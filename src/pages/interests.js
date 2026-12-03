@@ -8,7 +8,7 @@ export function renderInterests() {
     <section class="card" id="pikkInterests" aria-label="Private interest preferences">
       <p class="kicker">PIKK CONNECT · DISCOVERY</p>
       <h2>What are you into?</h2>
-      <p>Choose the topics you want to follow. Your choices are private, optional and saved to your account. Browse topic discussions separately; automatic personalized ranking is not active yet.</p>
+      <p>Choose the topics you want to follow. Your choices are private, optional and saved to your account. Your interest feed shows recent posts matching your selections.</p>
       <p id="interestStatus" role="status" aria-live="polite">Loading your preferences…</p>
       <a href="#/profile" class="btn ghost" id="interestSignIn" hidden>Sign in to PIKK</a>
       <button class="btn ghost" type="button" id="interestRetry" hidden>Try again</button>
@@ -23,7 +23,8 @@ export function renderInterests() {
           <button class="btn ghost" type="button" id="interestClear">Clear all</button>
         </div>
       </form>
-      <a class="btn primary" href="#/topics" style="margin-top:12px">Browse topic discussions</a>
+      <a class="btn primary" href="#/topics?feed=personalized" style="margin-top:12px">My interest feed</a>
+      <a class="btn ghost" href="#/topics">Browse topic discussions</a>
       <a class="btn ghost" href="#/connect" style="margin-top:12px">Back to Connect</a>
     </section>
   `)

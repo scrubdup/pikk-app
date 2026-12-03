@@ -12,6 +12,7 @@ export function renderTopicPosts(){
     <p class="kicker">PIKK CONNECT · INTERESTS</p>
     <h2>Find the conversation</h2>
     <p>Browse interests and gaming genres. Discuss games; third-party games are not playable inside PIKK.</p>
+    <div class="row wrap" style="gap:8px;margin:12px 0"><a class="btn primary" href="#/topics?feed=personalized">My interest feed</a><a class="btn ghost" href="#/topics">Browse topics</a></div>
     <label for="topicChoice">Discussion topic</label>
     <select id="topicChoice" disabled></select>
     <p id="topicStatus" role="status" aria-live="polite">Loading topics…</p>
@@ -28,7 +29,7 @@ export function renderTopicPosts(){
 export function bindTopicPosts(root, clients={interests:interestApi,posts:postsApi,safety:safetyApi}){
  const panel=root.querySelector('#pikkTopicDiscussions');if(!panel)return;
  const choice=panel.querySelector('#topicChoice'),status=panel.querySelector('#topicStatus'),feed=panel.querySelector('#topicFeed'),form=panel.querySelector('#topicCompose'),sign=panel.querySelector('#topicSignIn');
- const authGen=currentAuthGeneration(); let topics=[],generation=0,busy=false;
+ const authGen=currentAuthGeneration(); const personalized=getRoute().query.feed==='personalized'; let topics=[],generation=0,busy=false;
  const alive=v=>panel.isConnected&&v===generation&&isAuthGenerationCurrent(authGen);
  const error=e=>{
   status.textContent=e?.status===401?'Sign in to read and participate.': e?.code==='email_unverified'?'Verify your email before posting.':'Request failed. Please retry.';
@@ -46,23 +47,24 @@ export function bindTopicPosts(root, clients={interests:interestApi,posts:postsA
    </div>
    <div class="topic-comments" hidden><div class="topic-comment-list"></div><form class="topic-comment-form"><label>Comment <input name="body" required maxlength="2000"></label><button class="btn ghost" type="submit">Send</button></form></div>
    <form class="topic-report-form" hidden><label>Report reason <select name="category">${REPORT_CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c.replaceAll('_',' '))}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Submit report</button></form>
-  </article>`).join(''):'<p class="muted">No posts in this topic yet. Start the conversation.</p>';
+  </article>`).join('') : personalized ? '<p class="muted">No posts match your saved interests yet. <a href="#/interests">Choose interests</a> or <a href="#/topics">browse topics</a>.</p>' : '<p class="muted">No posts in this topic yet. Start the conversation.</p>';
  }
  async function load(){
   const v=++generation;feed.replaceChildren();form.hidden=true;status.textContent='Loading posts…';
-  try{const data=await clients.posts.discoverTopic(choice.value);if(!alive(v))return;
-   if(!Array.isArray(data?.posts))throw new Error();draw(data.posts);form.hidden=false;sign.hidden=true;status.textContent='Showing latest posts in this topic.';
+  try{const data=await (personalized ? clients.posts.myInterestFeed() : clients.posts.discoverTopic(choice.value));if(!alive(v))return;
+   if(!Array.isArray(data?.posts))throw new Error();draw(data.posts);form.hidden=personalized;sign.hidden=true;status.textContent=personalized?'Latest posts matching your saved interests.':'Showing latest posts in this topic.';
   }catch(e){if(alive(v))error(e)}
  }
  async function init(){
   const v=++generation;
+  if(personalized){choice.hidden=true;panel.querySelector('label[for="topicChoice"]').hidden=true;await load();return}
   try{topics=normalizeTopics(await clients.interests.topics());if(!alive(v))return;
    choice.innerHTML=topics.map(t=>`<option value="${esc(t.id)}">${t.parent?' — ':''}${esc(t.label)}</option>`).join('');
    choice.value=pickTopic(topics,getRoute().query.topic);choice.disabled=false;await load();
   }catch(e){if(alive(v))error(e)}
  }
  choice.addEventListener('change',()=>{if(isAuthGenerationCurrent(authGen))navigate('#/topics?topic='+encodeURIComponent(choice.value))});
- form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!isAuthGenerationCurrent(authGen)||form.hidden)return;
+ form.addEventListener('submit',async e=>{e.preventDefault();if(personalized||busy||!isAuthGenerationCurrent(authGen)||form.hidden)return;
   const body=panel.querySelector('#topicBody'), text=body.value.trim(),topic=choice.value,v=generation;if(!text)return;
   busy=true;form.querySelector('button').disabled=true;
   try{await clients.posts.createTopicText(topic,text);if(alive(v)){body.value='';await load()}}catch(err){if(alive(v))error(err)}finally{busy=false;form.querySelector('button').disabled=false}
