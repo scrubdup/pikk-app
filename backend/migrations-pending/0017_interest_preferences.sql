@@ -1,0 +1,6 @@
+-- LOCAL ONLY pending owner/reviewer approval. Main schema uses TEXT user IDs.
+CREATE TABLE IF NOT EXISTS user_interest_preferences (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  interests_json TEXT NOT NULL CHECK(length(interests_json)<=4096 AND json_valid(interests_json) AND json_type(interests_json)='array'),
+  updated_at TEXT NOT NULL
+);

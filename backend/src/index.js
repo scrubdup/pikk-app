@@ -23,6 +23,7 @@ import { supportRoute } from './tickets.js';
 import { idvStatus, startIdv, idvWebhook } from './idv/index.js';
 import { getConsent, postConsent } from './idv/consent.js';
 import { contestRoute } from './contests.js';
+import { interestRoute } from './interests.js';
 
 const HANDLE = /^[a-zA-Z0-9_]{3,30}$/;
 
@@ -57,6 +58,7 @@ async function route(req, env, ctx) {
 
   await rateLimit(env, `ip:${ip}`, 120, 60);
   ctx.session = await loadSession(env, req);
+  if (p.startsWith('/interests/')) { const r=await interestRoute(env,req,ctx,m,p); if (r) return r; }
 
   const withCookie = (r) => json(r.status, r.body, { 'Set-Cookie': r.cookie });
 
