@@ -17,8 +17,7 @@ test('Connect category menu has one clearly named Communities destination', () =
 
 test('Connect cleanup preserves existing navigation and honest preview labels', () => {
   const items = SECTION_MENU_ITEMS.connect;
-  for (const href of ['#/connect', '#/messages', '#/explore', '#/live',
-    '#/connect#connect-random-chat', '#/connect#connect-multistream']) {
+  for (const href of ['#/connect', '#/messages', '#/directory', '#/topics', '#/interests', '#/connect#connect-random-chat']) {
     assert.ok(items.some(item => item.href === href), href);
   }
   assert.match(items.find(item => item.title === 'Random Chat')?.detail || '', /Preview only/);

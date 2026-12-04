@@ -16,7 +16,7 @@ test('Promote page lists every promotable group with the existing tiers and hone
 });
 test('every Promote drawer entry resolves to an existing #/promote section', () => {
   const g = drawerGroups(); const i = g.findIndex((x) => x.id === 'promote');
-  assert.equal(i, 8, 'after the 7 tab groups, before utilities'); assert.equal(g[i + 1].label, 'Explore');
+  assert.equal(i, 8, 'after the 7 tab groups, before utilities'); assert.equal(g[i + 1].label, 'PIKK Directory · All Sections');
   assert.equal(g[i].links.length, PROMOTE_SECTIONS.length);
   for (const l of g[i].links) { const s = l.href.match(/^#\/promote\?s=([\w-]+)$/)[1]; assert.ok(html.includes(`id="promote-${s}"`), l.href); }
 });

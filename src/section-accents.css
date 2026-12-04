@@ -17,3 +17,12 @@ html body :is(#app,#sideNav,#pikkConnectMenu) a[href]:is([href="#/girl-talk"],[h
 html body #app #pikkGirlTalk .girl-category summary{padding:8px 14px;border-radius:999px;}
 html body #app #pikkGirlTalk .girl-category[open] summary{outline:2px solid var(--pikk-special-edge);outline-offset:2px;}
 #pikkMoneyWatch .money-kicker{color:var(--pikk-special-edge);}
+
+/* Existing palette and shape, grouped navigation only. */
+#sideNav .drawer-subheading{font-size:12px;font-weight:700;color:#c0c6cf;margin:14px 8px 4px;line-height:1.35;}
+.pikk-create-overlay:not(#pikkCreateMenu) .pikk-create-sheet{max-height:min(88dvh,850px);overflow-y:auto;overscroll-behavior:contain;}
+.pikk-create-overlay:not(#pikkCreateMenu) .pikk-create-menu-group{margin:12px 0 20px;}
+.pikk-create-overlay:not(#pikkCreateMenu) .pikk-create-menu-group h3{font-size:13px;font-weight:800;letter-spacing:.04em;margin:0 0 10px;color:#c0c6cf;}
+#pikkDirectory .directory-heading{font-size:18px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;}
+#pikkDirectory .directory-subgroup{margin:16px 0;}
+#pikkDirectory .directory-subgroup h3{font-size:14px;margin:0 0 8px;color:#c0c6cf;}
