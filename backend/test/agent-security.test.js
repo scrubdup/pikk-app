@@ -9,7 +9,7 @@ it('separates verified owner controls from narrowly scoped, expiring agent crede
   const issue=async(id)=>call('POST','/admin/agents/'+id+'/issue',opts);
   expect((await call('GET','/admin/agents')).status).toBe(401);
   expect((await call('GET','/admin/agents',{cookie:admin.cookie})).status).toBe(403);
-  const before=await call('GET','/admin/agents',opts);
+  const before=await call('GET','/admin/agents',{cookie:owner.cookie});
   expect(before.status).toBe(200); expect(before.json.agents.length).toBe(11);
   expect(before.json.agents.every(a=>a.enabled===0)).toBe(true);
   const a=await issue('ai-support'), b=await issue('shield');
