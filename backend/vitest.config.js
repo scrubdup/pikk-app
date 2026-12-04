@@ -17,6 +17,7 @@ export default defineConfig(async () => {
         bindings: {
           // PIKK Vault (test-only key; kept at the top so it never touches lines other PRs append to).
           VAULT_SIGNING_KEY: 'vault_local_test_only_not_a_real_signing_key_0123456789',
+          AGENT_SECURITY_ENABLED: 'true', // local tests only
           TEST_MIGRATIONS: migrations,
           TEST_PENDING_MIGRATIONS: pendingMigrations,
           EXPOSE_VERIFY_TOKEN: 'true',
