@@ -1,6 +1,7 @@
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
 import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
 import { requirePermission, GRANTABLE_ROLES, OWNER_ROLE } from './permissions.js';
+import { agentSecurityRoute } from './agent-security.js';
 import { opsSummary } from './ops.js';
 import { bootstrapOwner } from './bootstrap.js';
 import { runMasterMindScheduled } from './heartbeat.js';
@@ -61,6 +62,7 @@ async function route(req, env, ctx) {
 
   await rateLimit(env, `ip:${ip}`, 120, 60);
   ctx.session = await loadSession(env, req);
+  if (p.startsWith('/admin/agents') || p.startsWith('/agent/capabilities/')) return agentSecurityRoute(env, req, ctx, m, p);
   if (m === 'GET' && p === '/interests/topics') return json(200,{topics:TOPICS});
   if (p.startsWith('/mens-room/') || p.startsWith('/api/mens-room/')) { const r=await mensRoomRoute(env,ctx,m,p); if (r) return r; }
   if (p.startsWith('/girl-talk/') || p.startsWith('/api/girl-talk/')) { const r=await girlTalkRoute(env,ctx,m,p); if (r) return r; }
