@@ -43,10 +43,10 @@ it('separates verified owner controls from narrowly scoped, expiring agent crede
 });
 
 it('isolates agent work and cancels queued/running work on rotation, disable or global stop',async()=>{
-  const owner=await newUser(); await grantRole(owner.id,'owner');
+  const owner=await newUser(); await env.DB.prepare("DELETE FROM user_roles WHERE role='owner'").run(); await grantRole(owner.id,'owner');
   const ctl=(path,body={})=>call('POST','/admin/agents/'+path,{cookie:owner.cookie,body});
-  const token=async id=>(await ctl(id+'/issue')).json.token;
-  const job=async id=>(await ctl(id+'/enqueue')).json.job_id;
+  const token=async id=>{const r=await ctl(id+'/issue');expect(r.status).toBe(200);return r.json.token;};
+  const job=async id=>{const r=await ctl(id+'/enqueue');expect(r.status).toBe(201);return r.json.job_id;};
   const head=t=>({Authorization:'Bearer '+t});
   const act=(id,action,t)=>call('POST','/agent/jobs/'+id+'/'+action,{headers:head(t),body:{}});
   const a=await token('ai-support'), b=await token('shield');
