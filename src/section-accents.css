@@ -1,0 +1,19 @@
+/* Ordinary directory entries use the existing .btn ghost palette and styling. */
+#pikkDirectory .directory-grid, #pikkMoneyWatch .directory-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;}
+@media(min-width:700px){#pikkDirectory .directory-grid,#pikkMoneyWatch .directory-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+#pikkDirectory .directory-group {margin:14px 0;}
+#pikkDirectory .directory-tile,#pikkMoneyWatch .directory-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;white-space:normal;overflow-wrap:anywhere;text-align:center;min-height:84px;padding:12px;}
+#pikkDirectory .directory-tile small,#pikkMoneyWatch .directory-tile small{font-size:12px;line-height:1.35;color:inherit;font-weight:400;}
+#pikkDirectory .directory-planned,#pikkMoneyWatch .directory-planned{cursor:default;opacity:.67;}
+/* Two explicit exceptions, only the named entry links and their own page controls. */
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href="#/girl-talk"], html body #app #pikkGirlTalk { --pikk-special-fill:#be185d; --pikk-special-edge:#f9a8d4; }
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href="#/money-watch"], html body #app #pikkMoneyWatch { --pikk-special-fill:#166534; --pikk-special-edge:#86efac; }
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href]:is([href="#/girl-talk"],[href="#/money-watch"]), html body #app #pikkGirlTalk :is(.girl-action,.girl-category summary), html body #app #pikkMoneyWatch .money-action {
+  color:white!important;background:var(--pikk-special-fill)!important;border:1px solid var(--pikk-special-edge)!important;box-shadow:0 0 0 1px var(--pikk-special-edge)!important;min-height:44px;outline-color:var(--pikk-special-edge)!important;
+}
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href]:is([href="#/girl-talk"],[href="#/money-watch"]):focus-visible, html body #app #pikkGirlTalk :is(.girl-action,.girl-category summary):focus-visible, html body #app #pikkMoneyWatch .money-action:focus-visible {outline:3px solid var(--pikk-special-edge)!important;outline-offset:3px;}
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href]:is([href="#/girl-talk"],[href="#/money-watch"]) .pikk-menu-icon {color:white!important;filter:none!important;}
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href]:is([href="#/girl-talk"],[href="#/money-watch"]) svg [stroke]:not([stroke="none"]) {stroke:currentColor!important;}
+html body #app #pikkGirlTalk .girl-category summary{padding:8px 14px;border-radius:999px;}
+html body #app #pikkGirlTalk .girl-category[open] summary{outline:2px solid var(--pikk-special-edge);outline-offset:2px;}
+#pikkMoneyWatch .money-kicker{color:var(--pikk-special-edge);}

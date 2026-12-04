@@ -68,6 +68,7 @@ import './pikk-polish-profile.css';
 import './pikk-t422u.css';
 import './pikk-chips.css';
 import './pikk-splash.css';
+import './section-accents.css';
 import { renderMusic, bindMusic } from './pages/music.js';
 import { renderAIArtists, bindAIArtists } from './pages/ai-artists.js';
 import { renderShield, bindShield } from './pages/shield.js';
@@ -103,6 +104,8 @@ import { renderSpotlight, bindSpotlight } from './pages/spotlight.js';
 import { renderConnect, bindConnect } from './pages/connect.js';
 import { renderInterests, bindInterests } from './pages/interests.js';
 import { renderGirlTalk, bindGirlTalk } from './pages/girl-talk.js';
+import { renderDirectory } from './pages/directory.js';
+import { renderMoneyWatch } from './pages/money-watch.js';
 import { renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
 import { renderCommunities, bindCommunities } from './pages/communities.js';
 import { renderShorts, bindShorts } from './pages/shorts.js';
@@ -210,6 +213,8 @@ const ROUTES = {
   '/shorts': { render: renderShorts, bind: bindShorts },
   '/clips': { render: renderShorts, bind: bindShorts },
   '/connect': { render: renderConnect, bind: bindConnect },
+  '/directory': { render: renderDirectory },
+  '/money-watch': { render: renderMoneyWatch },
   '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },
   '/interests': { render: renderInterests, bind: bindInterests },
   '/topics': { render: renderTopicPosts, bind: bindTopicPosts },

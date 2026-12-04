@@ -29,8 +29,10 @@ function walk(dir) {
 // Owner's Dec 3 update permits only Girl Talk's scoped accents, not a global palette change.
 const girlTalkAccents = new Set(['#f9a8d4','#be185d','#ec4899']);
 function scopedGirlTalkAccent(f,src,index,color) {
-  if (!f.endsWith('/src/pages/girl-talk.js') || !girlTalkAccents.has(color.toLowerCase())) return false;
+  if (!girlTalkAccents.has(color.toLowerCase())) return false;
   const line=src.slice(src.lastIndexOf('\n',index)+1,src.indexOf('\n',index)===-1?src.length:src.indexOf('\n',index));
+  if (f.endsWith('/src/section-accents.css')) return line === 'html body :is(#app,#sideNav,#pikkConnectMenu) a[href="#/girl-talk"], html body #app #pikkGirlTalk { --pikk-special-fill:#be185d; --pikk-special-edge:#f9a8d4; }';
+  if (!f.endsWith('/src/pages/girl-talk.js')) return false;
   return /^\s*#pikkGirlTalk \.girl-(?:action(?::focus-visible)?|category|kicker)\s*\{[^{}]+\}\s*$/.test(line);
 }
 test('no pink/magenta/purple/salmon/lavender outside owner-approved Girl Talk accents', () => {

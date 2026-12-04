@@ -25,7 +25,7 @@ export function renderGirlTalk(){
         <p>Category directory preview. Private posting, messaging, voice conferences, wellness tools and appointments are not active yet.</p>
         <div id="girlTalkCategories"></div>
       </div>
-      <a class="girl-action" href="#/connect" style="margin-top:12px">Back to Connect</a>
+      <div class="row wrap" style="gap:8px;margin-top:12px"><a class="girl-action" href="#/connect">Back to Connect</a><a class="girl-action" href="#/directory">All sections</a></div>
     </section>`);
 }
 export function bindGirlTalk(root,client=girlTalkApi){
