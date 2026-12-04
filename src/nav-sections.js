@@ -15,15 +15,15 @@ export const PROMOTE_GROUP=Object.freeze({id:'promote',label:'Promote',links:PRO
 export const UTILITY_GROUPS=Object.freeze([
  {id:'account',label:'Account & Settings',links:[
    {href:'#/profile',label:'Profile / Sign in'},{href:'#/signup',label:'Signup / Creator Apps'},
-   {href:'#/notifications',label:'Notifications'},{href:'#/settings',label:'Settings'},
+   {href:'#/notifications',label:'Notifications'},{ label: 'Settings', href: '#/settings' },
    {label:'PIKK Translation',detail:'Planned · translation'},{href:'#/support',label:'Support · Help & tickets'}]},
  {id:'owner',label:'Owner & App Progress',links:[
-   {href:'#/admin',label:'Admin'},{href:'#/mastermind',label:'Master Mind'},
+   {href:'#/admin',label:'Admin'},
    {href:'#/phases',label:'Development Phases'},{href:'#/launch',label:'Launch Readiness'}]}
 ]);
 export function drawerGroups(){
  const tabs=TAB_KEYS.map(key=>{const tab=TABBAR.find(t=>t.href==='#/'+key);return {id:key,label:tab.label,links:sectionItems(key).map(i=>({href:i.href,label:i.title,soon:!i.href,detail:i.detail,group:i.group}))};});
  return [{id:'home',label:'Home',href:'#/home'},...tabs,PROMOTE_GROUP,
   {id:'directory',label:'PIKK Directory · All Sections',href:'#/directory'},
-  {id:'explore',label:'Explore / Search',href:'#/explore'},...UTILITY_GROUPS,{id:'updates',label:"What's New · App Updates",href:'#/updates'}];
+  {id:'explore',label:'Explore / Search',href:'#/explore'},...UTILITY_GROUPS,{id:'updates',label:"What's New · App Updates",href: '#/updates'}];
 }
