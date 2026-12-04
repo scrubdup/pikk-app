@@ -37,10 +37,13 @@ describe('PIKK Master Mind: GET /admin/ops/summary', () => {
   it('unknown panels really say unknown and never claim healthy', async () => {
     const o = await owner();
     const { panels } = (await call('GET', '/admin/ops/summary', { cookie: o.cookie })).json;
-    for (const n of ['vault', 'live', 'broadcast', 'costs', 'backups']) {
+    for (const n of ['live', 'broadcast', 'costs']) {
       expect(panels[n].status).toBe('unknown'); expect(panels[n].checkedAt).toBeNull();
     }
-    expect(panels.vault.detail.reason).toMatch(/Vault health isn't available/);
+    expect(panels.vault.status).toBe('healthy'); // local Miniflare R2 binding
+    expect(panels.vault.detail.storageReachable).toBe(true);
+    expect(panels.backups.status).toBe('unknown'); // local binding reachable, no successful backup run
+    expect(panels.backups.detail.configured).toBe(true);
   });
 
   it('admin, moderator, support_agent, dmca, user get 403; anonymous gets 401', async () => {
