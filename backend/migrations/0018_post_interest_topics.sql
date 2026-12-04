@@ -1,4 +1,4 @@
--- LOCAL ONLY until the owner approves the exact production database and migration.
+-- Owner-approved additive migration; no existing records are modified.
 -- Link to the canonical posts table: never duplicate content, likes, comments or moderation.
 CREATE TABLE IF NOT EXISTS post_interest_topics (
   post_id TEXT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,

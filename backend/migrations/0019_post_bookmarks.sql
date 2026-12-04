@@ -1,4 +1,4 @@
--- LOCAL ONLY pending production database review.
+-- Owner-approved additive migration; no existing records are modified.
 CREATE TABLE IF NOT EXISTS post_bookmarks (
  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
