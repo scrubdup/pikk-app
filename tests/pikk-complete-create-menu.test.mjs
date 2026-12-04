@@ -14,7 +14,7 @@ test('all approved creation types are represented without a nine-tile cap', () =
   for (const name of [
     'Create Post', 'Community Post', 'Story', 'Shorts / Reels', 'Post Photos',
     'Upload Video', 'Upload Song', 'Upload EP', 'Upload Album',
-    'Create Playlist', 'Add to Vault', 'Go Live', 'Multistream', 'Create Community',
+    'Create Playlist', 'Add to Vault', 'Go Live', 'PIKK Broadcast', 'Create Community',
     'Create Chatroom', 'Create Event', 'Sell Something', 'Seller Store',
     'Paid Content', 'Drafts', 'Artist Protection', 'AI Support',
   ]) assert.ok(names.includes(name), name);

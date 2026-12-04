@@ -18,7 +18,7 @@ test('the primary purpose of each section is obvious and new communities remain 
  const has=(key,href)=>sectionItems(key).some(i=>i.href===href);
  for(const h of ['#/girl-talk','#/mens-room','#/money-watch','#/topics','#/interests','#/messages','#/posts'])assert.ok(has('connect',h),h);
  for(const h of ['#/videos','#/shorts','#/live','#/viral-live'])assert.ok(has('videos',h),h);
- for(const h of ['#/music?view=upload','#/posts?type=video','#/connect#connect-multistream','#/clippers','#/earnings']){assert.ok(has('create',h),h);for(const k of ['music','videos','connect'])assert.ok(!has(k,h),k+' '+h);}
+ for(const h of ['#/music?view=upload','#/posts?type=video','#/restream','#/clippers','#/earnings']){assert.ok(has('create',h),h);for(const k of ['music','videos','connect'])assert.ok(!has(k,h),k+' '+h);}
  assert.ok(has('games','#/topics?topic=gaming'));assert.ok(has('games','#/topics?topic=pokemon'));
  assert.ok(has('shop','#/marketplace'));assert.ok(has('shop','#/wallet'));
  assert.ok(!drawerGroups().some(g=>g.id==='more'));

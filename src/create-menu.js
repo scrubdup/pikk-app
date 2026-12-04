@@ -94,9 +94,9 @@ export const CREATE_MENU_GROUPS = Object.freeze([
         "icon": "live"
       },
       {
-        "title": "Multistream",
-        "href": "#/connect#connect-multistream",
-        "detail": "Broadcast connection preview · TEST MODE",
+        "title": "PIKK Broadcast",
+        "href": "#/restream",
+        "detail": "Connect streaming platforms · TEST MODE; no live relay",
         "icon": "live"
       },
       {
