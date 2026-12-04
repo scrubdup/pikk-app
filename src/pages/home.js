@@ -7,6 +7,7 @@ import { PIKK_GAMES, arcadeArtSrc } from '../games/arcade-catalog.js';
 import { renderStoriesAndPromotions } from '../featured-promos.js';
 import { placementTag } from '../promote-data.js';
 import { renderHomeShowcase } from '../home-showcase.js';
+import { renderHomeEcosystem } from '../home-ecosystem.js';
 import { bindHomeMatchUp } from '../home-matchup.js';
 import { renderHomeMediaSlideshow, renderHomeCommunityHub, HOME_HUB_ORDER } from '../home-hub.js';
 export { HOME_HUB_ORDER };
@@ -697,6 +698,7 @@ export function renderHome() {
     <h2 style="margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em">Explore PIKK</h2>
     <div class="section-swipe" style="margin-bottom:18px">${previews}</div>
 
+    ${renderHomeEcosystem()}
     ${renderHomeCommunityHub()}
 
     <div class="card live-activity" id="home-live-activity">
@@ -718,7 +720,7 @@ export function renderHome() {
 
   /* t227u / reject fix: never pass badge / badgeHtml / badgeHref — HOME title stays clean */
   return shellPage('Home', body, {
-    lead: 'Featured stage · PIKK Match Up (TEST MODE) · creator sell DEMO · PIKK Arcade · Party Line · message board · live chat · community servers · live activity.',
+    lead: 'Discover music, videos, communities, culture, games, shopping and creator tools — all in one PIKK. Features in development are marked TEST MODE or Planned.',
   });
 }
 

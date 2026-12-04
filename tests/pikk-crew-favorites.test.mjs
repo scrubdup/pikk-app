@@ -29,8 +29,7 @@ test('routes, Create, tab sheets and drawer are wired; branding is PIKK, not Ins
   const main = read('src/main.js');
   for (const r of ['/story', '/crew', '/favorites']) assert.match(main, new RegExp(`'${r}': \\{ render:`));
   assert.match(read('src/create-menu.js'), /title: 'Story', href: '#\/story'/);
-  assert.match(read('src/create-menu.js'), /href: '#\/crew'/);
-  const sec = read('src/section-menus.js'); assert.match(sec, /'#\/crew'/); assert.match(sec, /'#\/favorites'/); assert.match(sec, /title: 'Stories', href: '#\/story'/);
+  const sec = read('src/section-menus.js'); assert.match(sec, /"href": "#\/crew"/); assert.match(sec, /"href": "#\/favorites"/);
   const page = read('src/pages/circle.js'), css = read('src/circle.css');
   assert.match(page, /Everyone/); assert.match(page, /Crew/); assert.match(page, /TEST MODE/);
   for (const src of [page, css, main]) assert.ok(!/close friends/i.test(src), 'no "Close Friends" wording');

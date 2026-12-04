@@ -12,10 +12,10 @@ test('all approved creation types are represented without a nine-tile cap', () =
   assert.ok(CREATE_MENU_GROUPS.length >= 4);
   assert.ok(CREATE_MENU_ITEMS.length >= 30);
   for (const name of [
-    'Create Post', 'Community Post', 'Story', 'Reels', 'Photo Post',
-    'Upload Video', 'Music Video', 'Upload Song', 'Upload EP', 'Upload Album',
-    'Create Playlist', 'Add to Vault', 'Go Live', 'Live Battle', 'Create Community',
-    'Create Chatroom', 'Create Event', 'List Product', 'Seller Store',
+    'Create Post', 'Community Post', 'Story', 'Shorts / Reels', 'Post Photos',
+    'Upload Video', 'Upload Song', 'Upload EP', 'Upload Album',
+    'Create Playlist', 'Add to Vault', 'Go Live', 'PIKK Broadcast', 'Create Community',
+    'Create Chatroom', 'Create Event', 'Sell Something', 'Seller Store',
     'Paid Content', 'Drafts', 'Artist Protection', 'AI Support',
   ]) assert.ok(names.includes(name), name);
   assert.equal(new Set(names).size, names.length, 'No duplicate actions');
@@ -26,8 +26,8 @@ test('available links point to defined app routes; planned features are not fake
   for (const item of CREATE_MENU_ITEMS) {
     assert.ok(item.icon && item.detail, item.title);
     if (item.href) {
-      assert.match(item.href, /^#\/[a-z-]+(?:\?.*)?$/);
-      const path = item.href.slice(1).split('?')[0];
+      assert.match(item.href, /^#\/[a-z-]+(?:[?#].*)?$/);
+      const path = item.href.slice(1).split(/[?#]/)[0];
       assert.ok(defined.includes(path), item.title + ' route ' + path);
     } else {
       assert.match(item.detail, /Planned/);

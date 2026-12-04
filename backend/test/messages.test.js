@@ -104,12 +104,23 @@ describe('persistent messages', () => {
     expect(sendAttempt.json.error.code).toBe('blocked');
   });
 
-  it('requires verified email to start or send DMs', async () => {
-    const unverified = await newUser({ verify: false });
-    const b = await newUser();
-    const r = await start(unverified, b.handle);
-    expect(r.status).toBe(403);
-    expect(r.json.error.code).toBe('email_unverified');
+  it('allows signed-in unverified accounts to start and send both ways with persistence', async () => {
+    const a=await newUser({verify:false}), b=await newUser({verify:false});
+    const r=await start(a,b.handle);
+    expect(r.status).toBe(201);
+    const id=r.json.conversation.id;
+    const reverse=await start(b,a.handle);
+    expect(reverse.status).toBe(200); expect(reverse.json.conversation.id).toBe(id);
+    for(const [sender,message] of [[a,'Message from A'],[b,'Message from B']]) {
+      expect((await call('POST','/messages/conversations/'+id+'/messages',{cookie:sender.cookie,body:{message}})).status).toBe(201);
+    }
+    for(const user of [a,b]) {
+      const view=await call('GET','/messages/conversations/'+id,{cookie:user.cookie});
+      expect(view.status).toBe(200);
+      expect(view.json.messages.map(m=>m.body)).toEqual(expect.arrayContaining(['Message from A','Message from B']));
+    }
+    expect((await call('POST','/messages/conversations',{body:{handle:b.handle}})).status).toBe(401);
+    expect((await call('POST','/messages/conversations/'+id+'/messages',{body:{message:'Guest'}})).status).toBe(401);
   });
 
   it('tracks persistent unread counts and clears them after mark read', async () => {
