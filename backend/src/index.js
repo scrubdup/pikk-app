@@ -411,9 +411,8 @@ async function route(req, env, ctx) {
 
   if (m === 'POST' && p === '/bootstrap/owner') return json(200, await bootstrapOwner(env, req, ip));
   if (m === 'GET' && p === '/admin/ops/summary') { requirePermission(ctx, 'ops.view'); 
-    // PIKK Vault (#236) not in this branch: no vault handler is wired, so the vault panel reports unknown.
-    // Once #236 lands: vaultHealth: () => mediaRoute(env, new Request(new URL('/vault/health', req.url)), ctx, 'GET', '/vault/health')
-    return json(200, await opsSummary(env, { vaultHealth: undefined })); }
+    // In-process owner-authorized read only; opsSummary strips media and backup identifiers.
+    return json(200, await opsSummary(env, { vaultHealth: () => mediaRoute(env, req, ctx, 'GET', '/vault/health') })); }
   if (m === 'GET' && p === '/admin/audit') {
     requirePermission(ctx, 'admin.access');
     const r = await env.DB.prepare(`SELECT id, actor_id, action, target, created_at FROM audit_log ORDER BY created_at DESC LIMIT 100`).all();

@@ -1,0 +1,2 @@
+# Master Mind Vault and backup visibility
+Owner-only summary now invokes the existing Vault health handler once, returning a redacted storage probe, state counts, cleanup backlog and backup freshness/run status. No object keys, media identifiers, error messages, or manifest keys leave the owner summary. No storage bindings or paid services are enabled by this change. A healthy backup probe does not prove a restore; production must still pass authorized restore verification.
