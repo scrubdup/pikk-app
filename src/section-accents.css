@@ -40,3 +40,13 @@ html body #app .pikk-hs-card:is([href="#/girl-talk"],[href="#/money-watch"]) :is
   color:#fff!important;background:transparent!important;border-color:var(--pikk-special-edge)!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;
 }
 html body #app .pikk-hs-card:is([href="#/girl-talk"],[href="#/money-watch"]) .hs-ph {background:var(--pikk-special-fill)!important;}
+
+/* The shared late chip stylesheet also matches .is-chip. Override its chip tokens
+   and border/shadow with an explicit, higher-specificity exception on these two cards. */
+html body main#app a.pikk-hs-card.is-chip[href="#/girl-talk"],
+html body main#app a.pikk-hs-card.is-chip[href="#/money-watch"] {
+  --pikk-chip-border:var(--pikk-special-edge);--pikk-chip-edge-red:var(--pikk-special-edge);
+  color:#fff!important;background:var(--pikk-special-fill)!important;border:1px solid var(--pikk-special-edge)!important;
+  box-shadow:0 0 0 1px var(--pikk-special-edge)!important;outline-color:var(--pikk-special-edge)!important;
+  filter:none!important;text-shadow:none!important;
+}
