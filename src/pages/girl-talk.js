@@ -9,9 +9,10 @@ export function renderGirlTalk(){
       #pikkGirlTalk .girl-action:focus-visible {outline:3px solid #f9a8d4;outline-offset:3px}
       #pikkGirlTalk [hidden]{display:none!important}
       #pikkGirlTalk .girl-category{margin:8px 0;padding:10px 12px;border:1px solid #be185d;border-radius:12px}
+      #pikkGirlTalk .girl-kicker {color:#ec4899;}
       #pikkGirlTalk .girl-category summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:inherit;}
       </style>
-      <p class="kicker" style="color:#ec4899">PIKK · GIRL TALK</p><h2>Find your sisterhood.</h2>
+      <p class="kicker girl-kicker">PIKK · GIRL TALK</p><h2>Find your sisterhood.</h2>
       <p>A dedicated adult women's community. Private access requires your PIKK account, verified email and verified adult status.</p>
       <p id="girlTalkStatus" role="status" aria-live="polite">Checking access…</p>
       <div class="row wrap" style="gap:8px">
