@@ -30,6 +30,7 @@ const UTILITY = [
   { id: 'settings', label: 'Settings', href: '#/settings' },
   { id: 'donate', label: 'Donate · PIKK goal', href: '#/donate' },
   { id: 'support', label: 'Support · Help & tickets', href: '#/support' },
+  { id: 'directory', label: 'PIKK Directory · All Sections', href: '#/directory' },
 ];
 
 const pathOf = (h) => '/' + String(h).replace(/^#\/?/, '').split(/[?#]/)[0];

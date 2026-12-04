@@ -25,6 +25,7 @@ import { getConsent, postConsent } from './idv/consent.js';
 import { contestRoute } from './contests.js';
 import { interestRoute } from './interests.js';
 import { girlTalkRoute } from './girl-talk.js';
+import { mensRoomRoute } from './mens-room.js';
 import { TOPICS, findInterestTopic } from './interest-topics.js';
 
 const HANDLE = /^[a-zA-Z0-9_]{3,30}$/;
@@ -61,6 +62,7 @@ async function route(req, env, ctx) {
   await rateLimit(env, `ip:${ip}`, 120, 60);
   ctx.session = await loadSession(env, req);
   if (m === 'GET' && p === '/interests/topics') return json(200,{topics:TOPICS});
+  if (p.startsWith('/mens-room/') || p.startsWith('/api/mens-room/')) { const r=await mensRoomRoute(env,ctx,m,p); if (r) return r; }
   if (p.startsWith('/girl-talk/') || p.startsWith('/api/girl-talk/')) { const r=await girlTalkRoute(env,ctx,m,p); if (r) return r; }
   if (p.startsWith('/interests/')) { const r=await interestRoute(env,req,ctx,m,p); if (r) return r; }
 

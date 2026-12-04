@@ -25,14 +25,17 @@ export function renderGirlTalk(){
         <p>Category directory preview. Private posting, messaging, voice conferences, wellness tools and appointments are not active yet.</p>
         <div id="girlTalkCategories"></div>
       </div>
-      <a class="girl-action" href="#/connect" style="margin-top:12px">Back to Connect</a>
+      <div class="row wrap" style="gap:8px;margin-top:12px"><a class="girl-action" href="#/connect">Back to Connect</a><a class="girl-action" href="#/directory">All sections</a></div>
     </section>`);
 }
 export function bindGirlTalk(root,client=girlTalkApi){
-  const panel=root.querySelector('#pikkGirlTalk');if(!panel)return;
-  const status=panel.querySelector('#girlTalkStatus'),directory=panel.querySelector('#girlTalkDirectory'),
-  list=panel.querySelector('#girlTalkCategories'),signIn=panel.querySelector('#girlTalkSignIn'),
-  age=panel.querySelector('#girlTalkAge'),retry=panel.querySelector('#girlTalkRetry');
+  return bindPrivateCommunity(root,client,{panelId:'pikkGirlTalk',prefix:'girlTalk',label:'Girl Talk',categoryClass:'girl-category'});
+}
+export function bindPrivateCommunity(root,client,{panelId,prefix,label,categoryClass}){
+  const panel=root.querySelector('#'+panelId);if(!panel)return;
+  const status=panel.querySelector('#'+prefix+'Status'),directory=panel.querySelector('#'+prefix+'Directory'),
+  list=panel.querySelector('#'+prefix+'Categories'),signIn=panel.querySelector('#'+prefix+'SignIn'),
+  age=panel.querySelector('#'+prefix+'Age'),retry=panel.querySelector('#'+prefix+'Retry');
   let generation=0,authGeneration=currentAuthGeneration(), controller;
   function clear(){directory.hidden=true;list.replaceChildren();signIn.hidden=true;age.hidden=true;retry.hidden=true;}
   async function load(){
@@ -49,10 +52,10 @@ export function bindGirlTalk(root,client=girlTalkApi){
       if(!Array.isArray(data?.categories)||!data.categories.every(c=>c&&typeof c.slug==='string'&&typeof c.name==='string'&&typeof c.description==='string'))throw new Error('Invalid catalog');
       for(const c of data.categories){
         const doc=panel.ownerDocument, detail=doc.createElement('details'),title=doc.createElement('summary'),desc=doc.createElement('p');
-        detail.className='girl-category';title.textContent=c.name;desc.textContent=c.description;detail.append(title,desc);list.append(detail);
+        detail.className=categoryClass;if(categoryClass==='mens-category')title.className='btn ghost';title.textContent=c.name;desc.textContent=c.description;detail.append(title,desc);list.append(detail);
       }
-      status.textContent='Welcome to the Girl Talk category directory.';directory.hidden=false;
-    }catch(err){if(!alive())return;clear();status.textContent=err?.status===401?'Sign in with your PIKK account to continue.':err?.status===403?'Access is restricted for this account.':'Girl Talk is temporarily unavailable.';signIn.hidden=err?.status!==401;retry.hidden=false;}
+      status.textContent='Welcome to the '+label+' category directory.';directory.hidden=false;
+    }catch(err){if(!alive())return;clear();status.textContent=err?.status===401?'Sign in with your PIKK account to continue.':err?.status===403?'Access is restricted for this account.':label+' is temporarily unavailable.';signIn.hidden=err?.status!==401;retry.hidden=false;}
   }
   const unsubscribe=onLiveAuthChange(()=>{if(panel.isConnected && !isAuthGenerationCurrent(authGeneration)){generation++;controller?.abort();clear();status.textContent='Your account changed. Check access again.';retry.hidden=false;}});
   const observer=new MutationObserver(()=>{if(!panel.isConnected){controller?.abort();unsubscribe();observer.disconnect();}});
