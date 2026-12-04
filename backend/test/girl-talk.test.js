@@ -13,12 +13,12 @@ describe('Girl Talk server-gated directory',()=>{
     const woman=await newUser({gender:'female'});
     const other=await newUser({gender:'male'});
     const legacy=await newUser();
-    await env.DB.prepare('UPDATE users SET age_verified_18=1 WHERE id IN (?,?,?)').bind(unverified.id,other.id,legacy.id).run();
+    await env.DB.prepare('UPDATE users SET age_verified_18=1, age_verification_method=\'test-provider\', age_verified_at=\'2026-12-04T00:00:00.000Z\' WHERE id IN (?,?,?)').bind(unverified.id,other.id,legacy.id).run();
     for(const [u,reason] of [[unverified,'email_verification_required'],[woman,'age_verification_required'],[other,'not_eligible'],[legacy,'not_eligible']]){
       expect((await call('GET','/api/girl-talk/eligibility',{cookie:u.cookie})).json).toEqual({isEligible:false,reason});
       expect((await call('GET','/api/girl-talk/categories',{cookie:u.cookie})).status).toBe(403);
     }
-    await env.DB.prepare('UPDATE users SET age_verified_18=1 WHERE id=?').bind(woman.id).run();
+    await env.DB.prepare('UPDATE users SET age_verified_18=1, age_verification_method=\'test-provider\', age_verified_at=\'2026-12-04T00:00:00.000Z\' WHERE id=?').bind(woman.id).run();
     const result=await call('GET','/api/girl-talk/categories',{cookie:woman.cookie});
     expect(result.status).toBe(200);
     expect(result.res.headers.get('Cache-Control')).toBe('no-store');
