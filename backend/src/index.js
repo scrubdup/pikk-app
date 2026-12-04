@@ -4,6 +4,7 @@ import { requirePermission, GRANTABLE_ROLES, OWNER_ROLE } from './permissions.js
 import { agentSecurityRoute, rejectAgentOnHumanRoute } from './agent-security.js';
 import { opsSummary } from './ops.js';
 import { bootstrapOwner } from './bootstrap.js';
+import { runSecurityPatrolScheduled } from './security-patrol.js';
 import { runMasterMindScheduled } from './heartbeat.js';
 import { assertNotBlocked, NOT_BLOCKED_SQL } from './blocks.js';
 import { safetyRoute, ageVerificationWebhook } from './safety.js';
@@ -460,6 +461,7 @@ const worker = {
     const now = Date.now();
     ctx.waitUntil(Promise.allSettled([
       runMasterMindScheduled(env, event, now),
+      runSecurityPatrolScheduled(env, event, now),
     ]).then(rs => rs.forEach(r => r.status === 'rejected' && console.error('scheduled task failed', r.reason && r.reason.message))));
   },
 };
