@@ -1,0 +1,2 @@
+# Private saved posts
+Adds account-owned bookmarks to canonical PIKK posts. Topic and interest feeds identify saved posts; Saved posts lists only accessible items. Blocked, banned and deleted content is excluded; duplicate saves are idempotent; users can unsave their own entries even when hidden. No public user data or demo storage. Scope is post bookmarks; universal music/videos/recipes/shop bookmarks still need resource integration. Migration 0019 pending local only; no production deployment.
