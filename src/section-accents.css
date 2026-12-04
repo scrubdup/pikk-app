@@ -34,3 +34,9 @@ html body #app #pikkGirlTalk .girl-category[open] summary{outline:2px solid var(
 #homeEcosystem .home-ecosystem-tile{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:86px;text-align:center;white-space:normal;overflow-wrap:anywhere;gap:5px;padding:10px;}
 #homeEcosystem .home-ecosystem-tile small{font-size:11px;font-weight:400;line-height:1.35;color:inherit;}
 #homeEcosystem .home-ecosystem-planned{opacity:.67;cursor:default;}
+
+/* Match the existing two section accents inside Home showcase preview cards. */
+html body #app .pikk-hs-card:is([href="#/girl-talk"],[href="#/money-watch"]) :is(.pikk-hs-media,.hs-ph,strong,small) {
+  color:#fff!important;background:transparent!important;border-color:var(--pikk-special-edge)!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;
+}
+html body #app .pikk-hs-card:is([href="#/girl-talk"],[href="#/money-watch"]) .hs-ph {background:var(--pikk-special-fill)!important;}
