@@ -41,3 +41,35 @@ it('separates verified owner controls from narrowly scoped, expiring agent crede
   await expect(env.DB.prepare('DELETE FROM agent_security_audit').run()).rejects.toThrow();
   await expect(env.DB.prepare("UPDATE agent_security_audit SET action='tampered'").run()).rejects.toThrow();
 });
+
+it('isolates agent work and cancels queued/running work on rotation, disable or global stop',async()=>{
+  const owner=await newUser(); await grantRole(owner.id,'owner');
+  const ctl=(path,body={})=>call('POST','/admin/agents/'+path,{cookie:owner.cookie,body});
+  const token=async id=>(await ctl(id+'/issue')).json.token;
+  const job=async id=>(await ctl(id+'/enqueue')).json.job_id;
+  const head=t=>({Authorization:'Bearer '+t});
+  const act=(id,action,t)=>call('POST','/agent/jobs/'+id+'/'+action,{headers:head(t),body:{}});
+  const a=await token('ai-support'), b=await token('shield');
+  const w1=await job('ai-support'),w2=await job('ai-support'),w3=await job('shield');
+  expect((await act(w1,'claim',b)).status).toBe(409);
+  expect((await act(w1,'claim',a)).status).toBe(200);
+  expect((await act(w1,'claim',a)).status).toBe(409);
+  expect((await call('GET','/agent/jobs',{headers:head(b)})).json.jobs.map(j=>j.id)).toEqual([w3]);
+  const rotated=await token('ai-support');
+  expect((await act(w1,'complete',a)).status).toBe(401);
+  expect((await act(w1,'complete',rotated)).status).toBe(409);
+  const w4=await job('ai-support');
+  expect((await act(w4,'claim',rotated)).status).toBe(200);
+  expect((await act(w4,'complete',rotated)).status).toBe(200);
+  const w5=await job('ai-support'); await ctl('ai-support/disable');
+  expect((await act(w5,'claim',rotated)).status).toBe(401);
+  expect((await act(w3,'claim',b)).status).toBe(200);
+  await ctl('kill',{enabled:true});
+  expect((await act(w3,'complete',b)).status).toBe(401);
+  const r=await call('GET','/admin/agents/jobs',{cookie:owner.cookie});
+  const states=Object.fromEntries(r.json.jobs.map(j=>[j.id,j.state]));
+  expect(states).toMatchObject({[w1]:'cancelled',[w2]:'cancelled',[w3]:'cancelled',[w4]:'succeeded',[w5]:'cancelled'});
+  expect((await ctl('shield/enqueue')).status).toBe(409);
+  await ctl('kill',{enabled:false});
+  expect((await act(w3,'complete',b)).status).toBe(401);
+});

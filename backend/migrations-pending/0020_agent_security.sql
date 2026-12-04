@@ -44,3 +44,23 @@ BEGIN
  INSERT INTO agent_security_audit(actor_id,action) VALUES(NEW.changed_by,CASE WHEN NEW.kill_switch=1 THEN 'global_kill' ELSE 'global_reset' END);
  UPDATE agent_identities SET enabled=0, credential_hash=NULL, expires_at=NULL,changed_by=NEW.changed_by WHERE NEW.kill_switch=1 AND enabled=1;
 END;
+
+-- Test-only agent work records. No payloads, financial actions, private data or external execution.
+CREATE TABLE agent_work (
+  id TEXT PRIMARY KEY,
+  agent_id TEXT NOT NULL REFERENCES agent_identities(id),
+  capability TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'queued' CHECK(state IN('queued','running','succeeded','cancelled')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX agent_work_agent_state ON agent_work(agent_id,state,created_at);
+CREATE TRIGGER agent_work_audit_new AFTER INSERT ON agent_work
+BEGIN INSERT INTO agent_security_audit(agent_id,action) VALUES(NEW.agent_id,'work_queued'); END;
+CREATE TRIGGER agent_work_audit_state AFTER UPDATE OF state ON agent_work
+WHEN NEW.state IS NOT OLD.state
+BEGIN INSERT INTO agent_security_audit(agent_id,action) VALUES(NEW.agent_id,'work_'||NEW.state); END;
+CREATE TRIGGER agent_cancel_work AFTER UPDATE OF credential_hash,enabled ON agent_identities
+WHEN NEW.enabled=0 OR NEW.credential_hash IS NOT OLD.credential_hash
+BEGIN UPDATE agent_work SET state='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE agent_id=NEW.id AND state IN('queued','running'); END;
