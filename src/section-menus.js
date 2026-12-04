@@ -19,6 +19,7 @@ export const SECTION_MENU_ITEMS = Object.freeze({
     { title: 'Connect', href: '#/connect', detail: 'Discover people and communities', icon: '♧' },
     { title: 'PIKK Directory', href: '#/directory', detail: 'All sections and planned features', icon: '▤' },
     { title: 'Girl Talk', href: '#/girl-talk', detail: 'Protected adult women’s directory', icon: '♡' },
+    { title: 'Men’s Room', href: '#/mens-room', detail: 'Protected adult men’s directory', icon: '♧' },
     { title: 'Money Watch', href: '#/money-watch', detail: 'Financial discussion directory', icon: '$' },
     { title: 'PIKK Communities', href: '#/communities', detail: 'Topic discussions, votes and replies · TEST MODE', icon: '#' },
     { title: 'Messages', href: '#/messages', detail: 'Open your messages', icon: '✉' },

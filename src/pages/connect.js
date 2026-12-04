@@ -108,6 +108,7 @@ export function renderConnect() {
             <a class="btn ghost" href="#/interests">My interests</a>
             <a class="btn ghost" href="#/directory">PIKK Directory</a>
             <a class="btn ghost" href="#/girl-talk">Girl Talk</a>
+            <a class="btn ghost" href="#/mens-room">Men’s Room</a>
             <a class="btn ghost" href="#/money-watch">Money Watch</a>
           </div>
         </div>

@@ -104,6 +104,7 @@ import { renderSpotlight, bindSpotlight } from './pages/spotlight.js';
 import { renderConnect, bindConnect } from './pages/connect.js';
 import { renderInterests, bindInterests } from './pages/interests.js';
 import { renderGirlTalk, bindGirlTalk } from './pages/girl-talk.js';
+import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
 import { renderDirectory } from './pages/directory.js';
 import { renderMoneyWatch } from './pages/money-watch.js';
 import { renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
@@ -215,6 +216,7 @@ const ROUTES = {
   '/connect': { render: renderConnect, bind: bindConnect },
   '/directory': { render: renderDirectory },
   '/money-watch': { render: renderMoneyWatch },
+  '/mens-room': { render: renderMensRoom, bind: bindMensRoom },
   '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },
   '/interests': { render: renderInterests, bind: bindInterests },
   '/topics': { render: renderTopicPosts, bind: bindTopicPosts },

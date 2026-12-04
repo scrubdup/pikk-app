@@ -9,9 +9,9 @@ export const DIRECTORY_GROUPS = Object.freeze([
         "Protected directory"
       ],
       [
-        "The Man Cave",
-        null,
-        "Planned · dedicated men's community"
+        "Men’s Room",
+        "#/mens-room",
+        "Protected adult men’s directory"
       ],
       [
         "Money Watch",

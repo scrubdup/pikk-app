@@ -1,7 +1,7 @@
 // t335u guard: every sampled button/chip/tab/header control on each tab must include a red-family AND a blue-family computed color.
 import { chromium } from 'playwright';
 const base = process.env.PIKK_BASE_URL || 'http://127.0.0.1:5173/';
-const routes = (process.env.R || 'home,music,videos,connect,create,dating,games,shop,directory,girl-talk,money-watch').split(',');
+const routes = (process.env.R || 'home,music,videos,connect,create,dating,games,shop,directory,girl-talk,mens-room,money-watch').split(',');
 const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : { args: ['--no-sandbox'] }); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 let fails = 0;
 for (const r of routes) {

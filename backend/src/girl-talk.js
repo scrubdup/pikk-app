@@ -1,5 +1,5 @@
 import { ApiError, json } from './http.js';
-import { requireActive } from './auth.js';
+import { privateCommunityEligibility } from './private-community.js';
 
 // Directory only. Never expose private discussions through ordinary /posts.
 // Age assurance comes from the server, account gender is self-declared (not ID-derived).
@@ -137,13 +137,7 @@ export const GIRL_TALK_CATEGORIES = Object.freeze([
 ].map(Object.freeze));
 
 export async function girlTalkEligibility(env, ctx) {
-  const s = requireActive(ctx);
-  const row = await env.DB.prepare('SELECT gender,age_verified_18 FROM users WHERE id=? AND disabled_at IS NULL AND banned_at IS NULL').bind(s.user.id).first();
-  if (!row) return { isEligible:false, reason:'account_unavailable' };
-  if (!s.user.email_verified) return { isEligible:false, reason:'email_verification_required' };
-  if (row.gender !== 'female') return { isEligible:false, reason:'not_eligible' };
-  if (row.age_verified_18 !== 1) return { isEligible:false, reason:'age_verification_required' };
-  return { isEligible:true, reason:null };
+  return privateCommunityEligibility(env,ctx,'female');
 }
 export async function girlTalkRoute(env, ctx, method, path) {
   const p = path.startsWith('/api/') ? path.slice(4) : path;
