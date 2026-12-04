@@ -2,6 +2,8 @@ import { esc, shellPage } from '../ui.js';
 import { asset } from '../asset.js';
 import { apiBase, loadOpsSummary, displayStatus, PANEL_LABELS } from '../mastermind.js';
 
+import {bindAgentControls} from './mastermind-agent-controls.js';
+
 const MESSAGES = {
   loading: ['Checking…', 'Contacting the PIKK API.'],
   not_connected: ['Not connected', 'The PIKK API is not connected to this build yet, so there is no live data to show. Nothing on this screen is simulated.'],
@@ -40,14 +42,17 @@ export function renderMastermind() {
   return shellPage('PIKK Master Mind', `
     <div class="mastermind">
       <header class="row wrap mastermind-head"><img src="${esc(asset('brand/pikk-logo-official.png'))}" alt="PIKK" width="40" height="40" loading="eager"/>
-        <p class="muted">Owner-only, read-only operations view. Every status comes from the server; unknown means unknown.</p></header>
+        <p class="muted">Owner-only operations view. Monitoring is read-only; agent emergency controls are separate and available only when authorized by the server.</p></header>
       <div id="mastermindBody">${stateCard('loading')}</div>
-    </div>`, { badge: 'READ-ONLY' });
+    </div>`, { badge: 'OWNER ONLY' });
 }
 
 export async function bindMastermind(root = document) {
   const el = root.querySelector('#mastermindBody');
   if (!el) return;
-  const r = await loadOpsSummary(apiBase(import.meta.env || {}));
-  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary) : stateCard(r.state);
+  const base=apiBase(import.meta.env || {});
+  const r = await loadOpsSummary(base);
+  if(el.isConnected===false)return;
+  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary)+'<div id="mastermindAgentControls"></div>' : stateCard(r.state);
+  if(r.state==='ok') await bindAgentControls(el.querySelector('#mastermindAgentControls'),base);
 }
