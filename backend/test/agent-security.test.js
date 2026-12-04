@@ -20,8 +20,13 @@ it('separates verified owner controls from narrowly scoped, expiring agent crede
   expect((await probe('support.monitor')).status).toBe(200);
   expect((await probe('payments.monitor')).status).toBe(403);
   expect((await probe('private.data')).status).toBe(403);
-  expect((await call('GET','/admin/agents',{headers})).status).toBe(401);
-  expect((await call('POST','/admin/agents/kill',{headers,body:{enabled:true}})).status).toBe(401);
+  expect((await call('GET','/admin/agents',{headers})).status).toBe(403);
+  expect((await call('POST','/admin/agents/kill',{headers,body:{enabled:true}})).status).toBe(403);
+  for (const route of ['/auth/me','/messages/conversations','/ledger/balance','/admin/ops/summary']) {
+    expect((await call('GET',route,{headers})).status).toBe(403);
+    expect((await call('GET',route,{headers,cookie:owner.cookie})).status).toBe(403);
+  }
+  expect((await call('POST','/ledger/transfer',{headers,body:{}})).status).toBe(403);
   expect((await call('POST','/admin/agents/ai-support/disable',opts)).status).toBe(200);
   expect((await probe('support.monitor')).status).toBe(401);
   const newA=await issue('ai-support'); expect(newA.status).toBe(200);
@@ -36,6 +41,7 @@ it('separates verified owner controls from narrowly scoped, expiring agent crede
   expect((await call('GET','/agent/capabilities/support.monitor',{headers:newHeaders})).status).toBe(401);
   const audit=await call('GET','/admin/agents/audit',{cookie:owner.cookie});
   expect(audit.json.entries.some(e=>e.action==='capability_denied')).toBe(true);
+  expect(audit.json.entries.some(e=>e.action==='human_route_denied')).toBe(true);
   expect(audit.json.entries.some(e=>e.action==='global_kill')).toBe(true);
   expect(JSON.stringify(audit.json)).not.toContain(a.json.token);
   await expect(env.DB.prepare('DELETE FROM agent_security_audit').run()).rejects.toThrow();

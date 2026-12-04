@@ -95,3 +95,15 @@ export async function agentSecurityRoute(env, req, ctx, method, path) {
   }
   return json(200,{agent_id:a.id,capability:a.capability,mode:'probe-only'});
 }
+
+// A recognized bot credential may not fall through to human-account routes, even with a cookie.
+// Existing unrecognized bearer formats (e.g. deployment/webhook tokens) retain their own verification.
+export async function rejectAgentOnHumanRoute(env,req) {
+  if(env.AGENT_SECURITY_ENABLED!=='true') return;
+  const token=req.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/);
+  if(!token) return;
+  const agent=await env.DB.prepare('SELECT id FROM agent_identities WHERE credential_hash=?').bind(await sha256Hex(token[1])).first();
+  if(!agent) return;
+  await env.DB.prepare("INSERT INTO agent_security_audit(agent_id,action) VALUES(?,'human_route_denied')").bind(agent.id).run();
+  throw new ApiError(403,'agent_human_route_forbidden','Agent credentials cannot access user, owner or payment routes');
+}
