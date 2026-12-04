@@ -18,6 +18,6 @@ test('#/donate reuses getAppDailyGoal/donateToGoal; drawer has Donate', async ()
   const d = read('src/pages/donate.js'); assert.match(d, /appGoalInner\(getAppDailyGoal\(\)\)/); assert.match(d, /bindAppGoal\(root\)/);
   assert.match(read('src/pages/home.js'), /export function bindAppGoal\(root\) \{[\s\S]*donateToGoal\(goalId, amount\)/);
   const { drawerGroups } = await import('../src/nav-sections.js');
-  assert.ok(drawerGroups().some((g) => g.href === '#/donate' && /Donate/.test(g.label)));
+  assert.ok(drawerGroups().find(g=>g.id==='shop').links.some(g=>g.href==='#/donate'&&/Donate/.test(g.label)));
   assert.match(read('.github/workflows/pikk-duotone-visual.yml'), /node scripts\/visual-review-home-goal\.mjs/);
 });

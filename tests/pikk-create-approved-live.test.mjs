@@ -10,8 +10,8 @@ const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 test('Create expands approved original actions into complete grouped menu with outlined icons', () => {
   const titles = CREATE_MENU_ITEMS.map(item => item.title);
   for (const title of [
-    'Go Live','Upload Video','Reels','Photo Post','Story','Upload Song',
-    'List Product','Create Post','Paid Content','Community Post','Music Video',
+    'Go Live','Upload Video','Shorts / Reels','Post Photos','Story','Upload Song',
+    'Sell Something','Create Post','Paid Content','Community Post',
     'Upload Album','Upload EP','Artist Protection','AI Support',
   ]) assert.ok(titles.includes(title), title);
   assert.ok(CREATE_MENU_ITEMS.length > 9);

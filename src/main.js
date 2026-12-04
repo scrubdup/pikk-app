@@ -368,11 +368,14 @@ function buildDrawer() {
     const hasActive = links.some((l) => l.href === activePath || l.href === activeHash);
     const open = hasActive ? ' open' : '';
     const activeCls = hasActive ? ' has-active' : '';
+    let previousGroup='';
     const children = links
       .map((l) => {
-        if (!l.href) return `<span class="drawer-link drawer-soon" aria-disabled="true">${esc(l.label)} <small>· ${esc(/planned/i.test(l.detail || '') ? 'Planned' : 'Coming Soon')}</small></span>`;
+        const heading=l.group&&l.group!==previousGroup?`<h3 class="drawer-subheading">${esc(l.group)}</h3>`:'';
+        previousGroup=l.group||'';
+        if (!l.href) return heading+`<span class="drawer-link drawer-soon" aria-disabled="true">${esc(l.label)} <small>· ${esc(/planned/i.test(l.detail || '') ? 'Planned' : 'Coming Soon')}</small></span>`;
         const on = l.href === activePath || l.href === activeHash ? ' on' : '';
-        return `<a class="drawer-link${on}" href="${l.href}">${esc(l.label)}</a>`;
+        return heading+`<a class="drawer-link${on}" href="${l.href}">${esc(l.label)}</a>`;
       })
       .join('');
     return (

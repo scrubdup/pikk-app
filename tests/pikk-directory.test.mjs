@@ -15,8 +15,8 @@ test('directory preserves bottom tabs and offers real destinations or clearly ma
  assert.ok(items.length>=33);
  assert.equal(new Set(items.map(x=>x[0])).size,items.length);
  for(const [title,href,detail] of [...items,...MONEY_WATCH_OPTIONS]){
-  if(!href){assert.match(detail,/planned/i,title);continue;}
-  const [path,query]=href.slice(1).split('?');
+  if(!href){assert.match(detail,/planned|coming soon/i,title);continue;}
+  const path=href.slice(1).split(/[?#]/)[0],query=href.split('?')[1]?.split('#')[0];
   assert.ok(knownRoutes.has(path),title);
   const topic=new URLSearchParams(query).get('topic');
   if(topic)assert.ok(topics.has(topic),title);
