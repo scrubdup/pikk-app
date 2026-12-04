@@ -22,6 +22,7 @@ import { resolveMediaSrc } from '../media-db.js';
 import { isVaultApiConfigured, fetchVaultMediaStorageReady } from '../api/vault-client.js';
 import { renderVaultMediaPanelHtml, bindVaultMediaPanel } from './vault-media-ui.js';
 import { bindPageYoutubeEmbeds } from '../player.js';
+import { renderMusicRightsNotice } from '../music-rights-notice.js';
 import { musicUploadApi, isMusicUploadApiConfigured } from '../api/music-upload-client.js';
 import { getLiveAuthMeUserId } from '../auth/readiness.js';
 
@@ -299,12 +300,14 @@ export function renderMusic(route = {}) {
     if (!isUpload) {
       focusedViewCard = `<div class="card" id="music-focused-view">
         <h2>Beats</h2>
+        ${renderMusicRightsNotice()}
         <p class="muted">Not available yet · TEST MODE. The producer beat marketplace and licensing checkout are still in development.</p>
         <a class="btn ghost" href="#/music">Music overview</a>
       </div>`;
     } else if (!isMusicUploadApiConfigured()) {
       focusedViewCard = `<div class="card" id="music-focused-view">
         <h2>Upload Music</h2>
+        ${renderMusicRightsNotice()}
         <p class="muted">The creator upload backend is being connected. This screen will not save audio locally or pretend a file was uploaded.</p>
         <a class="btn" href="#/profile">Account / creator profile</a>
         <a class="btn ghost" href="#/music">Music overview</a>
@@ -312,6 +315,7 @@ export function renderMusic(route = {}) {
     } else {
       focusedViewCard = `<section class="card" id="music-focused-view">
         <h2>Upload Music</h2>
+        ${renderMusicRightsNotice()}
         <p class="muted">Create a private draft in PIKK. Creator/artist/producer role, verified email and rights certification are required. Drafts are not automatically published or monetized.</p>
         <form id="pikkMusicUploadForm" enctype="multipart/form-data">
           <div class="grid-2">
@@ -322,7 +326,7 @@ export function renderMusic(route = {}) {
           </div>
           <div class="field"><label for="musicUploadFile">Audio file *</label><input id="musicUploadFile" name="audio" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/aac,audio/flac,audio/ogg,.mp3,.m4a,.wav,.aac,.flac,.ogg" required /><small class="muted">MP3, M4A/MP4, WAV, AAC, FLAC or OGG · maximum 50 MB.</small></div>
           <label class="toggle" style="margin:8px 0"><input id="musicUploadExplicit" type="checkbox" /><span>Explicit content</span></label>
-          <label class="toggle" style="margin:8px 0 14px"><input id="musicUploadRights" type="checkbox" required /><span>I certify that I own or control the rights needed to upload this audio. *</span></label>
+          <label class="toggle" style="margin:8px 0 14px"><input id="musicUploadRights" type="checkbox" required /><span>I certify that I own or control the rights needed to upload this audio, including applicable permissions for beats, samples and collaborators. This is not a copyright registration or claim. *</span></label>
           <button class="btn primary" type="submit" id="musicUploadSubmit">Upload private draft</button>
           <p class="muted" id="musicUploadStatus" role="status" aria-live="polite" style="margin:10px 0 0"></p>
         </form>
