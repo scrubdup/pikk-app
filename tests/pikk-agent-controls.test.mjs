@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {renderAgentControls} from '../src/pages/mastermind-agent-controls.js';
 import {AGENT_LABELS,loadAgentSnapshot,stopAgentWork} from '../src/agent-controls.js';
 const response=(status,data)=>({status,ok:status>=200&&status<300,json:async()=>data});
 const agents=Object.keys(AGENT_LABELS).map(id=>({id,capability:'ops.monitor',enabled:0,expires_at:null,credential_hash:'secret-never-display'}));
@@ -41,4 +42,17 @@ test('dashboard requires server owner summary and explicit confirmation; no loca
  assert.match(view,/if\(!confirmAction\(message\)\)return/);
  assert.match(view,/snapshot.state!=='ok'\|\|snapshot.killSwitch/);
  assert.doesNotMatch(view,/localStorage|sessionStorage|\/issue|\/enqueue/);
+});
+
+test('rendering exposes no emergency mutations for inactive or unauthorized status',()=>{
+ for(const state of ['inactive','forbidden','unauthenticated','error','loading']){
+   const html=renderAgentControls({state});
+   assert.doesNotMatch(html,/data-agent-action="(disable|stop-all)"/);
+ }
+ const active={state:'ok',killSwitch:false,agents:[{id:'shield',capability:'shield.monitor',enabled:true,expiresAt:1000}],jobs:[],audit:[]};
+ assert.match(renderAgentControls(active,500),/data-agent-action="disable"/);
+ assert.match(renderAgentControls(active,500),/data-agent-action="stop-all"/);
+ assert.doesNotMatch(renderAgentControls({...active,killSwitch:true},500),/data-agent-action="(disable|stop-all)"/);
+ assert.match(renderAgentControls({...active,agents:[{...active.agents[0],expiresAt:100}]},500),/Credential expired/);
+ assert.doesNotMatch(renderAgentControls(active,500),/data-agent-action="(issue|reset|start)"/);
 });
