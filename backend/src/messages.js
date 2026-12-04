@@ -1,5 +1,5 @@
 import { ApiError, clientIp, readJson } from './http.js';
-import { requireActive, requireAuth, requireVerified } from './auth.js';
+import { requireActive, requireAuth } from './auth.js';
 import { assertNotBlocked } from './blocks.js';
 import { requireString } from './validate.js';
 import { rateLimit } from './ratelimit.js';
@@ -45,7 +45,7 @@ export async function messagesRoute(env, req, ctx, method, path) {
   if (!path.startsWith('/messages/')) return null;
 
   if (method === 'POST' && path === '/messages/conversations') {
-    const s = requireVerified(ctx);
+    const s = requireActive(ctx);
     await rateLimit(env, `dm-new:${s.user.id}`, 20, 3600);
     const body = await readJson(req);
     const handle = requireString(body, 'handle', { min: 3, max: 30, pattern: HANDLE });
@@ -146,7 +146,7 @@ export async function messagesRoute(env, req, ctx, method, path) {
 
   match = path.match(/^\/messages\/conversations\/([\w-]{1,80})\/messages$/);
   if (method === 'POST' && match) {
-    const s = requireVerified(ctx);
+    const s = requireActive(ctx);
     const id = match[1];
     await requireMembership(env, id, s.user.id);
     const peer = await peerForConversation(env, id, s.user.id);
