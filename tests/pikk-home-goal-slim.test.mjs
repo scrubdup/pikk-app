@@ -11,7 +11,7 @@ test('Home: slim goal bar first (directly under player), full card removed from 
   const css = read('src/pikk-pages.css');
   assert.match(css, /\.home-goal-slim\{[^}]*min-height:44px;max-height:56px/);
   assert.match(css, /\.home-goal-slim-bar>span\{[^}]*linear-gradient\(90deg,#ff3137,#c0c6cf,#2f6bff\)/);
-  assert.match(css, /html:root \{ --sp-h: 95px; \}/);
+  assert.match(css, /html:root \{ --sp-h: 86px; \}/);
 });
 test('#/donate reuses getAppDailyGoal/donateToGoal; drawer has Donate', async () => {
   const main = read('src/main.js'); assert.match(main, /'\/donate': \{ render: renderDonate, bind: bindDonate \}/);
