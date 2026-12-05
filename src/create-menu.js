@@ -48,6 +48,7 @@ export const CREATE_MENU_GROUPS = Object.freeze([
   {
     "title": "Music & video production",
     "items": [
+      { "title": "Camera Studio", "href": "#/camera-studio", "detail": "Local camera preview and original effects", "icon": "camera" },
       {
         "title": "Upload Song",
         "detail": "Song publishing · Planned",
