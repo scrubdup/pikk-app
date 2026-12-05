@@ -1,3 +1,4 @@
+import {guardianTriage} from './guardian-triage.js';
 // Read-only PIKK security signals. This internal scheduled check never blocks users, issues credentials,
 // contacts external services, or runs autonomous agents. Explicit activation required.
 export const SECURITY_PATROL_CRON='1,6,11,16,21,26,31,36,41,46,51,56 * * * *';
@@ -55,5 +56,5 @@ export async function securityPatrolPanel(env,now=Date.now()){
  const recentAlerts=await recentSecurityAlerts(env,now);
  const age=(now-Date.parse(checkedAt))/1000;
  const status=age<0?'unknown':age>freshLimit?'stale':signals.length?'degraded':'healthy';
- return {...base,status,checkedAt,detail:{configured:true,counts,signals,thresholds:SIGNAL_THRESHOLDS,windowMinutes:15,recentAlerts,alertHistoryHours:24,note:'Counts are review signals, not proof of abuse. No automated blocking, outside alert delivery or agent execution.'}};
+ return {...base,status,checkedAt,detail:{configured:true,counts,signals,thresholds:SIGNAL_THRESHOLDS,windowMinutes:15,guardian:guardianTriage(counts,{stale:status==='stale'||status==='unknown'}),recentAlerts,alertHistoryHours:24,note:'Counts are review signals, not proof of abuse. No automated blocking, outside alert delivery or agent execution.'}};
 }
