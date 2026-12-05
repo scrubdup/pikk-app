@@ -89,8 +89,8 @@ const groups = {
         },
         {
           "title": "Party Line",
-          "href": "#/multiguest",
-          "detail": "Multi-guest rooms · preview",
+          "href": "#/party-line",
+          "detail": "State room directory · voice/video connection pending",
           "icon": "☎"
         },
         {
@@ -200,6 +200,12 @@ const groups = {
           "title": "PIKK News 24/7",
           "href": "#/talk?topic=news",
           "detail": "Community news discussions · verified live news planned",
+          "icon": "explore"
+        },
+        {
+          "title": "AI & Technology",
+          "href": "#/ai-hub",
+          "detail": "Coding, tools, prompts and AI discussions",
           "icon": "explore"
         },
         {
