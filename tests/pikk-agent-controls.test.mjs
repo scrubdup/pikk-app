@@ -56,3 +56,12 @@ test('rendering exposes no emergency mutations for inactive or unauthorized stat
  assert.match(renderAgentControls({...active,agents:[{...active.agents[0],expiresAt:100}]},500),/Credential expired/);
  assert.doesNotMatch(renderAgentControls(active,500),/data-agent-action="(issue|reset|start)"/);
 });
+
+test('read-only installed schema shows inventory, never a mutation control',async()=>{
+ const snapshot=await loadAgentSnapshot('https://api.test',async url=>url.endsWith('/audit')?response(200,{entries:[]}):url.endsWith('/jobs')?response(200,{jobs:[]}):response(200,{mode:'read-only',agents,kill_switch:false}));
+ assert.equal(snapshot.state,'ok');assert.equal(snapshot.readOnly,true);
+ const html=renderAgentControls(snapshot);
+ assert.match(html,/Read-only inventory/);assert.match(html,/All execution and credential controls are disabled/);
+ assert.doesNotMatch(html,/data-agent-action="(disable|stop-all)"/);
+ assert.doesNotMatch(renderAgentControls({...snapshot,agents:[{id:'shield',enabled:true,capability:'shield.monitor',expiresAt:9999999999}]}),/data-agent-action="(disable|stop-all)"/);
+});
