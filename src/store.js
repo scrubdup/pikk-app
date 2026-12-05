@@ -1625,8 +1625,9 @@ function seedDemoAppGoalObj(now = Date.now()) {
   return {
     id: makeGoalId('app'),
     scope: 'app',
-    name: 'PIKK daily community goal',
-    targetAmount: 50,
+    name: 'PIKK Community Donations',
+    targetAmount: 0,
+    goalConfigured: false,
     raised: 0,
     endsAt: now + DAY_MS,
     createdAt: now,
@@ -1656,8 +1657,8 @@ export function getAppDailyGoal(now = Date.now()) {
   }
   if (changed) persistDailyGoals(bucket);
   // Migrate legacy seeded branding without resetting progress or its 24h timer.
-  if (bucket.app && bucket.app.name === 'DBS daily community goal') {
-    bucket = { ...bucket, app: { ...bucket.app, name: 'PIKK daily community goal' } };
+  if (bucket.app && bucket.app.goalConfigured !== true && ['DBS daily community goal','PIKK daily community goal'].includes(bucket.app.name)) {
+    bucket = { ...bucket, app: { ...bucket.app, name: 'PIKK Community Donations', targetAmount: 0, goalConfigured:false, completedAt:null } };
     persistDailyGoals(bucket);
   }
   return cloneGoal(bucket.app);
@@ -1676,6 +1677,7 @@ export function setAppDailyGoal({ name, targetAmount } = {}) {
     id: makeGoalId('app'),
     scope: 'app',
     name: n,
+    goalConfigured: true,
     targetAmount: round2(target),
     raised: 0,
     endsAt: now + DAY_MS,
