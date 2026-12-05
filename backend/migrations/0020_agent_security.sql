@@ -1,4 +1,4 @@
--- LOCAL ONLY: pending owner approval. Do not apply to production.
+-- Owner approved 2026-12-05: additive security schema. All agent identities seeded disabled; agent execution remains off.
 CREATE TABLE agent_owner_controls (
   id INTEGER PRIMARY KEY CHECK(id=1),
   kill_switch INTEGER NOT NULL DEFAULT 0 CHECK(kill_switch IN (0,1)),

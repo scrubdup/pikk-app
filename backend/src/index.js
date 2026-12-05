@@ -7,7 +7,7 @@ import { agentSecurityRoute, rejectAgentOnHumanRoute } from './agent-security.js
 import { opsSummary } from './ops.js';
 import { bootstrapOwner } from './bootstrap.js';
 import { sentinelFirewall } from './sentinel.js';
-import { runSecurityPatrolScheduled } from './security-patrol.js';
+import { runSecurityPatrolScheduled, SECURITY_PATROL_CRON } from './security-patrol.js';
 import { runMasterMindScheduled } from './heartbeat.js';
 import { assertNotBlocked, NOT_BLOCKED_SQL } from './blocks.js';
 import { safetyRoute, ageVerificationWebhook } from './safety.js';
@@ -468,12 +468,13 @@ const worker = {
     return res;
   },
   // Thin cron dispatcher: each subsystem exports one function; failures are isolated by allSettled.
-  // Master Mind no-ops unless MASTERMIND_JOBS_ENABLED === 'true'. No cron triggers are enabled in this branch.
+  // The dedicated five-minute Security Patrol trigger never runs Master Mind jobs.
   async scheduled(event, env, ctx) {
     const now = Date.now();
     ctx.waitUntil(Promise.allSettled([
-      runMasterMindScheduled(env, event, now),
-      runSecurityPatrolScheduled(env, event, now),
+      event?.cron === SECURITY_PATROL_CRON
+        ? runSecurityPatrolScheduled(env, event, now)
+        : runMasterMindScheduled(env, event, now),
     ]).then(rs => rs.forEach(r => r.status === 'rejected' && console.error('scheduled task failed', r.reason && r.reason.message))));
   },
 };

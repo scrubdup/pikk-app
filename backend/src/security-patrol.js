@@ -1,5 +1,6 @@
 // Read-only PIKK security signals. This internal scheduled check never blocks users, issues credentials,
 // contacts external services, or runs autonomous agents. Explicit activation required.
+export const SECURITY_PATROL_CRON='1,6,11,16,21,26,31,36,41,46,51,56 * * * *';
 export const PATROL_WINDOW_MS=5*60*1000;
 export const PATROL_LOOKBACK_MS=15*60*1000;
 export const SIGNAL_THRESHOLDS=Object.freeze({failedLogins:25,signups:50,urgentReports:1});
