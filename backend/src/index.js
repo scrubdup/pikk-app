@@ -56,8 +56,14 @@ async function route(req, env, ctx) {
   const { pathname: p } = url; const m = req.method;
   const ip = clientIp(req);
 
-  if (m === 'POST' && p === '/webhooks/stripe') return stripeWebhook(env, req);
-  if (m === 'POST' && p === '/webhooks/age-verification') return ageVerificationWebhook(env, req);
+  if (m === 'POST' && p === '/webhooks/stripe') {
+    if (env.STRIPE_WEBHOOK_SECRET) await rateLimit(env, `sentinel:stripe:${ip}`,300,60);
+    return stripeWebhook(env, req);
+  }
+  if (m === 'POST' && p === '/webhooks/age-verification') {
+    if (env.AGE_VERIFY_WEBHOOK_SECRET) await rateLimit(env, `sentinel:age:${ip}`,300,60);
+    return ageVerificationWebhook(env, req);
+  }
   { const w = m === 'POST' && p.match(/^\/webhooks\/idv\/([a-z]{2,20})$/); if (w) return idvWebhook(env, req, w[1], ip); }
 
   // CSRF: every state-changing browser request must come from the allowed origin.
