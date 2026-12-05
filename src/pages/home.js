@@ -291,6 +291,7 @@ export function appGoalInner(g) {
         <label style="flex:1;min-width:125px">Custom coins
           <input class="home-goal-custom-coins" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="Enter coins" style="width:100%" />
         </label>
+        <output class="home-goal-usd" aria-live="polite">USD estimate: $0.00</output>
         <button type="submit" class="btn primary">Donate custom</button>
       </form>
     </div>`;
@@ -978,6 +979,12 @@ export function bindAppGoal(root) {
     const goalVis = () => { if (document.visibilityState === 'visible') redraw(); };
     const goalTimer = setInterval(redraw, 30000);
     document.addEventListener('visibilitychange', goalVis);
+    goalBox.addEventListener('input', (e) => {
+      if (!e.target.matches('.home-goal-custom-coins')) return;
+      const n = Number(e.target.value);
+      const out = e.target.closest('form')?.querySelector('.home-goal-usd');
+      if (out) out.textContent = `USD estimate: ${(Number.isSafeInteger(n) && n > 0 && n <= 1000000 ? n / 50 : 0).toFixed(2)}`;
+    });
     goalBox.addEventListener('submit', (e) => {
       if (!e.target.matches('.home-goal-custom-form')) return;
       e.preventDefault();
