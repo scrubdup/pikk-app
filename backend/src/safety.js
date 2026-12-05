@@ -1,4 +1,4 @@
-import { ApiError, json, readJson, clientIp } from './http.js';
+import { ApiError, json, readJson, clientIp, readBoundedText } from './http.js';
 import { requireAuth, requireActive, requireVerified } from './auth.js';
 import { requirePermission, can, effectiveRoles } from './permissions.js';
 import { assertNotBlocked } from './blocks.js';
@@ -32,7 +32,7 @@ export function setAgeVerifiedStmt(env, userId, method, verifiedAt) {
 /** Vendor webhook stub: HMAC-signed (t=,v1=) with AGE_VERIFY_WEBHOOK_SECRET; vendor not yet chosen. */
 async function ageVerificationWebhook(env, req) {
   if (!env.AGE_VERIFY_WEBHOOK_SECRET) throw new ApiError(503, 'age_verification_not_configured', 'Age verification vendor not configured');
-  const raw = await req.text();
+  const raw = await readBoundedText(req, 1024 * 1024);
   if (raw.length > 32 * 1024) throw new ApiError(413, 'payload_too_large', 'Body too large');
   if (!(await verifyHmacSignature(env.AGE_VERIFY_WEBHOOK_SECRET, req.headers.get('X-Signature'), raw)))
     throw new ApiError(400, 'invalid_signature', 'Webhook signature verification failed');
