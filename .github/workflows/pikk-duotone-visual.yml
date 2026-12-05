@@ -9,6 +9,9 @@ on:
       - 'scripts/visual-review-chips-match-home.mjs'
       - 'scripts/visual-review-connect-tap.mjs'
       - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
       - '.github/workflows/pikk-duotone-visual.yml'
 permissions:
   contents: read
