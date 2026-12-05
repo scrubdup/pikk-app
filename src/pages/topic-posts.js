@@ -6,12 +6,16 @@ import { safetyApi,REPORT_CATEGORIES } from '../api/safety-client.js';
 import { currentAuthGeneration,isAuthGenerationCurrent,onLiveAuthChange } from '../auth/readiness.js';
 import { normalizeTopics,pickTopic } from '../lib/interest-topics.js';
 
-export function renderTopicPosts(){
- return shellPage('PIKK Topic Discussions',`
+const TALK_ROOTS=new Set(['talk','news','politics','entertainment']);
+const TALK_LINKS=[['Daily talk','talk'],['World news','news-world'],['National news','news-national'],['Local news','news-local'],['Politics','politics'],['Entertainment','entertainment']];
+export function renderTalk(){return renderTopicPosts({talk:true})}
+export function renderTopicPosts(opts={}){
+ const talk=opts.talk===true;
+ return shellPage(talk?'PIKK Talk':'PIKK Topic Discussions',`
   <section class="card" id="pikkTopicDiscussions">
-    <p class="kicker">PIKK CONNECT · INTERESTS</p>
-    <h2>Find the conversation</h2>
-    <p>Browse interests and gaming genres. Discuss games; third-party games are not playable inside PIKK.</p>
+    <p class="kicker">PIKK CONNECT · ${talk?'TALK':'INTERESTS'}</p>
+    <h2>${talk?'What’s happening?':'Find the conversation'}</h2>
+    ${talk?`<p>Short posts, discussions and updates from PIKK members. News and political posts are community contributions, not a verified 24/7 newsroom. Cite trustworthy sources and report suspicious content.</p><div class="row wrap" style="gap:8px;margin:12px 0">${TALK_LINKS.map(([label,id])=>`<a class="btn ghost" href="#/talk?topic=${esc(id)}">${esc(label)}</a>`).join('')}<a class="btn ghost" href="#/money-watch">Money Watch</a></div>`:'<p>Browse interests and gaming genres. Discuss games; third-party games are not playable inside PIKK. Community posts are not verified news, financial advice, job offers or ticket sales.</p>'}
     <div class="row wrap" style="gap:8px;margin:12px 0"><a class="btn primary" href="#/topics?feed=personalized">My interest feed</a><a class="btn ghost" href="#/topics">Browse topics</a><a class="btn ghost" href="#/topics?feed=saved">Saved posts</a></div>
     <label for="topicChoice">Discussion topic</label>
     <select id="topicChoice" disabled></select>
@@ -29,7 +33,7 @@ export function renderTopicPosts(){
 export function bindTopicPosts(root, clients={interests:interestApi,posts:postsApi,safety:safetyApi}){
  const panel=root.querySelector('#pikkTopicDiscussions');if(!panel)return;
  const choice=panel.querySelector('#topicChoice'),status=panel.querySelector('#topicStatus'),feed=panel.querySelector('#topicFeed'),form=panel.querySelector('#topicCompose'),sign=panel.querySelector('#topicSignIn');
- const authGen=currentAuthGeneration(); const personalized=getRoute().query.feed==='personalized', saved=getRoute().query.feed==='saved'; let topics=[],generation=0,busy=false;
+ const authGen=currentAuthGeneration(); const talkMode=getRoute().path==='/talk'; const personalized=getRoute().query.feed==='personalized', saved=getRoute().query.feed==='saved'; let topics=[],generation=0,busy=false;
  const alive=v=>panel.isConnected&&v===generation&&isAuthGenerationCurrent(authGen);
  const error=e=>{
   status.textContent=e?.status===401?'Sign in to read and participate.': e?.code==='email_unverified'?'Verify your email before posting.':'Request failed. Please retry.';
@@ -60,11 +64,12 @@ export function bindTopicPosts(root, clients={interests:interestApi,posts:postsA
   const v=++generation;
   if(personalized||saved){choice.hidden=true;panel.querySelector('label[for="topicChoice"]').hidden=true;await load();return}
   try{topics=normalizeTopics(await clients.interests.topics());if(!alive(v))return;
+   if(talkMode)topics=topics.filter(t=>TALK_ROOTS.has(t.parent||t.id));
    choice.innerHTML=topics.map(t=>`<option value="${esc(t.id)}">${t.parent?' — ':''}${esc(t.label)}</option>`).join('');
-   choice.value=pickTopic(topics,getRoute().query.topic);choice.disabled=false;await load();
+   choice.value=pickTopic(topics,getRoute().query.topic||(talkMode?'talk':''));choice.disabled=false;await load();
   }catch(e){if(alive(v))error(e)}
  }
- choice.addEventListener('change',()=>{if(isAuthGenerationCurrent(authGen))navigate('#/topics?topic='+encodeURIComponent(choice.value))});
+ choice.addEventListener('change',()=>{if(isAuthGenerationCurrent(authGen))navigate((talkMode?'#/talk':'#/topics')+'?topic='+encodeURIComponent(choice.value))});
  form.addEventListener('submit',async e=>{e.preventDefault();if(personalized||saved||busy||!isAuthGenerationCurrent(authGen)||form.hidden)return;
   const body=panel.querySelector('#topicBody'), text=body.value.trim(),topic=choice.value,v=generation;if(!text)return;
   busy=true;form.querySelector('button').disabled=true;

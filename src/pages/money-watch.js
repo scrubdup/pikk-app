@@ -3,10 +3,10 @@ export const MONEY_WATCH_OPTIONS = Object.freeze([
   ['Stocks & markets','#/topics?topic=stocks','Discuss stocks and investing topics.'],
   ['Crypto','#/topics?topic=crypto','Discuss crypto and digital assets.'],
   ['Business & entrepreneurship','#/topics?topic=business','Discuss business ideas and opportunities.'],
-  ['Financial literacy',null,'Planned · budgeting, saving and financial education.'],
-  ['Economic & market news',null,'Planned · sourced market and economic updates.'],
+  ['Financial literacy','#/topics?topic=financial-literacy','Discuss budgeting, saving and financial education.'],
+  ['Economic & market news','#/topics?topic=financial-literacy-economic-news','Community economic discussion; verified market updates planned.'],
   ['Market watchlists',null,'Planned · market data and personal watchlists.'],
-  ['Money opportunities',null,'Planned · vetted opportunities and resources.'],
+  ['Money opportunities','#/topics?topic=opportunities','Community opportunity leads; independently evaluate every offer.'],
 ]);
 export function renderMoneyWatch(){
   return shellPage('Money Watch',`<section class="card" id="pikkMoneyWatch" aria-label="Money Watch">
