@@ -94,6 +94,12 @@ const groups = {
           "icon": "☎"
         },
         {
+          "title": "Group Video Rooms",
+          "href": "#/multiguest",
+          "detail": "Existing multi-guest room preview",
+          "icon": "live"
+        },
+        {
           "title": "City Connect",
           "detail": "City-based rooms · Coming Soon",
           "icon": "⌂"
