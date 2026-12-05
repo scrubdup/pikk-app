@@ -644,7 +644,9 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
-    <section class="card"><p class="kicker">News and conversations</p><h2>What's happening</h2><div class="row wrap"><a class="btn" href="#/money-watch">Money Watch</a><a class="btn" href="#/mens-room">Men’s Room</a><a class="btn" href="#/talk?topic=news-world">World news</a><a class="btn" href="#/talk?topic=entertainment">Entertainment</a><a class="btn" href="#/talk?topic=news-technology">Tech news</a><a class="btn" href="#/ai-hub">AI & coding</a><a class="btn" href="#/camera-studio">Camera Studio</a></div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
+    <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><h2>What's happening</h2><div class="grid-2">
+      ${[['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
+    </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
     ${renderHomeShowcase()}
     <section class="pikk-home-discover" aria-label="PIKK quick discovery">
       <div class="pikk-home-discover-heading">
