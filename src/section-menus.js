@@ -140,8 +140,14 @@ const groups = {
         },
         {
           "title": "PIKK Talk",
+          "href": "#/talk",
+          "detail": "Short text posts and community news discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "Posts",
           "href": "#/posts",
-          "detail": "Current short-post feed · dedicated Talk hub planned",
+          "detail": "General text and media posts",
           "icon": "explore"
         },
         {
@@ -192,7 +198,8 @@ const groups = {
       "items": [
         {
           "title": "PIKK News 24/7",
-          "detail": "Planned · news sources and live discussions",
+          "href": "#/talk?topic=news",
+          "detail": "Community news discussions · verified live news planned",
           "icon": "explore"
         },
         {
@@ -203,7 +210,8 @@ const groups = {
         },
         {
           "title": "PIKK Events",
-          "detail": "Planned · events and tickets",
+          "href": "#/topics?topic=events",
+          "detail": "Community event discussions · tickets planned",
           "icon": "explore"
         },
         {
@@ -296,7 +304,8 @@ const groups = {
         },
         {
           "title": "Financial Literacy",
-          "detail": "Planned · financial literacy lessons in Money Watch",
+          "href": "#/topics?topic=financial-literacy",
+          "detail": "Community financial education discussion · structured lessons planned",
           "icon": "explore"
         },
         {
@@ -307,7 +316,8 @@ const groups = {
         },
         {
           "title": "PIKK Opportunities",
-          "detail": "Planned · jobs, grants and scholarships",
+          "href": "#/topics?topic=opportunities",
+          "detail": "Community job, grant and freelance leads · applications planned",
           "icon": "explore"
         }
       ]
@@ -394,7 +404,8 @@ const groups = {
         },
         {
           "title": "PIKK Reviews",
-          "detail": "Planned · review hub",
+          "href": "#/topics?topic=reviews",
+          "detail": "Community product, music, food and game reviews · dedicated ratings planned",
           "icon": "explore"
         },
         {
