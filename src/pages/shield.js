@@ -1,6 +1,7 @@
 import {esc, shellPage, toast} from '../ui.js';
 import {normalizeShieldSubmission,readShieldIntakes,saveShieldIntake,removeShieldIntake,RIGHTS_OPTIONS,safeShieldUrl,serializeShieldDrafts,importShieldDrafts} from '../pikk-shield.js';
 import {renderMusicRightsNotice} from '../music-rights-notice.js';
+import {bindSecureIntake,renderSecureIntake} from './shield-secure-intake.js';
 const data = () => readShieldIntakes(window.localStorage);
 export function renderShield() {
   const entries = data();
@@ -26,8 +27,8 @@ export function renderShield() {
       <header class="shield-hero">
         <div class="shield-kicker">PIKK CREATOR PROTECTION · EARLY ACCESS</div>
         <h2>Your music. Your rights. Your control.</h2>
-        <p>Record a draft ownership declaration for music you have rights to. This prototype saves information only on this device.</p>
-        <p class="shield-notice"><strong>TEST MODE:</strong> No upload scanning, automated fingerprinting, copyright registration, takedown, or staff review is active. These records are not sent to PIKK.</p>
+        <p>Record a draft ownership declaration for music you have rights to. Local drafts save information only on this device. Secure intake availability is checked separately.</p>
+        <p class="shield-notice"><strong>TEST MODE:</strong> No upload scanning, automated fingerprinting, copyright registration, takedown, or staff review is active. Local draft records are not sent to PIKK.</p>
       </header>
       ${renderMusicRightsNotice()}
       <div class="shield-grid">
@@ -48,7 +49,7 @@ export function renderShield() {
         <section class="card shield-panel">
           <h3>Protection roadmap</h3>
           <div class="shield-roadmap">
-            <div><strong>01 · Rights declarations</strong><span>Local drafts available now; secure submission and admin review not connected</span></div>
+            <div><strong>01 · Rights declarations</strong><span>Local drafts available now; secure intake requires server activation</span></div>
             <div><strong>02 · Audio fingerprinting</strong><span>Planned — no matching or altered-audio detection active</span></div>
             <div><strong>03 · Dispute and appeals</strong><span>Planned — no claim or takedown enforcement active</span></div>
             <div><strong>04 · External platform notices</strong><span>Planned — Rights intake, human review and external notices required; no automatic removal from YouTube, Apple or Spotify</span></div>
@@ -60,9 +61,11 @@ export function renderShield() {
           ${entries.length ? '<p class="muted" id="shieldSearchEmpty" hidden>No saved drafts match your search.</p>' : ""}
         </section>
       </div>
+      <div id="shieldSecureIntake">${renderSecureIntake({state:'loading'})}</div>
     </div>`, {lead:'Rights declaration preview · No official copyright protection is active yet'});
 }
 export function bindShield(root) {
+  void bindSecureIntake(root.querySelector('#shieldSecureIntake'));
   root.querySelector('#shieldForm')?.addEventListener('submit', event=>{
     event.preventDefault();
     const f=event.currentTarget;
