@@ -194,3 +194,9 @@ html body #app .home-discovery-strip .preview-card{transition:transform .16s eas
 @media (hover:hover){html body #app .home-discovery-strip .preview-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0005}}
 html body #app .home-discovery-strip .preview-card:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){html body #app .home-discovery-strip .preview-card{transition:none;transform:none!important}}
+
+/* Playback-only motion, no changes to PIKK's color palette. */
+#dbs-sticky-player #spArt{border-radius:50%;animation:pikk-disc-spin 12s linear infinite;animation-play-state:paused}
+#dbs-sticky-player #spArt[data-spinning="1"]{animation-play-state:running}
+@keyframes pikk-disc-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#dbs-sticky-player #spArt{animation:none!important}}
