@@ -1,6 +1,8 @@
 {
   // PIKK API Worker. D1 database provisioned by the owner; Worker itself is not yet deployed.
   "name": "pikk-api",
+  "workers_dev": true,
+  "preview_urls": false, // owner-requested: keep main API, close public version aliases
   "main": "src/index.js",
   "compatibility_date": "2026-10-25",
   "compatibility_flags": ["nodejs_compat"],
