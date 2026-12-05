@@ -1,4 +1,5 @@
 import { launchReadinessPanel } from './launch-readiness.js';
+import { sentinelPanel } from './sentinel.js';
 import { securityPatrolPanel } from './security-patrol.js';
 import { jobsPanel } from './jobs.js';
 import { workersPanel } from './heartbeat.js';
@@ -137,6 +138,7 @@ export async function opsSummary(env, { vaultHealth } = {}) {
   panels.jobs = await safe(() => jobsPanel(env), 'D1 jobs (read-only)', 1800);
   panels.workers = await safe(() => workersPanel(env), 'D1 worker_heartbeats', 600);
   panels['Launch readiness'] = await safe(() => launchReadinessPanel(env), 'Read-only configuration and schema checks', 300);
+  panels.sentinel = sentinelPanel();
   panels.securityPatrol = await safe(() => securityPatrolPanel(env), 'PIKK Engine scheduled aggregate security check', 600);
   panels.live = unknown('none', 'No server-side live/stream source yet.');
   panels.broadcast = unknown('none', 'Restream/broadcast is a client prototype; no server source.');
