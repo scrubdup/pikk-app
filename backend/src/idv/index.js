@@ -55,8 +55,7 @@ export async function idvWebhook(env, req, providerId, ip) {
   const a = ADAPTERS[providerId];
   if (!a || !a.isConfigured(env)) throw new ApiError(503, 'provider_not_connected', 'ID verification provider not connected');
   await rateLimit(env, `idv:webhook:${providerId}:${ip}`, 300, 60);
-  const raw = await readBoundedText(req, 1024 * 1024);
-  if (raw.length > 512 * 1024) throw new ApiError(413, 'payload_too_large', 'Body too large');
+  const raw = await readBoundedText(req, 512 * 1024);
   if (!(await a.verifyWebhook(env, req, raw))) throw new ApiError(401, 'invalid_signature', 'Webhook signature verification failed');
   let evt; try { evt = JSON.parse(raw); } catch { throw new ApiError(400, 'invalid_json', 'Invalid JSON'); }
   const e = a.parseEvent(evt); // PII in the payload is discarded here; nothing raw is stored.
