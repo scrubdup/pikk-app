@@ -2,7 +2,14 @@
 import { shellPage } from '../ui.js';
 import { renderMusicRightsNotice } from '../music-rights-notice.js';
 export const SECURITY_HREF = '#/terms?s=security';
-export const SECURITY_TEXT = 'PIKK uses reasonable measures to protect your information, but no system is 100% secure. To the fullest extent permitted by law, PIKK and its owners are not liable for damages resulting from unauthorized access, hacking, or data breaches beyond our reasonable control. If a breach affects your data, we will notify you as required by law.';
+export const SECURITY_TEXT = 'PIKK aims to protect personal information, but no online service can guarantee absolute security. By creating an account, you acknowledge that unauthorized access, cyberattacks and data breaches may occur. To the extent permitted by applicable law, PIKK and its owners seek to limit liability for losses caused by third-party attacks beyond PIKK’s reasonable control. Nothing in this notice waives rights or remedies that cannot lawfully be waived, excuses PIKK from its own applicable legal obligations, or limits liability where prohibited. PIKK will investigate security incidents and provide notifications when required by law.';
+export function renderSignupSecurityNotice() {
+  return `<section class="card pikk-legal-section" aria-label="Security and data breach notice" data-signup-security-notice>
+      <h3>Security &amp; Data Breach Notice</h3>
+      <p class="muted">Draft — pending legal review. ${SECURITY_TEXT}</p>
+      <p><a href="${SECURITY_HREF}">Security &amp; Limitation of Liability</a> · <a href="#/terms">Terms (draft)</a> · <a href="#/privacy">Privacy (draft)</a></p>
+    </section>`;
+}
 const draft = '<span class="chip pikk-legal-draft">Draft — pending legal review</span>';
 export function renderTerms() {
   return shellPage('Terms', `
@@ -21,7 +28,7 @@ export function renderTerms() {
 }
 export function renderPrivacy() {
   return shellPage('Privacy', `
-    <div class="card"><p class="kicker">PIKK Privacy</p>${draft}<p>TEST MODE: most data in this demo stays on your device. The full Privacy Policy ships before public launch.</p>
+    <div class="card"><p class="kicker">PIKK Privacy</p>${draft}<p>TEST MODE: PIKK account details and some activity are handled by the backend. The full Privacy Policy, including data collection, retention, rights and incident response, requires legal review before public launch.</p>
     <p><a href="${SECURITY_HREF}">Security &amp; Data Breach / Limitation of Liability</a></p></div>`, { badge: 'DRAFT' });
 }
 export function bindTerms() {
