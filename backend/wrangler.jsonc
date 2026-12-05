@@ -22,7 +22,7 @@
   // Must match PROCESSING.sweeperCron in src/media-config.js. Local test: wrangler dev --test-scheduled, then GET /__scheduled
   // Vault cron work is OFF unless the var VAULT_CRON_ENABLED is "true" (unset by default: the trigger fires, runVaultCron no-ops).
   // Slice 4: daily backup export at 03:30 UTC (must match BACKUP.cron).
-  "triggers": { "crons": ["*/15 * * * *", "30 3 * * *", "*/5 * * * *"] },
+  "triggers": { "crons": ["*/15 * * * *", "30 3 * * *", "1,6,11,16,21,26,31,36,41,46,51,56 * * * *"] },
   "vars": {
     "ALLOWED_ORIGIN": "https://scrubdup.github.io",
     "COOKIE_SAMESITE": "None",
