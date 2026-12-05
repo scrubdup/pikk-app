@@ -1,5 +1,5 @@
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
-import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
+import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, sessionOverview, revokeOtherSessions, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
 import { requirePermission, GRANTABLE_ROLES, OWNER_ROLE } from './permissions.js';
 import { pollsRoute } from './polls.js';
 import { rightsIntakeRoute } from './rights-intake.js';
@@ -128,6 +128,12 @@ async function route(req, env, ctx) {
   if (m === 'POST' && p === '/auth/reset-password') {
     await rateLimit(env, `pwreset-consume:${ip}`, 10, 3600);
     return withCookie(await resetPassword(env, req, await readJson(req)));
+  }
+  if (m === 'GET' && p === '/auth/sessions') return json(200,await sessionOverview(env,ctx));
+  if (m === 'POST' && p === '/auth/sessions/revoke-others') {
+    const s=requireAuth(ctx);
+    await rateLimit(env,`session-revoke:${s.user.id}`,5,60);
+    return json(200,await revokeOtherSessions(env,req,ctx,await readJson(req)));
   }
   if (m === 'GET' && p === '/auth/me') { const s = requireAuth(ctx); return json(200, { user: s.user, roles: s.roles, signup_roles: s.signupRoles }); }
   if (m === 'POST' && p === '/account/profile') {
