@@ -1,6 +1,7 @@
 import { it, expect } from 'vitest';
 import { env } from 'cloudflare:test';
-import { call,newUser,grantRole } from './helpers.js';
+import { call,newUser,grantRole,freshIp,ORIGIN } from './helpers.js';
+import worker from '../src/index.js';
 
 it('separates verified owner controls from narrowly scoped, expiring agent credentials',async()=>{
   const owner=await newUser(), admin=await newUser();
@@ -78,4 +79,31 @@ it('isolates agent work and cancels queued/running work on rotation, disable or 
   expect((await ctl('shield/enqueue')).status).toBe(409);
   await ctl('kill',{enabled:false});
   expect((await act(w3,'complete',b)).status).toBe(401);
+});
+
+it('permits verified owner read-only inventory while all agent control and execution routes remain disabled',async()=>{
+  const owner=await newUser(), admin=await newUser(), unverified=await newUser({verify:false});
+  await env.DB.prepare("DELETE FROM user_roles WHERE role='owner'").run();
+  await grantRole(owner.id,'owner'); await grantRole(admin.id,'admin');
+  const cfg={...env,AGENT_SECURITY_ENABLED:'false'};
+  const req=(path,cookie,method='GET',body)=>worker.fetch(new Request('https://api.test'+path,{method,headers:{Origin:ORIGIN,'CF-Connecting-IP':freshIp(),...(cookie?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}),cfg,{});
+  for(const path of ['/admin/agents','/admin/agents/audit','/admin/agents/jobs']){
+    expect((await req(path,null)).status).toBe(401);
+    expect((await req(path,admin.cookie)).status).toBe(403);
+    expect((await req(path,unverified.cookie)).status).toBe(403);
+    const r=await req(path,owner.cookie);expect(r.status).toBe(200);
+    const d=await r.json();
+    if(path==='/admin/agents') {
+      expect(d.mode).toBe('read-only');expect(d.agents).toHaveLength(11);
+      expect(d.agents.every(a=>a.enabled===0)).toBe(true);
+    }
+    expect(JSON.stringify(d)).not.toMatch(/credential_hash|actor_id|email/);
+  }
+  for(const path of ['/admin/agents/shield/issue','/admin/agents/shield/disable','/admin/agents/shield/enqueue','/admin/agents/kill','/agent/jobs/x/claim']){
+    expect((await req(path,owner.cookie,'POST',{enabled:true})).status).toBe(503);
+  }
+  expect((await req('/agent/jobs',owner.cookie)).status).toBe(503);
+  expect((await req('/agent/capabilities/shield.monitor',owner.cookie)).status).toBe(503);
+  expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM agent_identities WHERE enabled=1 OR credential_hash IS NOT NULL').first()).n).toBe(0);
+  expect((await env.DB.prepare('SELECT kill_switch FROM agent_owner_controls WHERE id=1').first()).kill_switch).toBe(0);
 });

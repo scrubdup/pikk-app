@@ -7,3 +7,10 @@ test('launch and phase screens distinguish deployed interfaces from unverified s
  assert.doesNotMatch(phases,/status: 'DONE'|status:'DONE'/);
  assert.match(phases,/No phase is marked complete/);assert.match(phases,/TEST MODE/);assert.match(phases,/DISABLED/);
 });
+
+test('verified security milestones remain distinct from gated agent execution',()=>{
+ assert.match(src,/PIKK Sentinel and security patrol/);assert.match(src,/first five-minute production patrol record verified/);
+ assert.match(src,/Production migration 0020 installed with 11 disabled identities/);
+ assert.match(src,/Credentials, autonomous execution and owner stop controls remain gated/);
+ assert.match(src,/Signup security disclosure/);assert.match(src,/PUBLISHED DRAFT/);
+});
