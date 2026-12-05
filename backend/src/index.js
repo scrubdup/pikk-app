@@ -474,7 +474,7 @@ const worker = {
     ctx.waitUntil(Promise.allSettled([
       event?.cron === SECURITY_PATROL_CRON
         ? runSecurityPatrolScheduled(env, event, now)
-        : runMasterMindScheduled(env, event, () => now),
+        : runMasterMindScheduled(env, event, now),
     ]).then(rs => rs.forEach(r => r.status === 'rejected' && console.error('scheduled task failed', r.reason && r.reason.message))));
   },
 };
