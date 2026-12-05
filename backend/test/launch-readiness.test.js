@@ -20,3 +20,10 @@ it('configured flags do not claim provider connectivity or runtime health',async
  expect(p.detail['PIKK Broadcast']).toContain('not verified');
  expect(p.status).not.toBe('healthy');
 });
+
+it('reflects only actual recent patrol status, never an enabled flag alone',async()=>{
+ const cfg={...env,SECURITY_PATROL_ENABLED:'true'};
+ for(const [status,label] of [['healthy','Live scheduled check verified'],['degraded','Live scheduled check verified — review alerts'],['stale','Last scheduled check is stale'],['unknown','Flag enabled — scheduled execution not verified']]){
+  const p=await launchReadinessPanel(cfg,{status});expect(p.detail['Security patrol']).toBe(label);expect(p.status).not.toBe('healthy');
+ }
+});
