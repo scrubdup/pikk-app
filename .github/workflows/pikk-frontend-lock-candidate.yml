@@ -1,0 +1,31 @@
+name: PIKK Frontend Dependency Remediation Candidate
+on:
+  pull_request:
+    paths: ['.github/workflows/pikk-frontend-lock-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate compatible major upgrade candidate without lifecycle scripts
+        run: |
+          npm install --save-dev --package-lock-only --ignore-scripts vite@7
+          npm audit --json > /tmp/pikk-audit-after.json || true
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          const r=JSON.parse(readFileSync('/tmp/pikk-audit-after.json','utf8'));
+          if(r.error || !r.metadata?.vulnerabilities) throw Error('Audit unavailable');
+          console.log('POST_AUDIT '+JSON.stringify(r.metadata.vulnerabilities));
+          const files=['package.json','package-lock.json'];
+          for(const file of files) {
+            const data=readFileSync(file,'utf8');
+            for(let i=0;i<data.length;i+=2000) console.log('CANDIDATE '+JSON.stringify([file,data.slice(i,i+2000)]));
+            console.log('CANDIDATE_END '+JSON.stringify([file,data.length]));
+          }
+          JS
