@@ -1,4 +1,4 @@
-// Owner-pending, test-only security foundation. No bot execution or private-data access.
+// Owner-only inventory and test-only agent work controls. No external bot execution or private-data access.
 import { ApiError, json, readJson } from './http.js';
 import { requireVerified } from './auth.js';
 import { requirePermission } from './permissions.js';
@@ -6,15 +6,22 @@ import { randomToken, sha256Hex, newId } from './crypto.js';
 
 export async function agentSecurityRoute(env, req, ctx, method, path) {
   if (!path.startsWith('/admin/agents') && !path.startsWith('/agent/capabilities/') && !path.startsWith('/agent/jobs')) return null;
-  if (env.AGENT_SECURITY_ENABLED !== 'true') throw new ApiError(503,'agent_security_disabled','Agent security is not activated');
+  const enabled=env.AGENT_SECURITY_ENABLED==='true';
+  const ownerRead=method==='GET' && ['/admin/agents','/admin/agents/audit','/admin/agents/jobs'].includes(path);
+  if (!enabled && !ownerRead) throw new ApiError(503,'agent_security_disabled','Agent execution and controls are disabled');
   const db=env.DB;
   if (path.startsWith('/admin/agents')) {
     requireVerified(ctx);
     const owner=requirePermission(ctx,'ops.view');
+    if (!enabled) {
+      // Only a verified owner can inspect installed schema; do not expose credentials or customer data.
+      const present=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('agent_identities','agent_owner_controls','agent_security_audit','agent_work')").first();
+      if (present?.n!==4) throw new ApiError(503,'agent_security_disabled','Agent security schema is not installed');
+    }
     if (method==='GET' && path==='/admin/agents') {
       const agents=await db.prepare('SELECT id,capability,enabled,expires_at FROM agent_identities ORDER BY id').all();
       const control=await db.prepare('SELECT kill_switch FROM agent_owner_controls WHERE id=1').first();
-      return json(200,{agents:agents.results,kill_switch:!!control.kill_switch,mode:'test-work-control-only'});
+      return json(200,{agents:agents.results,kill_switch:!!control.kill_switch,mode:enabled?'test-work-control-only':'read-only'});
     }
     if (method==='GET' && path==='/admin/agents/audit') {
       const audit=await db.prepare('SELECT id,agent_id,action,at FROM agent_security_audit ORDER BY id DESC LIMIT 100').all();
