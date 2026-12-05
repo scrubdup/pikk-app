@@ -24,7 +24,7 @@ export async function loadAgentSnapshot(base,fetchImpl=globalThis.fetch) {
   const status=await request(base,'/admin/agents',fetchImpl);
   if(status.state!=='ok')return status;
   const d=status.data;
-  if(d?.mode!=='test-work-control-only'||typeof d.kill_switch!=='boolean'||!Array.isArray(d.agents)||d.agents.length!==Object.keys(AGENT_LABELS).length)return {state:'error'};
+  if(!['test-work-control-only','read-only'].includes(d?.mode)||typeof d.kill_switch!=='boolean'||!Array.isArray(d.agents)||d.agents.length!==Object.keys(AGENT_LABELS).length)return {state:'error'};
   const ids=new Set();
   const agents=[];
   for(const a of d.agents){
@@ -37,7 +37,7 @@ export async function loadAgentSnapshot(base,fetchImpl=globalThis.fetch) {
   const states=new Set(['queued','running','succeeded','cancelled']);
   const audit=events.state==='ok'&&Array.isArray(events.data?.entries)?events.data.entries.slice(0,20).filter(e=>e&&eventKinds.has(e.action)).map(e=>({agent:own(e.agent_id)?e.agent_id:null,action:e.action,at:time(e.at)})):null;
   const jobs=work.state==='ok'&&Array.isArray(work.data?.jobs)?work.data.jobs.slice(0,50).filter(j=>j&&own(j.agent_id)&&states.has(j.state)).map(j=>({agent:j.agent_id,state:j.state,at:time(j.updated_at)})):null;
-  return {state:'ok',killSwitch:d.kill_switch,agents,audit,jobs};
+  return {state:'ok',readOnly:d.mode==='read-only',killSwitch:d.kill_switch,agents,audit,jobs};
 }
 export async function stopAgentWork(base,action,id,fetchImpl=globalThis.fetch) {
   // Deliberately allow only reducing authority; no issuance, reset or job dispatch in web UI.
