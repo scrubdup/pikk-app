@@ -108,6 +108,7 @@ import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
 import { renderDirectory } from './pages/directory.js';
 import { renderMoneyWatch } from './pages/money-watch.js';
 import { renderTalk, renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
+import { renderPolls, bindPolls } from './pages/polls.js';
 import { renderCommunities, bindCommunities } from './pages/communities.js';
 import { renderShorts, bindShorts } from './pages/shorts.js';
 import { renderBlockWars, bindBlockWars } from './pages/blockwars.js';
@@ -182,6 +183,7 @@ const ROUTES = {
   '/contest/twerk': { render: renderTwerkContest, bind: bindTwerkContest },
   '/community': { render: renderCommunity, bind: bindCommunity },
   '/communities': { render: renderCommunities, bind: bindCommunities },
+  '/polls': { render: renderPolls, bind: bindPolls },
   '/signup': { render: renderSignup, bind: bindSignup },
   '/terms': { render: renderTerms, bind: bindTerms },
   '/privacy': { render: renderPrivacy },
