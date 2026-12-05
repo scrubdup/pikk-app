@@ -30,15 +30,16 @@ describe('PIKK internal security signal patrol',()=>{
    expect((await securityPatrolPanel(cfg,now+PATROL_WINDOW_MS*3)).status).toBe('stale');
  });
  it('retains prior alerts after a healthy check and sanitizes historical records',async()=>{
+   const historyStart=now+48*60*60*1000;
    const cfg={...env,SECURITY_PATROL_ENABLED:'true'};
-   await seed('auth.login_failed',25,now-1000);
-   await runSecurityPatrolScheduled(cfg,{},now);
-   const later=now+16*60*1000;
+   await seed('auth.login_failed',25,historyStart-1000);
+   await runSecurityPatrolScheduled(cfg,{},historyStart);
+   const later=historyStart+16*60*1000;
    await runSecurityPatrolScheduled(cfg,{},later);
    const add=(id,t,meta)=>env.DB.prepare("INSERT INTO audit_log(id,action,meta,created_at) VALUES(?,'security.patrol_alert',?,?)").bind(id,meta,at(t)).run();
-   await add('bad_record',now-2000,'not JSON');
+   await add('bad_record',historyStart-2000,'not JSON');
    const meta=JSON.stringify({counts:{failedLogins:0,signups:51,urgentReports:0,secret:'private@example.test'},signals:['untrusted'],ip:'secret-ip'});
-   await add('prior_valid',now-3000,meta);await add('old_record',now-25*60*60*1000,meta);
+   await add('prior_valid',historyStart-3000,meta);await add('old_record',historyStart-25*60*60*1000,meta);
    const p=await securityPatrolPanel(cfg,later+1000);
    expect(p.status).toBe('healthy');expect(p.detail.recentAlerts).toHaveLength(2);
    expect(p.detail.recentAlerts[0].signals).toEqual(['failedLogins']);expect(p.detail.recentAlerts[1].signals).toEqual(['signups']);
