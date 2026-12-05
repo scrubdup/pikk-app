@@ -269,25 +269,27 @@ function goalTimeLeft(endsAt) {
   return ms <= 0 ? 'Ended' : `${h}h ${m}m left`;
 }
 export function slimGoalBar(g) {
-  const pct = g ? Math.min(100, Math.round((g.raised / (g.targetAmount || 1)) * 100)) : 0;
-  return `<a class="home-goal-slim" id="home-app-goal" href="#/donate" aria-label="PIKK daily goal ${pct}% funded. Open Donate">
-    <span class="home-goal-slim-label"><strong>${esc(g?.name||'PIKK goal')}</strong><small>${g ? `${fmtGoalCoins(g.raised)} of ${fmtGoalCoins(g.targetAmount)} · TEST MODE` : 'No goal today'}</small></span>
-    <span class="home-goal-slim-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
+  const configured = Number(g?.targetAmount) > 0;
+  const pct = configured ? Math.min(100, Math.round((g.raised / g.targetAmount) * 100)) : 0;
+  return `<a class="home-goal-slim" id="home-app-goal" href="#/donate" aria-label="PIKK Community Donations${configured ? ' · '+pct+'% funded' : ''}. Open Donate">
+    <span class="home-goal-slim-label"><strong>PIKK Community Donations</strong><small>${configured ? `${esc(g.name)} · ${fmtGoalCoins(g.raised)} of ${fmtGoalCoins(g.targetAmount)} · TEST MODE` : 'Support PIKK · demo coins'}</small></span>
+    ${configured ? `<span class="home-goal-slim-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>` : ''}
     <span class="btn primary home-goal-slim-btn">Donate</span>
   </a>`;
 }
 
 export function appGoalInner(g) {
   if (!g) return '<p class="muted" style="margin:0">No daily app goal right now.</p>';
-  const pct = Math.min(100, Math.round((g.raised / (g.targetAmount || 1)) * 100));
+  const configured = Number(g.targetAmount) > 0;
+  const pct = configured ? Math.min(100, Math.round((g.raised / g.targetAmount) * 100)) : 0;
   return `
-    <div class="home-goal-head"><strong class="home-goal-name">${esc(g.name)}</strong>
+    ${configured ? `<div class="home-goal-head"><strong class="home-goal-name">${esc(g.name)}</strong>
       <span class="chip home-goal-time" id="homeGoalTimeLeft">${goalTimeLeft(g.endsAt)}</span></div>
     <div class="home-goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
       <div class="home-goal-fill" style="width:${pct}%"></div></div>
-    <p class="muted home-goal-amounts" style="margin:6px 0 10px">${fmtGoalCoins(g.raised)} raised of ${fmtGoalCoins(g.targetAmount)} · ${pct}%</p>
+    <p class="muted home-goal-amounts" style="margin:6px 0 10px">${fmtGoalCoins(g.raised)} raised of ${fmtGoalCoins(g.targetAmount)} · ${pct}%</p>` : `<p class="muted">Support PIKK with any amount of demo coins. No community target is set.</p>`}
     <div class="row wrap" style="gap:8px">
-      ${[50, 100, 250].map((c) => `<button type="button" class="btn ghost home-goal-donate" data-goal-id="${esc(g.id)}" data-coins="${c}">Donate ${c} coins · ${(c/50).toFixed(2)} demo</button>`).join('')}
+      ${[50, 100, 250].map((c) => `<button type="button" class="btn ghost home-goal-donate" data-goal-id="${esc(g.id)}" data-coins="${c}">Donate ${c} coins · USD ${(c/50).toFixed(2)} demo</button>`).join('')}
       <form class="home-goal-custom-form" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end">
         <label style="flex:1;min-width:125px">Custom coins
           <input class="home-goal-custom-coins" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="Enter coins" style="width:100%" />
@@ -646,7 +648,7 @@ export function renderHome() {
     ${visualFeed}
     ${stageBlock}
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><h2>What's happening</h2><div class="grid-2">
-      ${[['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
+      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
     ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
