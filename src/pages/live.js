@@ -664,7 +664,7 @@ function renderLiveDailyGoalCard(live, user) {
   const donateBtns = [50, 100, 250]
     .map(
       (c) =>
-        `<button type="button" class="btn ghost live-goal-donate" data-goal-id="${esc(goal.id)}" data-coins="${c}" title="≈ $${(c / 50).toFixed(0)}">Donate ${c} coins</button>`
+        `<button type="button" class="btn ghost live-goal-donate" data-goal-id="${esc(goal.id)}" data-coins="${c}" title="≈ $${(c / 50).toFixed(0)}">Donate ${c} coins · ≈ ${(c/50).toFixed(2)}</button>`
     )
     .join('');
 
@@ -690,7 +690,7 @@ function renderLiveDailyGoalCard(live, user) {
         <div class="live-goal-fill" style="width:${pct}%"></div>
       </div>
       <p class="live-goal-amounts" style="margin:8px 0 10px">
-        <strong>${fmtMoney(goal.raised)}</strong> / ${fmtMoney(goal.targetAmount)}
+        <strong>${fmtCoins(Math.round(Number(goal.raised || 0) * 50))} coins</strong> / ${fmtCoins(Math.round(Number(goal.targetAmount || 0) * 50))} coins
         <span class="muted"> · ${pct}%</span>
         <span class="chip" style="margin-left:8px">Coins ${esc(fmtCoins(coinsBal))}</span>
       </p>
@@ -707,7 +707,7 @@ function renderLiveDailyGoalCard(live, user) {
       </div>
       <form class="live-goal-custom-form" data-goal-id="${esc(goal.id)}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end">
         <label style="flex:1;min-width:125px">Custom coins<input type="number" class="live-goal-custom-coins" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="Enter coins" style="width:100%" /></label>
-        <button class="btn primary" type="submit">Donate custom</button>
+        <output class="live-goal-usd" aria-live="polite">USD estimate: $0.00</output><button class="btn primary" type="submit">Donate custom</button>
       </form>
       <p class="muted" style="margin:8px 0 0;font-size:11px">50 / 100 / 250 coins ≈ $1 / $2 / $5 · 100 coins = $2 · TEST MODE</p>
       ${hostEdit}
@@ -1307,6 +1307,10 @@ function mountLiveDailyGoal(root) {
   }
 
   root.querySelectorAll('.live-goal-custom-form').forEach((form) => {
+    form.querySelector('.live-goal-custom-coins')?.addEventListener('input', (event) => {
+      const n = Number(event.target.value), out = form.querySelector('.live-goal-usd');
+      if(out) out.textContent = `USD estimate: ${(Number.isSafeInteger(n) && n > 0 && n <= 1000000 ? n / 50 : 0).toFixed(2)}`;
+    });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const coins = Number(form.querySelector('.live-goal-custom-coins')?.value);
