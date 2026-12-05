@@ -127,7 +127,8 @@ export const CREATE_MENU_GROUPS = Object.freeze([
       },
       {
         "title": "PIKK Talent Connect",
-        "detail": "Planned · talent and professional portfolios",
+        "href": "#/topics?topic=talent",
+        "detail": "Talent and collaboration discussions · portfolios and hiring planned",
         "icon": "explore"
       },
       {

@@ -1,6 +1,6 @@
 import { ApiError, json, readJson } from './http.js';
 import { requireActive } from './auth.js';
-export const INTERESTS = Object.freeze(["music","gaming","anime","comics","pokemon","cars","skateboarding","bmx","dirt-bikes","atvs","motorcycles","western-lifestyle","horses","fashion","beauty","history","business","stocks","crypto","cooking","fitness","sports","technology","parenting","travel","fishing","art","photography","education","podcasts","collectibles","crafts","books","science","home-and-lifestyle"]);
+export const INTERESTS = Object.freeze(["music","gaming","anime","comics","pokemon","cars","skateboarding","bmx","dirt-bikes","atvs","motorcycles","western-lifestyle","horses","fashion","beauty","history","business","stocks","crypto","cooking","fitness","sports","technology","parenting","travel","fishing","art","photography","education","podcasts","collectibles","crafts","books","science","home-and-lifestyle","talk","news","politics","entertainment","opportunities","events","reviews","financial-literacy","talent"]);
 const allowed = new Set(INTERESTS);
 export function parseInterests(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||

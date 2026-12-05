@@ -107,7 +107,7 @@ import { renderGirlTalk, bindGirlTalk } from './pages/girl-talk.js';
 import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
 import { renderDirectory } from './pages/directory.js';
 import { renderMoneyWatch } from './pages/money-watch.js';
-import { renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
+import { renderTalk, renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
 import { renderCommunities, bindCommunities } from './pages/communities.js';
 import { renderShorts, bindShorts } from './pages/shorts.js';
 import { renderBlockWars, bindBlockWars } from './pages/blockwars.js';
@@ -220,6 +220,7 @@ const ROUTES = {
   '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },
   '/interests': { render: renderInterests, bind: bindInterests },
   '/topics': { render: renderTopicPosts, bind: bindTopicPosts },
+  '/talk': { render: renderTalk, bind: bindTopicPosts },
   '/blockwars': { render: renderBlockWars, bind: bindBlockWars },
   '/games': { render: renderGames, bind: bindGames },
   '/dating': { render: renderDating, bind: bindDating },
