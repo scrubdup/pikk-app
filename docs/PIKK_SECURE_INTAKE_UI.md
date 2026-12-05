@@ -1,0 +1,2 @@
+# Shield secure intake interface
+Separate server-gated section on Shield, preserving existing local drafts without automatic transfer. On active authenticated status, lists server records, filters owned private ready Vault evidence, paginates, validates scope and explicit submission confirmation, supports withdrawal and metadata-only staff review after server authorization. No evidence bytes, credential storage, claims, approval, or legal authorization. Inactive production deliberately shows no filing form. Pending schema and storage must be approved before enabled testing.
