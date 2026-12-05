@@ -24,7 +24,8 @@ export const CREATE_MENU_GROUPS = Object.freeze([
       },
       {
         "title": "Create Poll",
-        "detail": "Interactive polls · Planned",
+        "href": "#/polls",
+        "detail": "Create a persistent poll · activation pending",
         "icon": "posts"
       },
       {

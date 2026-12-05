@@ -176,7 +176,8 @@ const groups = {
         },
         {
           "title": "PIKK Polls",
-          "detail": "Planned · dedicated poll hub; existing polls in PIKK Communities",
+          "href": "#/polls",
+          "detail": "Persistent polls · activation pending",
           "icon": "explore"
         },
         {
