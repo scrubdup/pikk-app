@@ -106,6 +106,9 @@ import { renderInterests, bindInterests } from './pages/interests.js';
 import { renderGirlTalk, bindGirlTalk } from './pages/girl-talk.js';
 import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
 import { renderDirectory } from './pages/directory.js';
+import { renderPartyLine, bindPartyLine } from './pages/party-line.js';
+import { renderCameraStudio, bindCameraStudio } from './pages/camera-studio.js';
+import { renderAiHub } from './pages/ai-hub.js';
 import { renderMoneyWatch } from './pages/money-watch.js';
 import { renderTalk, renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
 import { renderPolls, bindPolls } from './pages/polls.js';
@@ -218,6 +221,9 @@ const ROUTES = {
   '/connect': { render: renderConnect, bind: bindConnect },
   '/directory': { render: renderDirectory },
   '/money-watch': { render: renderMoneyWatch },
+  '/party-line': { render: renderPartyLine, bind: bindPartyLine },
+  '/camera-studio': { render: renderCameraStudio, bind: bindCameraStudio },
+  '/ai-hub': { render: renderAiHub },
   '/mens-room': { render: renderMensRoom, bind: bindMensRoom },
   '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },
   '/interests': { render: renderInterests, bind: bindInterests },
