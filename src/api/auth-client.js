@@ -49,6 +49,8 @@ export const membershipApi = {
 export const authApi = {
   health: () => request('/health'),
   me: () => request('/auth/me'),
+  sessions: () => request('/auth/sessions'),
+  revokeOtherSessions: password => request('/auth/sessions/revoke-others',{method:'POST',body:{password}}),
   signup: ({ email, handle, displayName, password, signupRoles = ['member'], gender }) =>
     request('/auth/signup', {
       method: 'POST',
