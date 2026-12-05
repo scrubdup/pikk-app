@@ -9,7 +9,7 @@ describe('topic posts reuse canonical posts and moderation',()=>{
  it('expanded community categories are persistent canonical posts',async()=>{
   const a=await newUser(),b=await newUser();
   const c=await call('GET','/interests/topics');
-  for(const topic of ['talk','news-world','politics-elections','opportunities-jobs','events-concerts','reviews-music','financial-literacy-budgeting','talent-mixing','cooking-world-cuisine']){
+  for(const topic of ['talk','news-world','politics-elections','opportunities-jobs','events-concerts','reviews-music','financial-literacy-budgeting','talent-mixing','cooking-world-cuisine','technology-coding','technology-ai-agents','technology-prompts','news-crypto','news-hip-hop','news-streamers','news-fashion','news-automotive','fitness-workouts']){
    expect(c.json.topics.some(t=>t.id===topic)).toBe(true);
    const p=await call('POST','/posts',{cookie:a.cookie,body:{kind:'text',body:'Discussion in '+topic,topic}});expect(p.status).toBe(201);
    const feed=await call('GET','/posts?topic='+topic,{cookie:b.cookie});expect(feed.status).toBe(200);expect(feed.json.posts.some(x=>x.id===p.json.post.id)).toBe(true);

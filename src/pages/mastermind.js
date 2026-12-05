@@ -29,7 +29,9 @@ function detailRows(detail) {
     ? '<li><strong>Recent patrol alerts</strong> · None in the returned 24-hour history.</li>'
     : '<li><strong>Recent patrol alerts · up to 20 in 24 hours</strong></li>'+recentAlerts.map(a=>
       `<li><span class="muted">${esc(a?.checkedAt?new Date(a.checkedAt).toLocaleString():'Unknown time')}</span> <strong>${esc((Array.isArray(a?.signals)?a.signals:[]).filter(k=>Object.hasOwn(alertLabels,k)).map(k=>alertLabels[k]+' ('+String(a?.counts?.[k]??'—')+')').join(' · ')||'Signal unavailable')}</strong></li>`).join('');
-  return workers + failures + alerts + Object.entries(detail).filter(([k]) => k !== 'recent' && k !== 'workers' && k !== 'recentFailures' && k !== 'recentAlerts').map(([k, v]) =>
+  const guardian=detail.guardian;
+  const guidance=guardian?.mode==='advisory-only' ? `<li><strong>PIKK Guardian · read-only triage</strong> · ${esc(guardian.status)}<ul>${(Array.isArray(guardian.recommendations)?guardian.recommendations:[]).slice(0,8).map(v=>`<li>${esc(v)}</li>`).join('')}<li>Recommended team: ${esc((Array.isArray(guardian.recommendedRoles)?guardian.recommendedRoles:[]).slice(0,8).join(', ')||'No escalation recommended')}</li><li>No automatic response, outside notification or confirmed breach is implied.</li></ul></li>` : '';
+  return workers + failures + alerts + guidance + Object.entries(detail).filter(([k]) => k !== 'recent' && k !== 'workers' && k !== 'recentFailures' && k !== 'recentAlerts' && k !== 'guardian').map(([k, v]) =>
     `<li><span class="muted">${esc(k)}</span> <strong>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</strong></li>`).join('');
 }
 
@@ -45,16 +47,16 @@ export function renderPanels(summary, now = Date.now()) {
 }
 
 const plannedTeam = [
- ['PIKK Guardian','Security incident coordinator; assign bounded defensive tasks and escalate to owner'],
+ ['PIKK Guardian','Read-only incident triage is deployed; assignment and automatic containment remain planned'],
  ['Guardian patrol agents','Network, account, media, data and dependency signals; report to Guardian'],
  ['PIKK Breach Alert','Owner incident notifications; external delivery requires configured provider'],
- ['PIKK Supervisor','Work assignment and acceptance evidence for all agents'],
+ ['PIKK Supervisor','Registered disabled identity; work assignment and acceptance evidence planned'],
  ['PIKK Broadcast Connector','Authorized livestream destination connections and reconnect'],
  ['PIKK Camera & Media','Camera permission, uploads, media validation and effects'],
  ['PIKK News Desk','Source-verified news ingestion, deduplication and correction'],
  ['PIKK Topic Scouts','Money, culture, sports, fashion, tech, recipes, fitness and vehicle topic discovery']
 ];
-function renderPlannedTeam(){return '<section class="card"><h2>Security response and service team · planned</h2><p>Guardian may recommend additional isolated workers within an owner-approved limit. No autonomous credential issuance, network retaliation or production code deployment. Sentinel and the current patrol remain independent.</p><ul>'+plannedTeam.map(([name,job])=>'<li><strong>'+esc(name)+'</strong> · '+esc(job)+'</li>').join('')+'</ul></section>';}
+function renderPlannedTeam(){return '<section class="card"><h2>Security response and service team · mixed readiness</h2><p>Guardian may recommend additional isolated workers within an owner-approved limit. No autonomous credential issuance, network retaliation or production code deployment. Sentinel and the current patrol remain independent.</p><ul>'+plannedTeam.map(([name,job])=>'<li><strong>'+esc(name)+'</strong> · '+esc(job)+'</li>').join('')+'</ul></section>';}
 export function renderMastermind() {
   return shellPage('PIKK Master Mind', `
     <div class="mastermind">

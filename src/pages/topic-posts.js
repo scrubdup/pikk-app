@@ -7,7 +7,7 @@ import { currentAuthGeneration,isAuthGenerationCurrent,onLiveAuthChange } from '
 import { normalizeTopics,pickTopic } from '../lib/interest-topics.js';
 
 const TALK_ROOTS=new Set(['talk','news','politics','entertainment']);
-const TALK_LINKS=[['Daily talk','talk'],['World news','news-world'],['National news','news-national'],['Local news','news-local'],['Politics','politics'],['Entertainment','entertainment']];
+const TALK_LINKS=[['Daily talk','talk'],['World news','news-world'],['National news','news-national'],['Local news','news-local'],['Politics','politics'],['Entertainment','entertainment'],['Stock news','news-stocks'],['Crypto news','news-crypto'],['Hip-hop','news-hip-hop'],['Film & acting','news-film'],['Podcasts','news-podcasts'],['Streamers','news-streamers'],['Fashion','news-fashion'],['Cars & bikes','news-automotive'],['Technology','news-technology'],['AI','news-ai']];
 export function renderTalk(){return renderTopicPosts({talk:true})}
 export function renderTopicPosts(opts={}){
  const talk=opts.talk===true;

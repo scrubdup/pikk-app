@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {renderPartyLine} from '../src/pages/party-line.js';
-import {renderCameraStudio} from '../src/pages/camera-studio.js';
+import {renderCameraStudio,MAX_RECORD_MS} from '../src/pages/camera-studio.js';
 import {renderAiHub} from '../src/pages/ai-hub.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Party Line contains all 50 states and accurately describes media status',()=>{
@@ -17,7 +17,12 @@ test('camera requires explicit permission, is local, and stops on route exit',()
  assert.match(src,/getUserMedia\(\{video:true,audio:false\}\)/);
  assert.match(src,/getTracks\(\)\.forEach\(t=>t\.stop\(\)\)/);
  assert.match(src,/hashchange/);assert.match(src,/pagehide/);
- assert.doesNotMatch(src,/fetch\(|XMLHttpRequest|MediaRecorder/);
+ assert.doesNotMatch(src,/fetch\(|XMLHttpRequest/);
+ assert.equal(MAX_RECORD_MS,30000);
+ assert.match(src,/recordTimer=setTimeout\(finish,MAX_RECORD_MS\)/);
+ assert.match(src,/12\*1024\*1024/);
+ assert.match(src,/URL\.revokeObjectURL/);
+ assert.match(html,/Save video locally/); assert.match(html,/Chrome rails/);
 });
 test('AI hub and new destinations appear in canonical navigation',()=>{
  assert.match(renderAiHub(),/Prompt engineering/);
