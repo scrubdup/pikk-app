@@ -6,6 +6,7 @@ import { rightsIntakeRoute } from './rights-intake.js';
 import { agentSecurityRoute, rejectAgentOnHumanRoute } from './agent-security.js';
 import { opsSummary } from './ops.js';
 import { bootstrapOwner } from './bootstrap.js';
+import { sentinelFirewall } from './sentinel.js';
 import { runSecurityPatrolScheduled } from './security-patrol.js';
 import { runMasterMindScheduled } from './heartbeat.js';
 import { assertNotBlocked, NOT_BLOCKED_SQL } from './blocks.js';
@@ -55,8 +56,14 @@ async function route(req, env, ctx) {
   const { pathname: p } = url; const m = req.method;
   const ip = clientIp(req);
 
-  if (m === 'POST' && p === '/webhooks/stripe') return stripeWebhook(env, req);
-  if (m === 'POST' && p === '/webhooks/age-verification') return ageVerificationWebhook(env, req);
+  if (m === 'POST' && p === '/webhooks/stripe') {
+    if (env.STRIPE_WEBHOOK_SECRET) await rateLimit(env, `sentinel:stripe:${ip}`,300,60);
+    return stripeWebhook(env, req);
+  }
+  if (m === 'POST' && p === '/webhooks/age-verification') {
+    if (env.AGE_VERIFY_WEBHOOK_SECRET) await rateLimit(env, `sentinel:age:${ip}`,300,60);
+    return ageVerificationWebhook(env, req);
+  }
   { const w = m === 'POST' && p.match(/^\/webhooks\/idv\/([a-z]{2,20})$/); if (w) return idvWebhook(env, req, w[1], ip); }
 
   // CSRF: every state-changing browser request must come from the allowed origin.
@@ -450,11 +457,12 @@ const worker = {
   async fetch(req, env, ectx) {
     const requestId = crypto.randomUUID();
     const cors = corsHeaders(env, req);
-    if (req.method === 'OPTIONS') {
-      return new Response(null, { status: cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
-    }
     let res;
-    try { res = await route(req, env, { waitUntil: ectx && typeof ectx.waitUntil === 'function' ? (p) => ectx.waitUntil(p) : undefined }); } catch (e) { res = errorResponse(e, requestId); }
+    try {
+      sentinelFirewall(req);
+      if (req.method === 'OPTIONS') return new Response(null, { status: cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
+      res = await route(req, env, { waitUntil: ectx && typeof ectx.waitUntil === 'function' ? (p) => ectx.waitUntil(p) : undefined });
+    } catch (e) { res = errorResponse(e, requestId); }
     for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
     res.headers.set('X-Request-Id', requestId);
     return res;
