@@ -29,6 +29,22 @@ describe('PIKK internal security signal patrol',()=>{
    expect(JSON.stringify(p)).not.toMatch(/example-secret-ip|private@example.test|actor_id/);
    expect((await securityPatrolPanel(cfg,now+PATROL_WINDOW_MS*3)).status).toBe('stale');
  });
+ it('retains prior alerts after a healthy check and sanitizes historical records',async()=>{
+   const historyStart=now+48*60*60*1000;
+   const cfg={...env,SECURITY_PATROL_ENABLED:'true'};
+   await seed('auth.login_failed',25,historyStart-1000);
+   await runSecurityPatrolScheduled(cfg,{},historyStart);
+   const later=historyStart+16*60*1000;
+   await runSecurityPatrolScheduled(cfg,{},later);
+   const add=(id,t,meta)=>env.DB.prepare("INSERT INTO audit_log(id,action,meta,created_at) VALUES(?,'security.patrol_alert',?,?)").bind(id,meta,at(t)).run();
+   await add('bad_record',historyStart-2000,'not JSON');
+   const meta=JSON.stringify({counts:{failedLogins:0,signups:51,urgentReports:0,secret:'private@example.test'},signals:['untrusted'],ip:'secret-ip'});
+   await add('prior_valid',historyStart-3000,meta);await add('old_record',historyStart-25*60*60*1000,meta);
+   const p=await securityPatrolPanel(cfg,later+1000);
+   expect(p.status).toBe('healthy');expect(p.detail.recentAlerts).toHaveLength(2);
+   expect(p.detail.recentAlerts[0].signals).toEqual(['failedLogins']);expect(p.detail.recentAlerts[1].signals).toEqual(['signups']);
+   expect(JSON.stringify(p)).not.toMatch(/private@example|secret-ip|untrusted|bad_record|old_record/);
+ });
  it('owner summary exposes disabled truth; non-owner cannot read it',async()=>{
    const u=await newUser();await env.DB.prepare("DELETE FROM user_roles WHERE role='owner'").run();await grantRole(u.id,'owner');
    const result=await call('GET','/admin/ops/summary',{cookie:u.cookie});

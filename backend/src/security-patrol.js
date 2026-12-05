@@ -29,6 +29,18 @@ export async function runSecurityPatrolScheduled(env,_event,now=Date.now()){
    VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING`).bind('security_patrol_'+window,signals.length?'security.patrol_alert':'security.patrol_check',meta,new Date(now).toISOString()).run();
  return {recorded:!!r.meta.changes,signals};
 }
+function decodeRecord(row) {
+ const checkedAt=validDate(row?.created_at);
+ let data;try{data=JSON.parse(row?.meta);}catch{data=null;}
+ const counts=Object.fromEntries(Object.keys(SIGNAL_THRESHOLDS).map(k=>[k,integer(data?.counts?.[k])]));
+ return !checkedAt||Object.values(counts).some(n=>n===null)?null:{checkedAt,counts,signals:classifySignals(counts)};
+}
+export async function recentSecurityAlerts(env,now=Date.now()){
+ const since=new Date(now-24*60*60*1000).toISOString(),until=new Date(now).toISOString();
+ const r=await env.DB.prepare(`SELECT meta,created_at FROM audit_log WHERE action='security.patrol_alert' AND created_at>=? AND created_at<=? ORDER BY created_at DESC LIMIT 20`).bind(since,until).all();
+ // Never return raw metadata, IP addresses, user IDs or stored signal labels.
+ return r.results.map(decodeRecord).filter(x=>x&&x.signals.length);
+}
 export async function securityPatrolPanel(env,now=Date.now()){
  const configured=env.SECURITY_PATROL_ENABLED==='true';
  const freshLimit=600;
@@ -37,12 +49,11 @@ export async function securityPatrolPanel(env,now=Date.now()){
  if(!configured)return {...base,status:'unknown',checkedAt:null,detail:{configured:false,reason:'Not activated. No continuous security patrol has been verified.'}};
  const r=await env.DB.prepare(`SELECT action,meta,created_at FROM audit_log WHERE action IN('security.patrol_check','security.patrol_alert') ORDER BY created_at DESC LIMIT 1`).first();
  if(!r)return {...base,status:'unknown',checkedAt:null,detail:{configured:true,reason:'No patrol run recorded.'}};
- const checkedAt=validDate(r.created_at);
- let data;try{data=JSON.parse(r.meta);}catch{data=null;}
- const counts=Object.fromEntries(Object.keys(SIGNAL_THRESHOLDS).map(k=>[k,integer(data?.counts?.[k])]));
- if(!checkedAt||Object.values(counts).some(n=>n===null))return {...base,status:'unknown',checkedAt:null,detail:{configured:true,reason:'Invalid patrol record.'}};
- const signals=classifySignals(counts);
+ const decoded=decodeRecord(r);
+ if(!decoded)return {...base,status:'unknown',checkedAt:null,detail:{configured:true,reason:'Invalid patrol record.'}};
+ const {checkedAt,counts,signals}=decoded;
+ const recentAlerts=await recentSecurityAlerts(env,now);
  const age=(now-Date.parse(checkedAt))/1000;
  const status=age<0?'unknown':age>freshLimit?'stale':signals.length?'degraded':'healthy';
- return {...base,status,checkedAt,detail:{configured:true,counts,signals,thresholds:SIGNAL_THRESHOLDS,windowMinutes:15,note:'Counts are review signals, not proof of abuse. No automated blocking, outside alert delivery or agent execution.'}};
+ return {...base,status,checkedAt,detail:{configured:true,counts,signals,thresholds:SIGNAL_THRESHOLDS,windowMinutes:15,recentAlerts,alertHistoryHours:24,note:'Counts are review signals, not proof of abuse. No automated blocking, outside alert delivery or agent execution.'}};
 }
