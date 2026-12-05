@@ -1,3 +1,4 @@
+import {renderOfficialDiscovery} from '../official-discovery.js';
 import { VIDEOS, COMING_SOON, HOME_SECTIONS, YOUTUBE_MIXES, STREAMING_RELEASES } from '../data.js';
 import { notifyVideoPlaying, notifyVideoIdle, bindPageYoutubeEmbeds, bindYoutubeInterrupt, destroyPageYtPlayer } from '../player.js';
 import { listCatalog, getState, listHotLives, listRisingStreamers, getHotPosts, getMostPlayedSongToday, getAppDailyGoal, donateToGoal } from '../store.js';
@@ -647,6 +648,7 @@ export function renderHome() {
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><h2>What's happening</h2><div class="grid-2">
       ${[['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
+    ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
     <section class="pikk-home-discover" aria-label="PIKK quick discovery">
       <div class="pikk-home-discover-heading">

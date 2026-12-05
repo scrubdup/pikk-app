@@ -1,3 +1,4 @@
+import {renderOfficialDiscovery} from '../official-discovery.js';
 import {
   COMING_SOON,
   MEMBERSHIPS,
@@ -499,7 +500,7 @@ export function renderMusic(route = {}) {
     </div>
 
   `;
-  return shellPage('Music & Vault', body, {
+  return shellPage('Music & Vault', body + (musicView === '' || musicView === 'songs' ? renderOfficialDiscovery() : ''), {
     lead: 'Singles, albums, Coming Soon, and member Vault.',
   });
 }
