@@ -22,12 +22,12 @@ test('t407u: timings — click 0.8s, zoom 70%→110% (1–2.5s), settle 100% + n
   assert.match(z, /0%, 20% \{ transform: scale\(\.7\); \}/); assert.equal(at(20), 600);
   assert.match(z, /50% \{ transform: scale\(1\.1\); \}/); assert.equal(at(50), 1500);
   assert.match(z, /70%, 100% \{ transform: scale\(1\); \}/);
-  assert.match(kf('splashLogoShow'), /0%, 100% \{ opacity: 1; \}/); \} 20%, 100% \{ opacity: 1; \}/); assert.equal(at(70), 2100);
+  assert.match(kf('splashLogoShow'), /0%, 100% \{ opacity: 1; \}/);
   assert.match(kf('splashShine'), /0%, 20% \{ background-position: -80% 0; opacity: 0; \}[\s\S]*50%, 100% \{ background-position: 220% 0; opacity: 0; \}/);
   assert.match(kf('splashNeon'), /58% \{ opacity: \.75; \}/);
   assert.match(css, /\.splash-neon \{[^}]*rgba\(255,49,55,\.9\)[^}]*rgba\(47,107,255,\.9\)/);
   assert.match(html, /class="splash-neon"/);
-  assert.match(kf('splashTagline'), /0%, 70% \{ opacity: 0;[\s\S]*82%, 100% \{ opacity: 1;/);
+  assert.match(kf('splashTagline'), /0%, 20% \{ opacity: 0;[\s\S]*36%, 100% \{ opacity: 1;/);
   assert.match(kf('splashOut'), /100% \{ opacity: 0; transform: scale\(1\.08\); \}/);
 });
 test('t407u: reduced motion = simple fade; chime synced to the click', () => {
