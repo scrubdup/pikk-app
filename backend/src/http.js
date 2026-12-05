@@ -39,11 +39,40 @@ export function errorResponse(err, requestId) {
   return json(500, { error: { code: 'internal', message: 'Internal server error' }, request_id: requestId });
 }
 
+// Bound network input before buffering; Content-Length is only an early rejection hint.
+export async function readBoundedText(req, maxBytes) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new Error('Invalid body limit');
+  const tooLarge = () => new ApiError(413, 'payload_too_large', 'Request body too large');
+  const length = req.headers.get('Content-Length');
+  if (length !== null && /^\d+$/.test(length) && Number(length) > maxBytes) throw tooLarge();
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  const parts = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        // Do not wait for an untrusted upstream to acknowledge cancellation.
+        void reader.cancel().catch(() => {});
+        throw tooLarge();
+      }
+      parts.push(decoder.decode(value, { stream: true }));
+    }
+    parts.push(decoder.decode());
+    return parts.join('');
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function readJson(req, maxBytes = 16 * 1024) {
   const ct = req.headers.get('Content-Type') || '';
-  if (!ct.toLowerCase().startsWith('application/json')) throw new ApiError(415, 'unsupported_media_type', 'Content-Type must be application/json');
-  const text = await req.text();
-  if (text.length > maxBytes) throw new ApiError(413, 'payload_too_large', 'Request body too large');
+  if (ct.split(';', 1)[0].trim().toLowerCase() !== 'application/json') throw new ApiError(415, 'unsupported_media_type', 'Content-Type must be application/json');
+  const text = await readBoundedText(req, maxBytes);
   try {
     const v = JSON.parse(text);
     if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error();
