@@ -1,4 +1,4 @@
-import { ApiError, json } from './http.js';
+import { ApiError, json, readBoundedText } from './http.js';
 import { hmacSha256Hex, timingSafeEqual, sha256Hex, newId } from './crypto.js';
 import { isMembershipEvent, handleMembershipEvent, DEFERRED_BILLING_OFF } from './memberships.js';
 
@@ -101,7 +101,7 @@ function settlementBatch(env, { peId, order, providerPaymentId, amount, currency
  */
 export async function stripeWebhook(env, req) {
   if (!env.STRIPE_WEBHOOK_SECRET) throw new ApiError(503, 'payments_not_configured', 'Payment webhooks are not configured');
-  const raw = await req.text();
+  const raw = await readBoundedText(req, 1024 * 1024);
   if (raw.length > 256 * 1024) throw new ApiError(413, 'payload_too_large', 'Body too large');
   if (!(await verifyStripeSignature(env.STRIPE_WEBHOOK_SECRET, req.headers.get('Stripe-Signature'), raw)))
     throw new ApiError(400, 'invalid_signature', 'Webhook signature verification failed');
