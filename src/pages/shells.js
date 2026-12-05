@@ -823,47 +823,24 @@ export { renderMultiGuest, bindMultiGuest } from './multiguest.js';
 /** §30 Open Mic moved to pages/openmic.js */
 
 export function renderLaunch() {
-  // Honest chips from STATUS.md (2026-10-25) — never claim whole section DONE
   const checks = [
-    { label: 'Registration & role approval', status: 'Demo', note: 'Profile/signup local demo · real auth later' },
-    { label: 'Moderation / reporting / appeals', status: 'TODO', note: 'Guidelines copy ready · enforcement UI Phase 2' },
-    { label: 'Payments & refunds', status: 'TEST', note: 'TEST MODE only · no real charges' },
-    { label: 'Creator payouts verification', status: 'SHELL', note: 'Wallet / KYC stubs · not launch-ready' },
-    { label: 'Music & video rights', status: 'Partial', note: '3 official MVs · streaming links still SHELL' },
-    { label: 'Gift-battle fraud prevention', status: 'SHELL', note: 'Gift Battles not wired for launch' },
-    { label: 'Livestream safety', status: 'Demo', note: 'Go-live demo PASS · age/safety stack incomplete' },
-    { label: 'Background audio pause/resume', status: 'PARTIAL', note: '§17 sticky top YT player + pauseDbsPlayer hooks' },
-    { label: 'Account recovery / optional 2FA', status: 'TODO', note: 'Local demo sign-in only' },
-    { label: 'Loyalty analytics consent', status: 'SHELL', note: 'Privacy/consent controls before launch' },
-    { label: 'PIKK Connect safety (age + WebRTC)', status: 'Blocked', note: 'Must not launch without assurance' },
+    { label:'Home, directory and navigation', status:'PUBLISHED UI', note:'Live published release verified; seven ordered tabs and grouped ecosystem.' },
+    { label:'Registration, profiles, roles and recovery', status:'BACKEND PARTIAL', note:'Authentication and recovery routes deployed; email delivery and production two-account acceptance remain required.' },
+    { label:'Messaging and social posts', status:'DEPLOYED FOUNDATION', note:'Signed-in messaging fix, topic posts, comments, likes and bookmarks tested; live two-account persistence still to verify.' },
+    { label:'PIKK Talk and community topics', status:'PUBLISHED', note:'141 server topic catalog entries verified; source-verified newsroom and standalone services not implemented.' },
+    { label:'Vault storage and backups', status:'ACTIVATION HOLD', note:'Private media and backup code deployed; primary/backup bindings and signing credentials missing.' },
+    { label:'Master Mind and agent security', status:'ACTIVATION HOLD', note:'Owner dashboard, isolated agent controls and monitoring code deployed. Schema, live agents, schedules and alert delivery not activated.' },
+    { label:'PIKK Shield and music/beat rights', status:'ACTIVATION HOLD', note:'Creator notice and secure intake foundation deployed. Storage, schema, legal review, fingerprinting and external claims remain required.' },
+    { label:'Persistent community polls', status:'ACTIVATION HOLD', note:'Single-vote backend tested and deployed disabled. Production schema and activation approval required.' },
+    { label:'Payments, subscriptions and payouts', status:'DISABLED', note:'No real charges; payment provider, membership schema, verified catalog and settlement acceptance required.' },
+    { label:'Livestreams, Broadcast and random video chat', status:'TEST MODE', note:'No real media relay, platform connections or 1-to-1 matching verified.' },
+    { label:'Arcade, gifts, contests and rewards', status:'TEST MODE', note:'Interfaces and simulations are not full production multiplayer or monetization.' },
+    { label:'Full ecosystem integrations', status:'PARTIAL', note:'Community hubs available; courses, booking, professional portfolios, job applications, ticketing, verified news, local marketplaces and other standalone services still require implementation.' },
+    { label:'Domain and mobile release', status:'PENDING', note:'No domain purchase, DNS, mobile builds or app store launch verified.' },
   ];
-  const rows = checks
-    .map(
-      (c) =>
-        `<li><span><strong>${esc(c.label)}</strong><br/><span class="muted" style="font-size:12px">${esc(c.note)}</span></span><span class="chip">${esc(c.status)}</span></li>`
-    )
-    .join('');
-  return shellPage(
-    'Launch Readiness',
-    `<div class="card">
-      <p class="kicker">Before public launch</p>
-      <h2 style="margin:0 0 8px">Checklist · plan §31</h2>
-      <p class="muted" style="margin:0 0 12px">Statuses mirror current STATUS.md — Content Polish owns copy here; Progress Checker owns any DONE claim. This page stays a SHELL until Checker PASSes.</p>
-      <ul class="list-plain">${rows}</ul>
-    </div>
-
-    <div class="card">
-      <h3>Fan onboarding</h3>
-      <p class="muted" style="margin:0">Show new fans how to discover DatBoiSkeet music &amp; MVs, follow the official profile, post respectfully, listen via Music/Vault Coming Soon covers, shop Foreign X-Change externally, and join PIKK Lounge when rooms go live. Keep TEST MODE honesty until real auth ships.</p>
-    </div>
-
-    <div class="card">
-      <h3>Creator onboarding</h3>
-      <p class="muted" style="margin:0">Separate path: apply for Creator / Clipper / Brand / Affiliate / Seller → admin review → unlock tools → complete identity, age, tax, and payout verification before earnings. Tie every role to Community Guidelines and suspension policy.</p>
-      <p class="chip" style="margin-top:10px">Phased rollout · measure cost &amp; performance</p>
-    </div>`,
-    { lead: 'Pre-launch checklist with honest demo status · §31.' }
-  );
+  const rows=checks.map(c=>`<li><span><strong>${esc(c.label)}</strong><br/><span class="muted" style="font-size:12px">${esc(c.note)}</span></span><span class="chip">${esc(c.status)}</span></li>`).join('');
+  return shellPage('Launch Readiness',`<div class="card"><p class="kicker">Before public launch</p><h2 style="margin:0 0 8px">Checklist · plan §31</h2><p class="muted">Release checkpoint · Dec 5, 2026. Published code or an interface is not a completed production service. No overall completion percentage is asserted without an end-to-end acceptance ledger.</p><ul class="list-plain">${rows}</ul><a class="btn primary" href="#/mastermind">Owner-only live readiness · Master Mind</a></div>
+  <div class="card"><h3>Acceptance gate</h3><p>Before inviting beta testers, verify sign-up, email, two-account messaging, uploads, recovery, moderation, agent isolation and provider operations. Keep billing and payouts disabled until separately approved and tested.</p><a class="btn ghost" href="#/phases">Development phases</a></div>`,{lead:'Release checkpoint · no unverified 100% claims.'});
 }
 
 export {
@@ -882,119 +859,16 @@ export { renderSpotlight, bindSpotlight } from './spotlight.js';
 export { renderConnect, bindConnect } from './connect.js';
 
 export function renderPhases() {
-  // §12 Development Phases — roadmap tied to STATUS.md (2026-10-25)
-  const phases = [
-    {
-      n: 1,
-      title: 'Foundation',
-      summary: 'Videos, Music/Vault, Posts, profiles, followers, engagement alerts, Clippers applications.',
-      status: 'DONE',
-      items: [
-        { label: '§1 Posts', status: 'DONE', href: '#/posts' },
-        { label: '§2 Clippers apply', status: 'DONE', href: '#/clippers' },
-        { label: '§7 Profiles', status: 'DONE', href: '#/profile' },
-        { label: '§8 Music & Vault', status: 'DONE', href: '#/music' },
-        { label: '§9 Videos & Interviews', status: 'DONE', href: '#/videos' },
-        { label: '§14 Streaming links', status: 'DONE', href: '#/music' },
-        { label: '§19 Loading splash', status: 'DONE', href: '#/home' },
-        { label: '§20 Home dashboard', status: 'DONE', href: '#/home' },
-        { label: '§21 Merch showcase', status: 'DONE', href: '#/merch' },
-        { label: '§34 Coming Soon covers', status: 'DONE', href: '#/music' },
-        { label: '§17 Home MV + continuous play', status: 'PARTIAL', href: '#/home', note: 'Sticky top YT player · Stream Everywhere open links · PENDING AUDIT' },
-      ],
-    },
-    {
-      n: 2,
-      title: 'Growth & Creator Economy',
-      summary: 'Clipper campaigns, missions, referrals, creator earnings, and payouts.',
-      status: 'DONE',
-      items: [
-        { label: '§5 Creator Earnings', status: 'DONE', href: '#/earnings' },
-        { label: '§6 Missions', status: 'DONE', href: '#/missions' },
-        { label: '§27 Wallet & Payouts', status: 'DONE', href: '#/wallet' },
-        { label: '§32 Share & Earn', status: 'DONE', href: '#/share' },
-        { label: '§33 Refer & Earn', status: 'DONE', href: '#/refer' },
-        { label: '§10 Pricing', status: 'DONE', href: '#/pricing' },
-        { label: '§11 Admin dashboard', status: 'DONE', href: '#/admin' },
-        { label: '§16 Signup / Creator apps', status: 'DONE', href: '#/signup' },
-        { label: '§24 Explore', status: 'DONE', href: '#/explore' },
-        { label: '§25 Notifications', status: 'DONE', href: '#/notifications' },
-        { label: '§26 Fan Clubs', status: 'DONE', href: '#/fanclubs' },
-        { label: '§28 Loyalty Club', status: 'DONE', href: '#/loyalty' },
-        { label: '§22 Profile Shop cosmetics', status: 'DONE', href: '#/shop', note: 'Checker PASS · cosmetics demo' },
-      ],
-    },
-    {
-      n: 3,
-      title: 'Live & Marketplace',
-      summary: 'Creator livestreaming, gifts, donations, advertising, creator subscriptions, and Marketplace.',
-      status: 'DONE',
-      items: [
-        { label: '§3 Live', status: 'DONE', href: '#/live' },
-        { label: '§4 Marketplace ads', status: 'DONE', href: '#/marketplace' },
-        { label: '§18 Messages', status: 'DONE', href: '#/messages' },
-        { label: '§23 Gift Battles', status: 'DONE', href: '#/giftbattles' },
-        { label: '§29 Multi-Guest Live', status: 'DONE', href: '#/multiguest' },
-        { label: '§30 Open Mic', status: 'DONE', href: '#/openmic' },
-        { label: '§35 24/7 Spotlight', status: 'DONE', href: '#/spotlight' },
-        { label: '§36 Connect (opt-in shell)', status: 'DONE', href: '#/connect' },
-        { label: '§37 Restream + streamer tiers', status: 'DONE', href: '#/restream' },
-        { label: '§13 Guidelines', status: 'DONE', href: '#/guidelines' },
-        { label: '§15 Community / Lounge', status: 'DONE', href: '#/community' },
-        { label: '§31 Launch readiness', status: 'DONE', href: '#/launch' },
-      ],
-    },
+  const phases=[
+    {n:1,title:'Foundation & security',status:'PARTIAL',summary:'Live account and social foundation, with security and provider activation gates.',items:[
+      ['Home and organized navigation','PUBLISHED UI','#/home'],['Authentication and account recovery','BACKEND PARTIAL','#/profile'],['Direct messaging and topic posts','DEPLOYED FOUNDATION','#/messages'],['Vault media and backups','ACTIVATION HOLD','#/music?view=vault'],['Master Mind owner monitoring','PUBLISHED UI','#/mastermind'],['Agent isolation, emergency stop and patrol','ACTIVATION HOLD','#/mastermind'],['Secure rights intake and music copyright','ACTIVATION HOLD','#/shield']]},
+    {n:2,title:'Growth, creators & communities',status:'PARTIAL',summary:'Real topic discussions and creator-facing previews; dedicated services remain incomplete.',items:[
+      ['PIKK Talk and 141 discussion topics','PUBLISHED','#/talk'],['Girl Talk and Men’s Room','PROTECTED DIRECTORY','#/connect'],['Money Watch and financial education discussion','DISCUSSION HUB','#/money-watch'],['Events, reviews, talent, job leads','DISCUSSION HUB','#/directory'],['Persistent polls','ACTIVATION HOLD','#/directory'],['Creator earnings, loyalty, gifts and referrals','TEST MODE','#/earnings'],['Creator Studio, mentorship, booking and independent courses','PLANNED','#/directory']]},
+    {n:3,title:'Live, marketplace & launch',status:'PARTIAL',summary:'Live media, payments and launch infrastructure must pass real acceptance tests.',items:[
+      ['Live streaming and multistreaming','TEST MODE','#/restream'],['Random video chat and private voice rooms','TEST MODE','#/connect'],['Arcade and competitions','TEST MODE','#/games'],['Marketplace and creator commerce','TEST MODE','#/shop'],['Payment processing and payouts','DISABLED','#/payments'],['Copyright enforcement and DMCA readiness','PENDING','#/shield'],['Domain, mobile launch and beta','PENDING','#/launch']]}
   ];
-
-  const chipClass = (s) => {
-    if (s === 'DONE') return 'chip chip-ok';
-    if (s === 'PARTIAL') return 'chip chip-partial';
-    if (s === 'PENDING AUDIT') return 'chip chip-audit';
-    return 'chip';
-  };
-
-  const phaseCards = phases
-    .map((p) => {
-      const rows = p.items
-        .map((it) => {
-          const note = it.note
-            ? `<br/><span class="muted" style="font-size:12px">${esc(it.note)}</span>`
-            : '';
-          const link = it.href
-            ? `<a href="${esc(it.href)}" style="color:inherit;text-decoration:none"><strong>${esc(it.label)}</strong></a>`
-            : `<strong>${esc(it.label)}</strong>`;
-          return `<li><span>${link}${note}</span><span class="${chipClass(it.status)}">${esc(it.status)}</span></li>`;
-        })
-        .join('');
-      return `<div class="card">
-      <div class="row wrap" style="gap:8px;align-items:center;margin-bottom:8px">
-        <span class="chip">Phase ${p.n}</span>
-        <span class="${chipClass(p.status)}">${esc(p.status)}</span>
-      </div>
-      <h2 style="margin:0 0 6px">${esc(p.title)}</h2>
-      <p class="muted" style="margin:0 0 12px">${esc(p.summary)}</p>
-      <ul class="list-plain">${rows}</ul>
-    </div>`;
-    })
-    .join('\n\n    ');
-
-  return shellPage(
-    'Development Phases',
-    `<div class="card">
-      <p class="kicker">Plan §12</p>
-      <h2 style="margin:0 0 8px">Roadmap · what shipped vs remaining</h2>
-      <p class="muted" style="margin:0">Phase 1–3 from the DatBoiSkeet developer plan. Chips mirror STATUS.md — <strong>DONE</strong> needs Checker PASS; <strong>PARTIAL</strong> and <strong>PENDING AUDIT</strong> are not launch-complete.</p>
-      <p class="muted" style="margin:10px 0 0">Still open: <a href="#/home">§17 sticky player</a> (YT embed · no PIKK-hosted audio yet) · <a href="#/shop">§22 Profile Shop</a> (awaiting Checker) · identity/payout verification &amp; fraud controls before activating real money features.</p>
-    </div>
-
-    ${phaseCards}
-
-    <div class="card">
-      <h3>Before activating paid features</h3>
-      <p class="muted" style="margin:0">Implement identity and payout verification, payment security, copyright controls, moderation, and fraud prevention before turning on real charges, gifts, or payouts. See <a href="#/launch">Launch Readiness</a>.</p>
-    </div>`,
-    { lead: 'Phase 1 · Phase 2 · Phase 3 roadmap with live status chips · §12.' }
-  );
+  const cards=phases.map(p=>`<div class="card"><div class="row wrap"><span class="chip">Phase ${p.n}</span><span class="chip chip-partial">${esc(p.status)}</span></div><h2>${esc(p.title)}</h2><p class="muted">${esc(p.summary)}</p><ul class="list-plain">${p.items.map(([label,status,href])=>`<li><span><a href="${esc(href)}"><strong>${esc(label)}</strong></a></span><span class="chip">${esc(status)}</span></li>`).join('')}</ul></div>`).join('');
+  return shellPage('Development Phases',`<div class="card"><p class="kicker">Plan §12 · updated Dec 5, 2026</p><h2>Roadmap · what shipped vs remaining</h2><p>Published means the specific interface or backend release passed its checks; it does not imply a full production service. No phase is marked complete until its live acceptance tests pass.</p><a class="btn ghost" href="#/launch">Launch Readiness</a></div>${cards}`,{lead:'Honest release milestones; production services still require verification.'});
 }
 
 export function renderNotFound(path) {
