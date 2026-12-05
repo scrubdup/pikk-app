@@ -3,6 +3,9 @@ import {env} from 'cloudflare:test';
 import {newUser,grantRole,call} from './helpers.js';
 import {collectSecuritySignals,runSecurityPatrolScheduled,securityPatrolPanel,classifySignals,PATROL_WINDOW_MS} from '../src/security-patrol.js';
 import worker from '../src/index.js';
+import config from '../wrangler.jsonc?raw';
+import { SECURITY_PATROL_CRON } from '../src/security-patrol.js';
+import { runVaultCron } from '../src/vault-cron.js';
 const now=Date.parse('2026-11-01T15:00:00Z');
 const at=t=>new Date(t).toISOString();
 const seed=async(action,n,t)=>{for(let i=0;i<n;i++)await env.DB.prepare("INSERT INTO audit_log(id,action,ip,meta,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),action,'example-secret-ip','private@example.test',at(t)).run();};
@@ -32,8 +35,14 @@ describe('PIKK internal security signal patrol',()=>{
    expect(result.status).toBe(200);expect(result.json.panels.securityPatrol).toMatchObject({status:'unknown',detail:{configured:false}});
    expect((await call('GET','/admin/ops/summary',{cookie:(await newUser()).cookie})).status).toBe(403);
  });
+ it('approved deployment enables only the dedicated aggregate patrol and keeps agent execution disabled',async()=>{
+   expect(config).toContain('"SECURITY_PATROL_ENABLED": "true"');
+   expect(config).toContain('"AGENT_SECURITY_ENABLED": "false"');
+   expect(config).toContain(SECURITY_PATROL_CRON);
+   expect(await runVaultCron({...env,VAULT_CRON_ENABLED:'true'},{cron:SECURITY_PATROL_CRON})).toEqual({skipped:'dedicated security patrol schedule'});
+ });
  it('scheduled dispatcher invokes patrol only when its own flag is enabled',async()=>{
-   const waits=[];await worker.scheduled({cron:'*/5 * * * *'},{...env,SECURITY_PATROL_ENABLED:'true'},{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+   const waits=[];await worker.scheduled({cron:SECURITY_PATROL_CRON},{...env,SECURITY_PATROL_ENABLED:'true',MASTERMIND_JOBS_ENABLED:'true',VAULT_CRON_ENABLED:'true'},{waitUntil:p=>waits.push(p)});await Promise.all(waits);
    const r=await env.DB.prepare("SELECT count(*) AS n FROM audit_log WHERE action IN ('security.patrol_alert','security.patrol_check')").first();
    expect(r.n).toBeGreaterThan(0);
  });
