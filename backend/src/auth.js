@@ -173,6 +173,32 @@ export async function logout(env, req, ctx) {
   return { status: 200, cookie: sessionCookie(env, '', 0), body: { ok: true } };
 }
 
+// Session management exposes only counts (never cookie hashes, IP or device fingerprints).
+export async function sessionOverview(env,ctx) {
+  const s=requireAuth(ctx),t=nowIso();
+  const row=await env.DB.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE user_id=? AND id_hash<>? AND revoked_at IS NULL AND expires_at>?`).bind(s.user.id,s.sessionIdHash,t).first();
+  return {other_active_sessions:Number(row?.n??0)};
+}
+export async function revokeOtherSessions(env,req,ctx,body) {
+  const s=requireAuth(ctx);
+  if(typeof body.password!=='string'||!body.password.length||body.password.length>256)throw new ApiError(422,'validation_failed','Current password required');
+  const rec=await env.DB.prepare(`SELECT password_hash,password_salt,password_iterations FROM credentials WHERE user_id=?`).bind(s.user.id).first();
+  if(!await verifyPassword(body.password,rec||DUMMY)||!rec)throw new ApiError(401,'invalid_credentials','Current password is incorrect');
+  const t=nowIso();
+  // Revalidate the verified password and current active session within one D1 transaction.
+  const guard=`EXISTS(SELECT 1 FROM sessions current WHERE current.id_hash=? AND current.user_id=? AND current.revoked_at IS NULL AND current.expires_at>?)
+    AND EXISTS(SELECT 1 FROM credentials WHERE user_id=? AND password_hash=?)`;
+  const args=[s.sessionIdHash,s.user.id,t,s.user.id,rec.password_hash];
+  const [valid,result]=await env.DB.batch([
+    env.DB.prepare(`SELECT CASE WHEN ${guard} THEN 1 ELSE 0 END AS valid`).bind(...args),
+    env.DB.prepare(`UPDATE sessions SET revoked_at=? WHERE user_id=? AND id_hash<>? AND revoked_at IS NULL AND expires_at>? AND ${guard}`).bind(t,s.user.id,s.sessionIdHash,t,...args),
+  ]);
+  if(valid.results?.[0]?.valid!==1)throw new ApiError(401,'unauthenticated','Session changed. Sign in again.');
+  const revoked=Number(result.meta?.changes??0);
+  await audit(env,{actor:s.user.id,action:'auth.sessions_revoked',ip:clientIp(req),meta:{revoked}});
+  return {ok:true,revoked};
+}
+
 export async function verifyEmail(env, req, body) {
   const token = requireString(body, 'token', { min: 20, max: 100 });
   const h = await sha256Hex(token);
