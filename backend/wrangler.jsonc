@@ -22,19 +22,21 @@
   // Must match PROCESSING.sweeperCron in src/media-config.js. Local test: wrangler dev --test-scheduled, then GET /__scheduled
   // Vault cron work is OFF unless the var VAULT_CRON_ENABLED is "true" (unset by default: the trigger fires, runVaultCron no-ops).
   // Slice 4: daily backup export at 03:30 UTC (must match BACKUP.cron).
-  "triggers": { "crons": ["*/15 * * * *", "30 3 * * *"] },
+  "triggers": { "crons": ["*/15 * * * *", "30 3 * * *", "*/5 * * * *"] },
   "vars": {
     "ALLOWED_ORIGIN": "https://scrubdup.github.io",
     "COOKIE_SAMESITE": "None",
     "SESSION_TTL_HOURS": "720",
     "EXPOSE_VERIFY_TOKEN": "false",
-    "PUBLIC_APP_URL": "https://scrubdup.github.io/pikk-app/"
+    "PUBLIC_APP_URL": "https://scrubdup.github.io/pikk-app/",
+    // Owner approved aggregate read-only patrol; no agent execution or payment access.
+    "SECURITY_PATROL_ENABLED": "true",
+    "AGENT_SECURITY_ENABLED": "false"
     // MASTERMIND_JOBS_ENABLED: plain var (not a secret), intentionally UNSET = off pending owner approval.
     // Set to "true" only when the owner approves the Master Mind heartbeat/job runner.
   }
   // Secrets (set via `wrangler secret put`, never committed): RESEND_API_KEY, STRIPE_WEBHOOK_SECRET,
   // OWNER_BOOTSTRAP_TOKEN (optional, >=32 chars, one-time owner bootstrap; delete after use)
-  // Master Mind phase 2 heartbeat cron — INTENTIONALLY DISABLED. Owner enables at deploy time by uncommenting:
-  // "triggers": { "crons": ["*/5 * * * *"] },
+  // Master Mind job execution remains disabled; the 5-minute trigger is exclusively for Security Patrol.
   // Set EMAIL_FROM to a verified sender, e.g. "PIKK <verify@your-domain.example>", before enabling production email.
 }
