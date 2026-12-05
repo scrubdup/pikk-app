@@ -23,7 +23,13 @@ function detailRows(detail) {
     `<li><span class="muted">${esc(w.worker)}</span> <strong>${esc(w.status)}</strong> <span class="muted">${esc(w.lastBeatAt ? `last beat ${w.ageSec}s ago` : 'no heartbeat recorded')}</span></li>`).join('') : '';
   const failures = Array.isArray(detail.recentFailures) ? detail.recentFailures.map(f =>
     `<li><span class="muted">${esc(f.kind)}</span> <strong>${esc(f.state)}</strong> <span class="muted">attempts ${esc(f.attempts)} · ${esc(f.error_code || '')} · ${esc(f.at)}</span></li>`).join('') : '';
-  return workers + failures + Object.entries(detail).filter(([k]) => k !== 'recent' && k !== 'workers' && k !== 'recentFailures').map(([k, v]) =>
+  const alertLabels={failedLogins:'Failed login spike',signups:'Signup spike',urgentReports:'Urgent safety reports'};
+  const recentAlerts=Array.isArray(detail.recentAlerts)?detail.recentAlerts.slice(0,20):null;
+  const alerts=recentAlerts===null?'':recentAlerts.length===0
+    ? '<li><strong>Recent patrol alerts</strong> · None in the returned 24-hour history.</li>'
+    : '<li><strong>Recent patrol alerts · up to 20 in 24 hours</strong></li>'+recentAlerts.map(a=>
+      `<li><span class="muted">${esc(a?.checkedAt?new Date(a.checkedAt).toLocaleString():'Unknown time')}</span> <strong>${esc((Array.isArray(a?.signals)?a.signals:[]).filter(k=>Object.hasOwn(alertLabels,k)).map(k=>alertLabels[k]+' ('+String(a?.counts?.[k]??'—')+')').join(' · ')||'Signal unavailable')}</strong></li>`).join('');
+  return workers + failures + alerts + Object.entries(detail).filter(([k]) => k !== 'recent' && k !== 'workers' && k !== 'recentFailures' && k !== 'recentAlerts').map(([k, v]) =>
     `<li><span class="muted">${esc(k)}</span> <strong>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</strong></li>`).join('');
 }
 
