@@ -44,6 +44,17 @@ export function renderPanels(summary, now = Date.now()) {
   }).join('');
 }
 
+const plannedTeam = [
+ ['PIKK Guardian','Security incident coordinator; assign bounded defensive tasks and escalate to owner'],
+ ['Guardian patrol agents','Network, account, media, data and dependency signals; report to Guardian'],
+ ['PIKK Breach Alert','Owner incident notifications; external delivery requires configured provider'],
+ ['PIKK Supervisor','Work assignment and acceptance evidence for all agents'],
+ ['PIKK Broadcast Connector','Authorized livestream destination connections and reconnect'],
+ ['PIKK Camera & Media','Camera permission, uploads, media validation and effects'],
+ ['PIKK News Desk','Source-verified news ingestion, deduplication and correction'],
+ ['PIKK Topic Scouts','Money, culture, sports, fashion, tech, recipes, fitness and vehicle topic discovery']
+];
+function renderPlannedTeam(){return '<section class="card"><h2>Security response and service team · planned</h2><p>Guardian may recommend additional isolated workers within an owner-approved limit. No autonomous credential issuance, network retaliation or production code deployment. Sentinel and the current patrol remain independent.</p><ul>'+plannedTeam.map(([name,job])=>'<li><strong>'+esc(name)+'</strong> · '+esc(job)+'</li>').join('')+'</ul></section>';}
 export function renderMastermind() {
   return shellPage('PIKK Master Mind', `
     <div class="mastermind">
@@ -59,6 +70,6 @@ export async function bindMastermind(root = document) {
   const base=apiBase(import.meta.env || {});
   const r = await loadOpsSummary(base);
   if(el.isConnected===false)return;
-  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary)+'<div id="mastermindAgentControls"></div>' : stateCard(r.state);
+  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary)+renderPlannedTeam()+'<div id="mastermindAgentControls"></div>' : stateCard(r.state);
   if(r.state==='ok') await bindAgentControls(el.querySelector('#mastermindAgentControls'),base);
 }
