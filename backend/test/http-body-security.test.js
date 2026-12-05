@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { readBoundedText, readJson } from '../src/http.js';
+import { describe, it, expect, vi } from 'vitest';
+import { ApiError, corsHeaders, errorResponse, readBoundedText, readJson } from '../src/http.js';
 
 const request = (body, headers = {}) => new Request('https://example.test/test', {
   method: 'POST', body, headers: { 'Content-Type': 'application/json', ...headers },
@@ -32,5 +32,29 @@ describe('bounded request parsing', () => {
     const req = new Request('https://example.test/test',{method:'POST',body});
     await expect(readBoundedText(req,4)).rejects.toMatchObject({status:413});
     expect(cancelled).toBe(true);
+  });
+});
+
+describe('safe API error responses',()=>{
+  it('returns standards-compatible retry delay for rate-limited callers',async()=>{
+    const r=errorResponse(new ApiError(429,'rate_limited','Too many requests',{retry_after_seconds:17}),'req-1');
+    expect(r.status).toBe(429);expect(r.headers.get('Retry-After')).toBe('17');
+    expect((await r.json()).error.details.retry_after_seconds).toBe(17);
+    expect(errorResponse(new ApiError(400,'bad','Bad',{retry_after_seconds:17}),'req-2').headers.has('Retry-After')).toBe(false);
+    expect(errorResponse(new ApiError(429,'rate_limited','Too many',{retry_after_seconds:-2}),'req-3').headers.has('Retry-After')).toBe(false);
+  });
+  it('exposes retry and request correlation only to allowed CORS origin',()=>{
+    const env={ALLOWED_ORIGIN:'https://app.example.test'};
+    expect(corsHeaders(env,request('{}',{Origin:env.ALLOWED_ORIGIN}))['Access-Control-Expose-Headers']).toBe('Retry-After, X-Request-Id');
+    expect(corsHeaders(env,request('{}',{Origin:'https://untrusted.example.test'}))['Access-Control-Expose-Headers']).toBeUndefined();
+  });
+  it('never copies unexpected private exception strings into response or logs',async()=>{
+    const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+    try{
+      const r=errorResponse(new Error('private@example.test secret-token-123'),'req-redact');
+      expect(r.status).toBe(500);expect(JSON.stringify(await r.json())).not.toMatch(/private@example|secret-token/);
+      expect(log).toHaveBeenCalledWith('unhandled','req-redact','internal_error');
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/private@example|secret-token/);
+    }finally{log.mockRestore();}
   });
 });

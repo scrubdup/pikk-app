@@ -14,6 +14,7 @@ export function corsHeaders(env, req) {
     h['Access-Control-Allow-Methods'] = 'GET,POST,PUT,DELETE,OPTIONS';
     h['Access-Control-Allow-Headers'] = 'Content-Type, Content-Length';
     h['Access-Control-Max-Age'] = '600';
+    h['Access-Control-Expose-Headers'] = 'Retry-After, X-Request-Id';
   }
   return h;
 }
@@ -33,9 +34,13 @@ export function json(status, body, extra = {}) {
 
 export function errorResponse(err, requestId) {
   if (err instanceof ApiError) {
-    return json(err.status, { error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) }, request_id: requestId });
+    const retry=err.details?.retry_after_seconds;
+    const extra=err.status===429 && Number.isSafeInteger(retry) && retry>0 ? {'Retry-After':String(retry)} : {};
+    return json(err.status, { error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) }, request_id: requestId }, extra);
   }
-  console.error('unhandled', requestId, err && err.stack || err);
+  // Unknown exception strings and stack traces can contain credentials or PII.
+  // Preserve a correlation identifier without copying attacker-controlled or private text to logs.
+  console.error('unhandled', requestId, 'internal_error');
   return json(500, { error: { code: 'internal', message: 'Internal server error' }, request_id: requestId });
 }
 
