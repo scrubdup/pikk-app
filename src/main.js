@@ -67,6 +67,7 @@ import './pikk-polish-videos.css';
 import './pikk-polish-profile.css';
 import './pikk-t422u.css';
 import './section-accents.css';
+import './pikk-visual-evolution.css';
 import './pikk-chips.css';
 import './pikk-splash.css';
 import { renderMusic, bindMusic } from './pages/music.js';
