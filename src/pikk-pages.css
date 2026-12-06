@@ -219,3 +219,10 @@ html body #app .home-discovery-strip .preview-card:active{transform:scale(.985)}
 .pikk-interest-option{min-height:44px;cursor:pointer}
 .pikk-interest-option:has(input:checked){border-color:#2f6bff;background:#263b72;color:#fff}
 @media(hover:hover){.pikk-artist-tile:hover{border-color:#e22222}.pikk-interest-option:hover{border-color:#2f6bff}}
+/* PIKK visual refinement: preserve existing button rules and accents. */
+html body #app .pikk-explore-directory .pikk-explore-category{scroll-margin-top:calc(var(--top-h,58px) + var(--sp-h,86px) + 24px);margin-top:16px;padding:12px;border:1px solid #b7bdcc29;border-radius:12px;background:#ffffff03}
+html body #app .pikk-explore-directory .pikk-explore-category h3{margin:0 0 10px}
+html body #app .pikk-explore-jumps{gap:8px;margin:12px 0}
+html body #app .pikk-explore-category .preview-card{min-height:72px;justify-content:center}
+html body #app .mg-stage .mg-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+html body #app .mg-stage .mg-tile{min-width:0;overflow-wrap:anywhere}

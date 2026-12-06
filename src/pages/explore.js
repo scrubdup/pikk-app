@@ -290,9 +290,9 @@ function discoverPanel() {
 export function renderExploreDirectory(){
  const groups=[['connect','People & communities'],['videos','Watch & listen'],['music','Music'],['create','Create & broadcast'],['games','Games & competition'],['dating','Dating & friendship'],['shop','Shop & support']];
  const seen=new Set();
- return `<section class="card" aria-label="Explore PIKK sections"><p class="kicker">YOUR WORLD ON PIKK</p><h2>Explore everything</h2><p class="muted">Find the same sections as the main navigation, organized by purpose.</p>${groups.map(([key,label])=>{
+ return `<section class="card pikk-explore-directory" aria-label="Explore PIKK sections"><p class="kicker">YOUR WORLD ON PIKK</p><h2>Explore everything</h2><p class="muted">Find the same sections as the main navigation, organized by purpose.</p><nav class="row wrap pikk-explore-jumps" aria-label="Jump to category">${groups.map(([key,label])=>`<button type="button" class="btn ghost" data-explore-jump="${esc(key)}">${esc(label)}</button>`).join('')}</nav>${groups.map(([key,label])=>{
   const items=sectionGroups(key).flatMap(g=>g.items).filter(i=>i.href&&!seen.has(i.href)&&seen.add(i.href));
-  return items.length?`<section><h3>${esc(label)}</h3><div class="grid-2">${items.map(i=>`<a class="preview-card" href="${esc(i.href)}"><strong>${esc(i.title)}</strong><small class="muted">${esc(i.detail)}</small></a>`).join('')}</div></section>`:'';
+  return items.length?`<section class="pikk-explore-category" id="explore-category-${esc(key)}" tabindex="-1"><h3>${esc(label)}</h3><div class="grid-2">${items.map(i=>`<a class="preview-card" href="${esc(i.href)}"><strong>${esc(i.title)}</strong><small class="muted">${esc(i.detail)}</small></a>`).join('')}</div></section>`:'';
  }).join('')}<p><a class="btn" href="#/directory">Full PIKK Directory</a></p></section>
  <section class="card" aria-label="Explore media and shopping"><h2>Discover videos, posts & shopping</h2><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:10px">${OFFICIAL_VIDEOS.slice(0,6).map(([artist,title,id])=>`<a class="preview-card" style="flex:0 0 155px" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" style="width:100%;border-radius:8px"/><strong>${esc(artist)}</strong><small>${esc(title)} · YouTube ↗</small></a>`).join('')}</div><div class="grid-2"><a class="preview-card" href="#/posts"><strong>Community posts</strong><small>Browse pictures, videos and discussions</small></a><a class="preview-card" href="#/shop"><strong>PIKK Shop</strong><small>Fashion and merchandise</small></a><a class="preview-card" href="#/live"><strong>Live rooms</strong><small>Explore livestream previews</small></a><a class="preview-card" href="#/money-watch"><strong>Money Watch</strong><small>Markets and business discussions</small></a></div></section>`;
 }
@@ -392,6 +392,7 @@ function runSearch(root, q) {
 
 export function bindExplore(root) {
   bindArtistShelf(root);
+  root.querySelectorAll('[data-explore-jump]').forEach(button=>button.addEventListener('click',()=>{const target=root.querySelector('#explore-category-'+button.dataset.exploreJump);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});}}));
   const input = root.querySelector('#exploreQ');
   const go = root.querySelector('#exploreGo');
   const clear = root.querySelector('#exploreClear');
