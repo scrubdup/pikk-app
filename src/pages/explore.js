@@ -316,6 +316,7 @@ export function renderExplore() {
 
   const body = `
     <div class="card explore-search">
+      <div class="pikk-search-intro"><p class="kicker">PIKK DISCOVERY</p><h2>Find your next favorite.</h2><p>Search entertainment, creators and communities, or jump straight to a topic.</p></div>
       <div class="field" style="margin-bottom:8px">
         <label for="exploreQ">Search PIKK</label>
         <input id="exploreQ" type="search" autocomplete="off" placeholder="Creators, fans, songs, albums, videos, posts, lives, products…" />
