@@ -24,7 +24,8 @@ export async function runSecurityPatrolScheduled(env,_event,now=Date.now()){
  if(env.SECURITY_PATROL_ENABLED!=='true')return {skipped:'disabled'};
  const window=Math.floor(now/PATROL_WINDOW_MS);
  const counts=await collectSecuritySignals(env,now),signals=classifySignals(counts);
- const meta=JSON.stringify({counts,signals,window});
+ const triage=guardianTriage(counts);
+ const meta=JSON.stringify({counts,signals,window,guardianStatus:triage.status,patrolReports:triage.patrolReports,reserveSlotsRecommended:triage.reserveSlotsRecommended});
  // Deterministic ID: at most one aggregate record per five-minute window across retries/isolates.
  const r=await env.DB.prepare(`INSERT INTO audit_log(id,action,meta,created_at)
    VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING`).bind('security_patrol_'+window,signals.length?'security.patrol_alert':'security.patrol_check',meta,new Date(now).toISOString()).run();
