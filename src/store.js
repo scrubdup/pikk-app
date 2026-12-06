@@ -3219,12 +3219,13 @@ export function getGiftBattleDayWindow(now = Date.now()) {
 }
 
 /** §29 Multi-Guest Livestreams — fake stage, invite/join, gift split disclosure (TEST MODE) */
-const MG_MAX_GUESTS = 4;
+export const MG_MAX_GUESTS = 20;
 const MG_DEMO_CONTACTS = [
   { id: 'maya', username: 'MayaBeats', bio: 'Creator · beats & live demos' },
   { id: 'fanjay', username: 'FanJay', bio: 'Day-one fan · playlist curator' },
   { id: 'ria', username: 'RiaLoops', bio: 'Demo co-host · loops & hooks' },
   { id: 'dez', username: 'DezOnMic', bio: 'Demo guest · freestyle nights' },
+  ...Array.from({length:17},(_,i)=>({id:'mg-demo-'+(i+5),username:'TestGuest'+(i+5),bio:'Simulated test participant · not a real account'})),
 ];
 
 function mgBucket() {
@@ -3421,6 +3422,7 @@ export function acceptGuest(guestId) {
   const idx = guests.findIndex((g) => g.id === guestId);
   if (idx < 0) return { error: 'not_found' };
   if (guests[idx].status === 'joined') return { session: s, guest: guests[idx] };
+  if (guests[idx].status !== 'invited') return { error: 'not_invited' };
 
   const joined = guests.filter((g) => g.status === 'joined').length;
   if (joined >= (s.maxGuests || MG_MAX_GUESTS)) return { error: 'full' };
