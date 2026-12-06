@@ -1,3 +1,4 @@
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import {sectionGroups} from '../nav-sections.js';
 import {OFFICIAL_VIDEOS} from '../official-discovery.js';
 import {
@@ -338,6 +339,7 @@ export function renderExplore() {
     </div>
     <div class="shop-chips" style="margin:0 0 12px" role="tablist" aria-label="Explore sections">${tabBtns}</div>
     <div id="explorePanel" role="tabpanel" aria-labelledby="explore-tab-${tab}">${panel}</div>
+    ${renderArtistShelf('explore')}
     ${renderExploreDirectory()}
   `;
 
@@ -389,6 +391,7 @@ function runSearch(root, q) {
 }
 
 export function bindExplore(root) {
+  bindArtistShelf(root);
   root.querySelectorAll('[data-explore-jump]').forEach(button=>button.addEventListener('click',()=>{const target=root.querySelector('#explore-category-'+button.dataset.exploreJump);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});}}));
   const input = root.querySelector('#exploreQ');
   const go = root.querySelector('#exploreGo');
