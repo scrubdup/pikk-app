@@ -168,16 +168,19 @@ async function route(req, env, ctx) {
 
   if (m === 'GET' && p === '/posts') {
     const s = requireAuth(ctx);
+    const rawArtistFeed = url.searchParams.get('artists');
+    const artists = rawArtistFeed === '1';
     const rawTopic = url.searchParams.get('topic');
     const rawInterestFeed = url.searchParams.get('interests');
     const personalized = rawInterestFeed === '1';
     const rawBookmarks = url.searchParams.get('bookmarks');
     const bookmarks = rawBookmarks === '1';
     if ((rawInterestFeed !== null && (!personalized || rawTopic !== null || rawBookmarks !== null)) || (rawBookmarks !== null && (!bookmarks || rawTopic !== null))) throw new ApiError(422,'invalid_feed','Choose one feed');
+    if (rawArtistFeed !== null && (!artists || rawTopic !== null || rawInterestFeed !== null || rawBookmarks !== null)) throw new ApiError(422,'invalid_feed','Choose one feed');
     if (personalized || bookmarks) requireActive(ctx);
     const topic = rawTopic === null ? null : findInterestTopic(rawTopic);
     if (rawTopic !== null && !topic) throw new ApiError(422, 'invalid_topic', 'Unknown interest topic');
-    const topicSql = bookmarks ? ' AND EXISTS (SELECT 1 FROM post_bookmarks bm WHERE bm.post_id=p.id AND bm.user_id=?1)' : personalized ? ` AND EXISTS (
+    const topicSql = artists ? " AND EXISTS (SELECT 1 FROM user_signup_roles sr WHERE sr.user_id=p.author_id AND sr.role='artist')" : bookmarks ? ' AND EXISTS (SELECT 1 FROM post_bookmarks bm WHERE bm.post_id=p.id AND bm.user_id=?1)' : personalized ? ` AND EXISTS (
       SELECT 1 FROM post_interest_topics it JOIN user_interest_preferences pref ON pref.user_id=?1
       JOIN json_each(pref.interests_json) selected
       WHERE it.post_id=p.id AND (it.topic_id=selected.value OR it.topic_id LIKE selected.value || '-%')

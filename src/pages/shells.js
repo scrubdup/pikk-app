@@ -1,3 +1,4 @@
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import { getMembership, joinMembership, membershipStatus } from '../settings-store.js';
 import { isApiConfigured } from '../store.js';
 import { getMembershipView, requestMembershipSync } from '../membership-sync.js';
@@ -110,6 +111,7 @@ export function renderVideos() {
         <span class="pikk-video-hero-label">▶ ${esc(VIDEOS[0].title)}</span>
       </a>` : ''}
     </section>
+    ${renderArtistShelf('videos')}
     <nav class="pikk-video-filters" aria-label="Video categories">
       <button type="button" class="on" data-videos-filter="All" aria-pressed="true">All</button>
       <button type="button" data-videos-filter="Music Videos" aria-pressed="false">Music Videos</button>
@@ -136,6 +138,7 @@ export function renderVideos() {
 }
 
 export function bindVideos(root) {
+  bindArtistShelf(root);
   // Filter only video sections; preserve embedded playback and uploaded content.
   const filterButtons = [...root.querySelectorAll('[data-videos-filter]')];
   const videoSections = [...root.querySelectorAll('.pikk-video-section[data-video-category]')];

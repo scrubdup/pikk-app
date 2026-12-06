@@ -5,7 +5,7 @@ import { interestLabel, loadInterestPreferences, persistInterestPreferences } fr
 
 export function renderInterests() {
   return shellPage('PIKK Interests', `
-    <section class="card" id="pikkInterests" aria-label="Private interest preferences">
+    <section class="card pikk-interests-premium" id="pikkInterests" aria-label="Private interest preferences">
       <p class="kicker">PIKK CONNECT · DISCOVERY</p>
       <h2>What are you into?</h2>
       <p>Choose the topics you want to follow. Your choices are private, optional and saved to your account. Your interest feed shows recent posts matching your selections.</p>
@@ -25,6 +25,9 @@ export function renderInterests() {
       </form>
       <a class="btn primary" href="#/topics?feed=personalized" style="margin-top:12px">My interest feed</a>
       <a class="btn ghost" href="#/topics">Browse topic discussions</a>
+      <a class="btn ghost" href="#/posts?tab=interests">My interests in Posts</a>
+      <a class="btn ghost" href="#/music#artist-discovery">Discover music artists</a>
+      <a class="btn ghost" href="#/videos#artist-discovery">Discover artist videos</a>
       <a class="btn ghost" href="#/connect" style="margin-top:12px">Back to Connect</a>
     </section>
   `)
@@ -55,7 +58,7 @@ export function bindInterests(root, client = interestApi) {
     options.replaceChildren()
     for (const id of catalog) {
       const label = panel.ownerDocument.createElement('label')
-      label.className = 'btn ghost'
+      label.className = 'btn ghost pikk-interest-option'
       const input = panel.ownerDocument.createElement('input')
       input.type = 'checkbox'; input.value = id; input.checked = selected.includes(id)
       input.addEventListener('change', () => {

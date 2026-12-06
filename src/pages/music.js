@@ -1,4 +1,4 @@
-import {renderOfficialDiscovery} from '../official-discovery.js';
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import {
   COMING_SOON,
   MEMBERSHIPS,
@@ -395,6 +395,7 @@ export function renderMusic(route = {}) {
 
   const body = `
     ${musicHero}
+    ${renderArtistShelf('music')}
     ${focusedViewCard}
     <div class="card">
       <h2>Upcoming Releases</h2>
@@ -500,7 +501,7 @@ export function renderMusic(route = {}) {
     </div>
 
   `;
-  return shellPage('Music & Vault', body + (musicView === '' || musicView === 'songs' ? renderOfficialDiscovery() : ''), {
+  return shellPage('Music & Vault', body, {
     lead: 'Singles, albums, Coming Soon, and member Vault.',
   });
 }
@@ -512,6 +513,7 @@ export function renderMusicUploadDrafts(items=[]) {
 }
 
 export function bindMusic(root) {
+  bindArtistShelf(root);
   const statusEl = document.getElementById('vaultApiStatus');
   if (statusEl && isVaultApiConfigured()) {
     fetchVaultMediaStorageReady().then((r) => {
