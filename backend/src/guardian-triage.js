@@ -8,8 +8,7 @@ const RULES=Object.freeze([
 const TEAMS=Object.freeze([
  {id:'account-patrol',signals:['failedLogins','signups']},
  {id:'firewall-patrol',signals:['failedLogins','signups']},
- {id:'trust-safety',signals:['urgentReports']},
- {id:'engine',signals:[]}
+ {id:'trust-safety',signals:['urgentReports']}
 ]);
 // Fixed, isolated logical patrol evaluators; no credentials, network calls, or dynamic agent creation.
 function reports(counts,status){
