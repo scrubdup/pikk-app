@@ -105,6 +105,11 @@ export function renderConnect() {
             <a class="btn primary" href="#/communities">Explore communities</a>
             <a class="btn ghost" href="#/community">PIKK Lounge</a>
             <a class="btn ghost" href="#/messages">Messages</a>
+            <a class="btn ghost" href="#/interests">My interests</a>
+            <a class="btn ghost" href="#/directory">PIKK Directory</a>
+            <a class="btn ghost" href="#/girl-talk">Girl Talk</a>
+            <a class="btn ghost" href="#/mens-room">Men’s Room</a>
+            <a class="btn ghost" href="#/money-watch">Money Watch</a>
           </div>
         </div>
         <div class="pikk-connect-hero-art" aria-hidden="true">
@@ -122,7 +127,7 @@ export function renderConnect() {
         <a href="#/dating"><span aria-hidden="true">♡</span> Dating</a>
       </nav>
       <section class="pikk-connect-feature-grid" aria-label="Discover ways to connect">
-        <a class="pikk-connect-feature pikk-connect-feature-community" href="#/community">
+        <a class="pikk-connect-feature pikk-connect-feature-community" href="#/communities">
           <span class="pikk-connect-feature-icon" aria-hidden="true">♧</span>
           <span class="pikk-connect-feature-copy"><strong>Communities</strong><small>Find groups and discussions</small></span>
           <span class="pikk-connect-feature-arrow" aria-hidden="true">↗</span>

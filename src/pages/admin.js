@@ -15,6 +15,8 @@ import {
   ensureFanClubsSeeded,
   ensureHotPostsSeeded,
   listEngagementAlerts,
+  getEngagementAlertThresholds,
+  setEngagementAlertThresholds,
   markEngagementAlertHandled,
   adminQuickLike,
   adminQuickComment,
@@ -37,15 +39,10 @@ function gateHtml(user) {
   return shellPage(
     'Admin',
     `<div class="card admin-gate">
-      <h3>Admin gate · TEST MODE</h3>
-      <p class="muted">Demo-only. No real auth. Enable one of:</p>
-      <ol class="admin-gate-steps">
-        <li>Sign in on <a href="#/profile">Profile</a>, then toggle <strong>Demo Admin</strong>.</li>
-        <li>While signed in, open <code>#/admin?admin=1</code> (sets <code>user.role='admin'</code> in <code>dbs_v1</code>).</li>
-      </ol>
+      <h3>Staff only</h3>
+      <p class="muted">The admin dashboard is for PIKK staff. Access comes from your server-verified account role; it cannot be turned on from the browser.</p>
       <p>Signed in as: <strong>${esc(user?.username || 'guest')}</strong>
         ${user ? '' : '· <a class="btn" href="#/profile">Sign in</a>'}</p>
-      ${user ? `<a class="btn primary" href="#/admin?admin=1">Enable Admin · TEST MODE</a>` : ''}
     </div>
     <div class="card muted">Full team roles, revenue, and moderation ship later phases.</div>`,
     { lead: 'Gated demo dashboard.' }
@@ -316,6 +313,7 @@ function revenueShellHtml(overview) {
 function engagementAlertsHtml(overview) {
   ensureHotPostsSeeded();
   refreshHotFeed();
+  const thresholds = getEngagementAlertThresholds();
   const open = listEngagementAlerts({ openOnly: true });
   const allCount = listEngagementAlerts({ openOnly: false }).length;
   const hf = overview.hotFeed || {};
@@ -349,6 +347,11 @@ function engagementAlertsHtml(overview) {
     : '<p class="muted">No open engagement alerts. Hot posts/lives will appear here when score spikes (TEST MODE).</p>';
   return `<section class="card admin-engagement" id="adminEngagement">
     <h3>Engagement alerts</h3>
+    <form id="adminEngagementThresholdForm" class="row wrap" style="gap:8px;align-items:end">
+      <label>Post engagement score <input type="number" name="postScore" min="1" max="1000000" required value="${thresholds.postScore}" style="width:110px"></label>
+      <label>Comment count <input type="number" name="commentCount" min="1" max="1000000" required value="${thresholds.commentCount}" style="width:110px"></label>
+      <button class="btn primary" type="submit">Save alert thresholds</button>
+    </form>
     <div class="row wrap" style="gap:8px;margin-bottom:8px">
       <span class="chip">TEST MODE</span>
       <span class="chip">§38 Hot Feed</span>
@@ -383,10 +386,7 @@ export function renderAdmin() {
   const route = getRoute();
   const { posts, clipperApps, user } = getState();
 
-  if (route.query?.admin === '1' && user && user.role !== 'admin') {
-    setAdminRole(true);
-  }
-
+  // ?admin=1 no longer grants anything: admin is staff-only and checked by the server.
   if (!isAdmin()) return gateHtml(user);
 
   ensureOpenMicSeeded();
@@ -406,7 +406,7 @@ export function renderAdmin() {
         <span class="spacer muted">Signed in as <strong>${esc(user.username)}</strong></span>
         <button class="btn ghost" id="adminRevoke">Revoke admin</button>
       </div>
-      <p class="muted admin-gate-hint">Gate: Profile toggle or <code>?admin=1</code> → <code>user.role='admin'</code> in <code>dbs_v1</code>. Phase 2 panels deep-link to owner pages.</p>
+      <p class="muted admin-gate-hint">Gate: server-verified staff role (dev demo builds may use the local toggle). Phase 2 panels deep-link to owner pages.</p>
     </div>
 
     ${quickLinksHtml()}
@@ -509,6 +509,18 @@ export function bindAdmin(root) {
       toast(btn.dataset.status === 'approved' ? 'Open Mic approved' : 'Open Mic rejected');
       navigate('#/admin');
     });
+  });
+
+  root.querySelector('#adminEngagementThresholdForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const res = setEngagementAlertThresholds({
+      postScore: form.elements.postScore.value,
+      commentCount: form.elements.commentCount.value,
+    });
+    if (res.error) return toast(res.error === 'admin' ? 'Admin required' : 'Enter whole-number thresholds from 1 to 1,000,000');
+    toast('Engagement thresholds saved · TEST MODE');
+    navigate('#/admin');
   });
 
   root.querySelectorAll('.admin-ea-like').forEach((btn) => {

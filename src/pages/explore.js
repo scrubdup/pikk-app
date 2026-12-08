@@ -1,3 +1,6 @@
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
+import {sectionGroups} from '../nav-sections.js';
+import {OFFICIAL_VIDEOS} from '../official-discovery.js';
 import {
   exploreSearch,
   exploreTrending,
@@ -7,6 +10,7 @@ import {
 } from '../store.js';
 import { COMING_SOON, VIDEOS } from '../data.js';
 import { navigate } from '../router.js';
+import { searchOptInLocations, exploreResultContext } from '../explore-location.js';
 import { esc, shellPage, toast, timeAgo } from '../ui.js';
 
 const TABS = [
@@ -49,6 +53,7 @@ function renderResults(res) {
     </div>`;
   }
 
+  const resultContext = esc(exploreResultContext(res));
   const total =
     res.posts.length +
     res.profiles.length +
@@ -60,8 +65,8 @@ function renderResults(res) {
 
   if (!total) {
     return `<div class="card" id="exploreResults">
-      <p style="margin:0 0 6px"><strong>No results for “${esc(res.query)}”</strong></p>
-      <p class="muted" style="margin:0">Try another keyword, or browse Trending / Discover below. Report spam from a result’s destination page (demo shell).</p>
+      <p style="margin:0 0 6px"><strong>No results ${resultContext}</strong></p>
+      <p class="muted" style="margin:0">${res.locationLabel ? 'Only content explicitly opted into city/state discovery can appear here. No matching public location tags are available in this demo.' : 'Try another keyword, or browse Trending / Discover below. Report spam from a result’s destination page (demo shell).'}</p>
     </div>`;
   }
 
@@ -81,7 +86,7 @@ function renderResults(res) {
     .slice(0, 8)
     .map((p) =>
       resultRow({
-        href: `#/profile/${p.id}`,
+        href: `#/profile/${encodeURIComponent(p.id)}`,
         title: `@${p.username || p.id}`,
         meta: (p.bio || 'Creator / fan').slice(0, 80),
         chip: p.verified ? 'Verified' : 'Profile',
@@ -151,7 +156,7 @@ function renderResults(res) {
 
   // Music-based recommendations: Coming Soon covers + official MVs matching query tokens
   const q = res.query.toLowerCase();
-  const musicRec = [
+  const musicRec = res.locationLabel ? '' : [
     ...COMING_SOON.filter(
       (c) =>
         c.title.toLowerCase().includes(q) ||
@@ -184,7 +189,7 @@ function renderResults(res) {
   ].join('');
 
   return `<div id="exploreResults">
-    <p class="muted" style="margin:0 0 10px">${total} result${total === 1 ? '' : 's'} for “${esc(res.query)}”</p>
+    <p class="muted" style="margin:0 0 10px">${total} result${total === 1 ? '' : 's'} ${resultContext}</p>
     ${section('People', profiles, 'No matching creators or fans')}
     ${section('Posts', posts, 'No matching posts')}
     ${section('Music (catalog)', music, 'No published songs/albums')}
@@ -282,6 +287,15 @@ function discoverPanel() {
     </div>`;
 }
 
+export function renderExploreDirectory(){
+ const groups=[['connect','People & communities'],['videos','Watch & listen'],['music','Music'],['create','Create & broadcast'],['games','Games & competition'],['dating','Dating & friendship'],['shop','Shop & support']];
+ const seen=new Set();
+ return `<section class="card pikk-explore-directory" aria-label="Explore PIKK sections"><p class="kicker">YOUR WORLD ON PIKK</p><h2>Explore everything</h2><p class="muted">Find the same sections as the main navigation, organized by purpose.</p><nav class="row wrap pikk-explore-jumps" aria-label="Jump to category">${groups.map(([key,label])=>`<button type="button" class="btn ghost" data-explore-jump="${esc(key)}">${esc(label)}</button>`).join('')}</nav>${groups.map(([key,label])=>{
+  const items=sectionGroups(key).flatMap(g=>g.items).filter(i=>i.href&&!seen.has(i.href)&&seen.add(i.href));
+  return items.length?`<section class="pikk-explore-category" id="explore-category-${esc(key)}" tabindex="-1"><h3>${esc(label)}</h3><div class="grid-2">${items.map(i=>`<a class="preview-card" href="${esc(i.href)}"><strong>${esc(i.title)}</strong><small class="muted">${esc(i.detail)}</small></a>`).join('')}</div></section>`:'';
+ }).join('')}<p><a class="btn" href="#/directory">Full PIKK Directory</a></p></section>
+ <section class="card" aria-label="Explore media and shopping"><h2>Discover videos, posts & shopping</h2><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:10px">${OFFICIAL_VIDEOS.slice(0,6).map(([artist,title,id])=>`<a class="preview-card" style="flex:0 0 155px" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" style="width:100%;border-radius:8px"/><strong>${esc(artist)}</strong><small>${esc(title)} · YouTube ↗</small></a>`).join('')}</div><div class="grid-2"><a class="preview-card" href="#/posts"><strong>Community posts</strong><small>Browse pictures, videos and discussions</small></a><a class="preview-card" href="#/shop"><strong>PIKK Shop</strong><small>Fashion and merchandise</small></a><a class="preview-card" href="#/live"><strong>Live rooms</strong><small>Explore livestream previews</small></a><a class="preview-card" href="#/money-watch"><strong>Money Watch</strong><small>Markets and business discussions</small></a></div></section>`;
+}
 export function renderExplore() {
   const tab = getState().exploreTab || 'trending';
   const tabBtns = TABS.map(
@@ -302,18 +316,32 @@ export function renderExplore() {
 
   const body = `
     <div class="card explore-search">
+      <div class="pikk-search-intro"><p class="kicker">PIKK DISCOVERY</p><h2>Find your next favorite.</h2><p>Search entertainment, creators and communities, or jump straight to a topic.</p></div>
       <div class="field" style="margin-bottom:8px">
         <label for="exploreQ">Search PIKK</label>
         <input id="exploreQ" type="search" autocomplete="off" placeholder="Creators, fans, songs, albums, videos, posts, lives, products…" />
+      </div>
+      <div class="row wrap" style="gap:8px;margin-bottom:10px">
+        <div class="field" style="flex:1 1 160px;min-width:0;margin:0">
+          <label for="exploreCity">City (optional)</label>
+          <input id="exploreCity" type="text" autocomplete="address-level2" placeholder="Houston" maxlength="80" />
+        </div>
+        <div class="field" style="flex:1 1 130px;min-width:0;margin:0">
+          <label for="exploreState">State (optional)</label>
+          <input id="exploreState" type="text" autocomplete="address-level1" placeholder="TX or Texas" maxlength="60" />
+        </div>
       </div>
       <div class="row wrap" style="gap:8px">
         <button class="btn primary" type="button" id="exploreGo">Search</button>
         <button class="btn ghost" type="button" id="exploreClear">Clear</button>
       </div>
-      <p class="muted" style="margin:10px 0 0;font-size:12px">Local demo index · DEMO/TEST MODE · no backend · no exact locations</p>
+      <p class="muted" id="exploreSearchStatus" role="status" aria-live="polite" aria-atomic="true" style="margin:8px 0 0;font-size:12px">Ready to search PIKK.</p>
+      <p class="muted" style="margin:10px 0 0;font-size:12px">City/state filters search only explicitly opted-in public location tags. Your own profile needs both location and Explore discoverability enabled. Demo data may have none. No GPS, precise addresses, real-time presence or backend.</p>
     </div>
     <div class="shop-chips" style="margin:0 0 12px" role="tablist" aria-label="Explore sections">${tabBtns}</div>
     <div id="explorePanel" role="tabpanel" aria-labelledby="explore-tab-${tab}">${panel}</div>
+    ${renderArtistShelf('explore')}
+    ${renderExploreDirectory()}
   `;
 
   return shellPage('Explore', body, {
@@ -323,7 +351,11 @@ export function renderExplore() {
 }
 
 function runSearch(root, q) {
-  const res = exploreSearch(q);
+  const city = root.querySelector('#exploreCity')?.value.trim() || '';
+  const region = root.querySelector('#exploreState')?.value.trim() || '';
+  const res = city || region
+    ? searchOptInLocations(getState(), { city, state: region, query: q })
+    : exploreSearch(q);
   const resultsWrap = root.querySelector('#exploreResultsWrap');
   if (resultsWrap) {
     resultsWrap.innerHTML = renderResults(res);
@@ -349,13 +381,24 @@ function runSearch(root, q) {
     (res.lives?.length || 0) +
     (res.products?.length || 0) +
     (res.pictures?.length || 0);
+  const status = root.querySelector('#exploreSearchStatus');
+  if (status) {
+    const context = exploreResultContext(res);
+    status.textContent = res.query
+      ? `${total} result${total === 1 ? '' : 's'} ${context || 'across PIKK'}.`
+      : 'Enter a keyword, city or state to search.';
+  }
   if (res.query) toast(total ? `${total} result(s)` : 'No matches');
 }
 
 export function bindExplore(root) {
+  bindArtistShelf(root);
+  root.querySelectorAll('[data-explore-jump]').forEach(button=>button.addEventListener('click',()=>{const target=root.querySelector('#explore-category-'+button.dataset.exploreJump);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});}}));
   const input = root.querySelector('#exploreQ');
   const go = root.querySelector('#exploreGo');
   const clear = root.querySelector('#exploreClear');
+  const cityInput = root.querySelector('#exploreCity');
+  const stateInput = root.querySelector('#exploreState');
 
   const doSearch = () => runSearch(root, input?.value || '');
 
@@ -363,9 +406,13 @@ export function bindExplore(root) {
   function clearSearch() {
     clearTimeout(debounce);
     if (input) input.value = '';
+    if (cityInput) cityInput.value = '';
+    if (stateInput) stateInput.value = '';
     const wrap = root.querySelector('#exploreResultsWrap');
     if (wrap) wrap.innerHTML = renderResults(null);
     root.querySelector('#exploreLiveInsert')?.remove();
+    const status = root.querySelector('#exploreSearchStatus');
+    if (status) status.textContent = 'Ready to search PIKK.';
     toast('Cleared');
   }
   clear?.addEventListener('click', clearSearch);
@@ -375,8 +422,27 @@ export function bindExplore(root) {
     clearTimeout(debounce);
     debounce = setTimeout(doSearch, 220);
   });
+  for (const field of [cityInput, stateInput]) {
+    field?.addEventListener('input', () => {
+      clearTimeout(debounce);
+      debounce = setTimeout(doSearch, 220);
+    });
+    field?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && (input?.value || cityInput?.value || stateInput?.value)) {
+        // Escape clears the entire active search, including stale location-only
+        // results, and keeps focus on the field the visitor was editing.
+        event.preventDefault();
+        clearSearch();
+        field.focus();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        clearTimeout(debounce);
+        doSearch();
+      }
+    });
+  }
   input?.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && input.value) {
+    if (e.key === 'Escape' && (input.value || cityInput?.value || stateInput?.value)) {
       // Native search inputs may clear their text without clearing our rendered results.
       e.preventDefault();
       clearSearch();
@@ -395,14 +461,20 @@ export function bindExplore(root) {
     // Switching sections must not silently discard an in-progress search.
     // Keep the query only in the current UI, not in persisted account state.
     const query = input?.value || '';
+    const city = cityInput?.value || '';
+    const region = stateInput?.value || '';
     clearTimeout(debounce);
     setState({ exploreTab: id });
     navigate('/explore');
-    if (query.trim()) {
+    if (query.trim() || city.trim() || region.trim()) {
       const nextRoot = document.getElementById('app');
       const nextInput = nextRoot?.querySelector('#exploreQ');
       if (nextInput) {
         nextInput.value = query;
+        const nextCity = nextRoot.querySelector('#exploreCity');
+        const nextState = nextRoot.querySelector('#exploreState');
+        if (nextCity) nextCity.value = city;
+        if (nextState) nextState.value = region;
         runSearch(nextRoot, query);
       }
     }

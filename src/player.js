@@ -48,6 +48,7 @@ import { toast } from './ui.js';
 const YT_API_SRC = 'https://www.youtube.com/iframe_api';
 
 /** @type {QueueItem[]} */
+import { recordPlay, playCount, playCountLabel, decoratePlayCounts } from './play-counter.js';
 let queue = [];
 let index = 0;
 /** @type {YT.Player | null} */
@@ -59,6 +60,8 @@ let playingDesired = false;
 /** @type {Set<string>} */
 const interrupts = new Set();
 let uiBound = false;
+let stickyPlayTimer = null;
+const pageViewTimers = new Map();
 
 function ytIdFromUrl(url) {
   if (!url) return '';
@@ -128,7 +131,7 @@ export function buildQueue() {
       id: m.id,
       title: m.title,
       artist: 'DatBoiSkeet',
-      cover: coverFromYtId('DTe4OiX2otg') || '/brand/logo-dbs-v3@2x.webp',
+      cover: coverFromYtId('DTe4OiX2otg') || '/brand/pikk-logo-square.png',
       playlistId: pl,
       youtube: m.youtube,
       embed: m.embed || `https://www.youtube.com/embed/videoseries?list=${pl}`,
@@ -485,6 +488,21 @@ function ensureYtPlayer() {
         syncUi();
       },
       onStateChange: (e) => {
+        // t347u: count a real play after ≥3 s of continuous playback (shared organic/promote counter)
+        clearTimeout(stickyPlayTimer);
+        if (e.data === 1) {
+          // The embed may start playing asynchronously after an external audio interrupt.
+          // Stop it immediately rather than allowing two audio sources to overlap.
+          if (interrupts.size > 0 || !playingDesired) {
+            try { ytPlayer?.pauseVideo?.(); } catch (_) {}
+            syncUi();
+            return;
+          }
+          const t = queue[index];
+          stickyPlayTimer = setTimeout(() => {
+            if (queue[index] === t && isYtPlaying()) { recordPlay(t?.youtubeId || t?.title, { kind: 'audio', seconds: 3, source: t?.promoted ? 'promote' : 'organic' }); syncUi(); }
+          }, 3000);
+        }
         // 0 = ended → advance
         if (e.data === 0) {
           nextTrack({ auto: true });
@@ -523,8 +541,10 @@ function loadCurrentIntoPlayer({ autoplay } = { autoplay: false }) {
       }
       if (autoplay && userArmed && interrupts.size === 0) {
         setTimeout(() => {
+          // An external video/live may have started during the playlist delay.
+          if (interrupts.size > 0 || !userArmed || !playingDesired) return;
           try {
-            ytPlayer.playVideo();
+            ytPlayer?.playVideo?.();
           } catch (_) {}
         }, 250);
       }
@@ -560,11 +580,14 @@ function syncUi() {
   const interrupted = interrupts.size > 0;
   const playing = !interrupted && (playingDesired || isYtPlaying());
 
+  if (art) art.dataset.spinning = !interrupted && isYtPlaying() ? '1' : '0';
   if (art && track) {
-    art.src = track.cover || coverFromYtId(track.youtubeId || '') || '/brand/logo-dbs-v3@2x.webp';
+    art.src = track.cover || coverFromYtId(track.youtubeId || '') || '/brand/pikk-logo-square.png';
     art.alt = track.title || '';
   }
   if (title) title.textContent = track?.title || 'PIKK Music';
+  const playsEl = document.getElementById('spPlays');
+  if (playsEl) { const n = track ? playCount(track.youtubeId || track.title) : 0; playsEl.textContent = n ? playCountLabel(n, 'audio') : ''; }
   if (sub) {
     if (!userArmed) sub.textContent = 'Tap Play · YouTube embed · Stream Everywhere';
     else if (interrupted) sub.textContent = `Paused · ${[...interrupts][0]} interrupt`;
@@ -623,7 +646,7 @@ function playInternal() {
       const wait = setInterval(() => {
         if (ytPlayer?.playVideo) {
           clearInterval(wait);
-          loadCurrentIntoPlayer({ autoplay: true });
+          loadCurrentIntoPlayer({ autoplay: interrupts.size === 0 && playingDesired });
         }
       }, 120);
       setTimeout(() => clearInterval(wait), 8000);
@@ -734,9 +757,8 @@ export function playTrackAt(i) {
   if (i < 0 || i >= queue.length) return;
   index = i;
   userArmed = true;
-  interrupts.clear();
   playingDesired = true;
-  loadCurrentIntoPlayer({ autoplay: true });
+  loadCurrentIntoPlayer({ autoplay: interrupts.size === 0 });
   syncUi();
 }
 
@@ -745,8 +767,8 @@ function bindUi() {
   uiBound = true;
   document.getElementById('spPlay')?.addEventListener('click', () => {
     if (interrupts.size > 0) {
-      // User override: clear soft interrupts and play
-      interrupts.clear();
+      toast('Other audio is playing — PIKK music will resume afterward');
+      return;
     }
     if (isYtPlaying()) {
       pauseDbsPlayer('user');
@@ -755,11 +777,9 @@ function bindUi() {
     }
   });
   document.getElementById('spPrev')?.addEventListener('click', () => {
-    interrupts.clear();
     prevTrack();
   });
   document.getElementById('spNext')?.addEventListener('click', () => {
-    interrupts.clear();
     nextTrack();
   });
   bindProgressAndVolume();
@@ -931,6 +951,13 @@ function onPagePlayerStateChange(hostId, e) {
   const entry = pageYtById.get(hostId);
   if (!entry) return;
   // YT.PlayerState: ENDED=0 PLAYING=1 PAUSED=2 BUFFERING=3 CUED=5
+  clearTimeout(pageViewTimers.get(hostId));
+  if (e.data === 1) {
+    const vid = e.target?.getVideoData?.()?.video_id;
+    if (vid) pageViewTimers.set(hostId, setTimeout(() => {
+      if (pageYtById.get(hostId)?.playing) { recordPlay(vid, { kind: 'video', seconds: 3, source: document.querySelector(`#${CSS.escape(hostId)}`)?.closest('[data-promoted]') ? 'promote' : 'organic' }); decoratePlayCounts(document); }
+    }, 3000));
+  }
   if (e.data === 1) {
     if (!entry.playing) {
       entry.playing = true;

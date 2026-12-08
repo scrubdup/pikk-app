@@ -4,7 +4,6 @@ import {
   endLiveDemo,
   sendLiveChat,
   sendLiveSupport,
-  bumpLiveViewers,
   getLiveHistory,
   listHotLives,
   simulateLiveSpike,
@@ -43,19 +42,22 @@ import { esc, toast, shellPage, timeAgo, ytEmbedSrc } from '../ui.js';
 import { navigate, getRoute } from '../router.js';
 import { notifyLiveOpen, notifyLiveClosed } from '../player.js';
 import { giftStickerHtml, getGiftSticker } from '../gift-stickers.js';
-import { renderLiveDiscoveryDirectory } from '../live-discovery.js';
+import { renderLiveDiscoveryDirectory, mountLiveDirectorySearch, liveDiscoveryRefreshHref } from '../live-discovery.js';
+import { renderGiftForAllControls, bindGiftForAll, challengeGifter as gbChallengeGifter, renderWinnersStrip, nameHtml as gbNameHtml, hasWinnerBadge as gbHasBadge, loadRecords as gbLoad } from '../live-gift-battle.js';
+import { renderGoLiveCategoryFields, bindGoLiveCategoryFields, readGoLiveFields, renderGroupRoomsPanel, bindGroupRooms } from '../live-rooms.js';
 
 /** t197u discovery tabs — preserve ?tab= on soft refresh */
 function getLiveDiscTab() {
   const q = (getRoute().query || {}).tab;
   if (q === 'live' || q === 'channels') return 'channels';
-  if (q === 'following' || q === 'categories') return q;
+  if (q === 'following' || q === 'categories' || q === 'rooms') return q;
   return 'channels';
 }
 
 function refresh() {
   const tab = getLiveDiscTab();
-  navigate(tab === 'channels' ? '#/live' : `#/live?tab=${tab}`);
+  const category = getRoute().query?.category || '';
+  navigate(liveDiscoveryRefreshHref(tab, category));
 }
 
 function fmtMoney(n) {
@@ -97,6 +99,7 @@ function renderLiveDiscoveryTabs(active = 'channels') {
     { id: 'clips', href: '#/shorts', label: 'Clips' },
     { id: 'channels', href: '#/live?tab=channels', label: 'Channels' },
     { id: 'categories', href: '#/live?tab=categories', label: 'Categories' },
+    { id: 'rooms', href: '#/live?tab=rooms', label: 'Group Rooms' },
   ];
   const btns = tabs
     .map((t) => {
@@ -150,7 +153,7 @@ function renderFollowingPanel(user) {
   const followChips = following.length
     ? following
         .slice(0, 12)
-        .map((f) => `<a class="chip" href="#/profile">${esc('@' + (f.username || f.id))}</a>`)
+        .map((f) => `<a class="chip" href="#/profile/${encodeURIComponent(f.id)}">${esc('@' + (f.username || f.id))}</a>`)
         .join('')
     : '<span class="muted">Nobody followed yet · DEMO</span>';
 
@@ -174,9 +177,9 @@ function renderFollowingPanel(user) {
       .map((live) => {
         return `
         <article class="hot-live-card${live.house ? ' is-house' : ''}" data-live-id="${esc(live.id)}">
-          <div class="live-hoodie" aria-label="Live · ${esc(fmtCount(live.viewers))} watching">
+          <div class="live-hoodie" aria-label="Live · ${esc(fmtCount(live.viewers))} watching (example data)">
             <span class="live-hoodie-pill"><span class="dot" aria-hidden="true"></span> LIVE</span>
-            <span class="live-hoodie-viewers">${esc(fmtCount(live.viewers))}</span>
+            <span class="live-hoodie-viewers">${esc(fmtCount(live.viewers))}</span><span class="chip pikk-example-tag" title="Example data · not real viewers">Example</span>
           </div>
           <div class="hot-live-body">
             <div class="hot-live-host">@${esc(live.hostName)}</div>
@@ -282,7 +285,7 @@ const LIVE_DISCOVERY_CATEGORIES = [
   ['Education', 'Tutorials, learning and study sessions', '📚'],
   ['News & Commentary', 'Current events and opinions', '📰'],
   ['Comedy & Entertainment', 'Comedy, variety and entertainment', '🎭'],
-  ['Comedy & Roast Battles', '1v1, tag team, open mic and tournaments', '🎤'],
+  ['Comedy & Roast Battles', '1v1, open mic and tournaments', '🎤'],
 ];
 
 function renderCategoriesPanel() {
@@ -320,15 +323,15 @@ function renderHotLivesRail(category = '') {
       const hot = recentlySpiked(live);
       return `
       <article class="hot-live-card${hot ? ' is-hot' : ''}${live.house ? ' is-house' : ''}" data-live-id="${esc(live.id)}">
-        <div class="live-hoodie" aria-label="Live · ${esc(fmtCount(live.viewers))} watching">
+        <div class="live-hoodie" aria-label="Live · ${esc(fmtCount(live.viewers))} watching (example data)">
           <span class="live-hoodie-pill"><span class="dot" aria-hidden="true"></span> LIVE</span>
-          <span class="live-hoodie-viewers" title="${esc(fmtCount(live.viewers))} watching">${esc(fmtCount(live.viewers))}</span>
+          <span class="live-hoodie-viewers" title="${esc(fmtCount(live.viewers))} watching · example">${esc(fmtCount(live.viewers))}</span><span class="chip pikk-example-tag" title="Example data · not real viewers">Example</span>
         </div>
         <div class="hot-live-body">
           <div class="hot-live-host">@${esc(live.hostName)}</div>
           <div class="hot-live-title">${esc(live.title)}</div>
           <div class="hot-live-chips">
-            <span class="chip">${esc(fmtCount(live.viewers))} watching</span>
+            <span class="chip">${esc(fmtCount(live.viewers))} watching · Example</span>
             ${live.house ? '<span class="chip chip-ok">House</span>' : ''}
             ${hot ? '<span class="chip live-chip"><span class="dot" aria-hidden="true"></span> HOT</span>' : ''}
           </div>
@@ -538,12 +541,11 @@ function renderStage(live) {
     : Math.max(0, Math.floor((Date.now() - live.startedAt) / 1000));
   const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
   const ss = String(elapsed % 60).padStart(2, '0');
-  const viewersLabel = fmtCount(live.viewers || 0);
   const liveHoodie = live.endedAt
     ? `<div class="live-stage-meta"><span class="chip">Ended · ${timeAgo(live.endedAt)}</span></div>`
-    : `<div class="live-hoodie live-hoodie--stage" aria-label="Live · ${esc(viewersLabel)} watching">
+    : `<div class="live-hoodie live-hoodie--stage" aria-label="Live demo · no real viewers">
           <span class="live-hoodie-pill"><span class="dot" aria-hidden="true"></span> LIVE</span>
-          <span class="live-hoodie-viewers" id="liveViewers" title="${esc(viewersLabel)} watching">${esc(viewersLabel)}</span>
+          <span class="live-hoodie-viewers" id="liveViewers" title="TEST MODE demo stream">Demo · no real viewers</span>
         </div>
         <div class="live-stage-meta">
           <span class="chip">${mm}:${ss}</span>
@@ -553,8 +555,8 @@ function renderStage(live) {
     .slice(-40)
     .map(
       (m) => `
-      <div class="live-chat-row ${m.support ? 'support' : ''}">
-        <strong>${esc(m.username)}</strong>
+      <div class="live-chat-row ${m.support ? 'support' : ''}${gbHasBadge(gbLoad(), m.username) ? ' pikk-gb-hl' : ''}">
+        <strong>${gbNameHtml(m.username)}</strong>
         <span>${esc(m.text)}</span>
       </div>`
     )
@@ -564,7 +566,7 @@ function renderStage(live) {
     <div class="card live-stage">
       <div class="live-stage-frame" role="img" aria-label="Fake stream stage · TEST MODE">
         <div class="live-stage-brand">
-          <img src="/brand/pikk-official-approved.jpg" alt="PIKK" />
+          <img src="/brand/pikk-logo-official.png" alt="PIKK" />
           <div>
             <div class="live-stage-title">${esc(live.title)}</div>
             <div class="muted" style="font-size:12px">@${esc(live.hostName)} · Follow DatBoiSkeet</div>
@@ -589,14 +591,15 @@ function renderStage(live) {
           : `<div class="row wrap" style="margin-top:10px;gap:8px">
                <button class="btn" id="liveTip" data-kind="tip" data-amt="1">Tip $1 · demo</button>
                <button class="btn ghost" id="liveFocusGifts">Gifts tray</button>
-               <button class="btn ghost" id="liveBumpViewers">Refresh viewers</button>
                <button class="btn ghost danger" id="liveEnd">End stream</button>
-             </div>`
+             </div>
+             ${renderGiftForAllControls('live')}`
       }
     </div>
 
     <div class="card live-chat-card">
       <h3>Live chat</h3>
+      ${renderWinnersStrip('live')}
       <div class="live-chat" id="liveChat">${chat || '<p class="muted">No messages yet.</p>'}</div>
       ${
         live.endedAt
@@ -646,9 +649,9 @@ function renderLiveDailyGoalCard(live, user) {
     <div class="card live-daily-goal" id="liveDailyGoal">
       <h3 style="margin:0 0 6px">Set today's Live goal</h3>
       <p class="muted" style="margin:0 0 10px;font-size:12px">Name + amount · 24h window · viewers can donate with coins · TEST MODE</p>
-      <div class="field"><label>Goal name</label>
+      <div class="field"><label for="liveGoalName">Goal name</label>
         <input id="liveGoalName" maxlength="80" placeholder="e.g. New merch drop fund" /></div>
-      <div class="field"><label>Goal amount ($)</label>
+      <div class="field"><label for="liveGoalAmt">Goal amount ($)</label>
         <input id="liveGoalAmt" type="number" min="1" step="1" placeholder="50" /></div>
       <button type="button" class="btn primary" id="liveGoalSave">Start 24h goal</button>
       <p class="chip" style="margin-top:10px">TEST MODE · demo coins only</p>
@@ -661,16 +664,16 @@ function renderLiveDailyGoalCard(live, user) {
   const donateBtns = [50, 100, 250]
     .map(
       (c) =>
-        `<button type="button" class="btn ghost live-goal-donate" data-goal-id="${esc(goal.id)}" data-coins="${c}" title="≈ $${(c / 50).toFixed(0)}">Donate ${c} coins</button>`
+        `<button type="button" class="btn ghost live-goal-donate" data-goal-id="${esc(goal.id)}" data-coins="${c}" title="≈ $${(c / 50).toFixed(0)}">Donate ${c} coins · ≈ ${(c/50).toFixed(2)}</button>`
     )
     .join('');
 
   const hostEdit = isHost
     ? `<details class="live-goal-edit" style="margin-top:10px">
         <summary class="muted" style="cursor:pointer;font-size:12px">Edit goal (new 24h window)</summary>
-        <div class="field" style="margin-top:8px"><label>Goal name</label>
+        <div class="field" style="margin-top:8px"><label for="liveGoalName">Goal name</label>
           <input id="liveGoalName" maxlength="80" value="${esc(goal.name)}" /></div>
-        <div class="field"><label>Goal amount ($)</label>
+        <div class="field"><label for="liveGoalAmt">Goal amount ($)</label>
           <input id="liveGoalAmt" type="number" min="1" step="1" value="${esc(String(goal.targetAmount))}" /></div>
         <button type="button" class="btn" id="liveGoalSave">Save · reset 24h</button>
       </details>`
@@ -687,7 +690,7 @@ function renderLiveDailyGoalCard(live, user) {
         <div class="live-goal-fill" style="width:${pct}%"></div>
       </div>
       <p class="live-goal-amounts" style="margin:8px 0 10px">
-        <strong>${fmtMoney(goal.raised)}</strong> / ${fmtMoney(goal.targetAmount)}
+        <strong>${fmtCoins(Math.round(Number(goal.raised || 0) * 50))} coins</strong> / ${fmtCoins(Math.round(Number(goal.targetAmount || 0) * 50))} coins
         <span class="muted"> · ${pct}%</span>
         <span class="chip" style="margin-left:8px">Coins ${esc(fmtCoins(coinsBal))}</span>
       </p>
@@ -704,7 +707,7 @@ function renderLiveDailyGoalCard(live, user) {
       </div>
       <form class="live-goal-custom-form" data-goal-id="${esc(goal.id)}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end">
         <label style="flex:1;min-width:125px">Custom coins<input type="number" class="live-goal-custom-coins" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="Enter coins" style="width:100%" /></label>
-        <button class="btn primary" type="submit">Donate custom</button>
+        <output class="live-goal-usd" aria-live="polite">USD estimate: $0.00</output><button class="btn primary" type="submit">Donate custom</button>
       </form>
       <p class="muted" style="margin:8px 0 0;font-size:11px">50 / 100 / 250 coins ≈ $1 / $2 / $5 · 100 coins = $2 · TEST MODE</p>
       ${hostEdit}
@@ -725,13 +728,14 @@ function renderGoLiveForm(user) {
     <div class="card" id="live-go">
       <h3>Go live · TEST MODE</h3>
       <p class="muted">Fake stream UI with title, viewer stub, chat, tips, gifts (coins), and paid song requests. Persisted in localStorage (<code>dbs_v1.live</code> + <code>coins</code> + <code>liveGiftLedger</code> + <code>liveSongRequests</code>).</p>
-      <div class="field"><label>Stream title</label>
+      <div class="field"><label for="liveTitle">Stream title</label>
         <input id="liveTitle" maxlength="80" placeholder="e.g. Listening session · Long Story Short" value="PIKK Live · ${esc(user.username)}" />
       </div>
-      <div class="field"><label>Today's goal name <span class="muted">(optional)</span></label>
+      ${renderGoLiveCategoryFields()}
+      <div class="field"><label for="liveGoalNameGo">Today's goal name <span class="muted">(optional)</span></label>
         <input id="liveGoalNameGo" maxlength="80" placeholder="e.g. Studio session fund" />
       </div>
-      <div class="field"><label>Goal amount ($) <span class="muted">(optional)</span></label>
+      <div class="field"><label for="liveGoalAmtGo">Goal amount ($) <span class="muted">(optional)</span></label>
         <input id="liveGoalAmtGo" type="number" min="1" step="1" placeholder="50" />
       </div>
       <button class="btn primary block" id="liveStart">Start stream</button>
@@ -955,6 +959,7 @@ export function renderLive() {
   let tabPanel = channelsPanel;
   if (tab === 'following') tabPanel = renderFollowingPanel(user);
   else if (tab === 'categories') tabPanel = renderCategoriesPanel();
+  else if (tab === 'rooms') tabPanel = renderGroupRoomsPanel({ user, goalHtml: user && !active ? renderLiveDailyGoalCard({ hostId: user.id, hostName: user.username }, user) : (user ? '<p class="muted small">Your Live daily goal is shown above while you are live (TEST MODE).</p>' : '<p class="muted small">Sign in to set a room donation goal (reuses the Live daily goal · TEST MODE).</p>') });
 
   const body = `
     ${renderLiveDiscoveryTabs(tab)}
@@ -1148,7 +1153,27 @@ function mountSongRequestForm(root) {
   });
 }
 
+function bindGbChallengePop(root) {
+  root.addEventListener('click', (ev) => {
+    const pop = getLiveGbChallengePop();
+    if (ev.target.closest('#liveGbPopChallenge')) {
+      if (!pop) return toast('Challenge expired');
+      const ok = gbChallengeGifter(root, pop.fromUser);
+      dismissLiveGbChallengePop(pop.id);
+      root.querySelector('#liveGbChallengePop')?.remove();
+      if (!ok) toast('Gift Battle runs on the Live stage · TEST MODE');
+      return;
+    }
+    if (ev.target.closest('#liveGbPopDismiss')) {
+      dismissLiveGbChallengePop(pop?.id);
+      root.querySelector('#liveGbChallengePop')?.remove();
+    }
+  });
+}
+
 export function bindLive(root) {
+  bindGbChallengePop(root);
+  mountLiveDirectorySearch(root);
   root.querySelectorAll('.hot-live-watch').forEach((btn) => {
     btn.addEventListener('click', () => {
       notifyLiveOpen();
@@ -1177,18 +1202,29 @@ export function bindLive(root) {
     });
   });
 
+  bindGoLiveCategoryFields(root);
+  bindGroupRooms(root, { toast, me: getState().user?.username || 'You' });
+  bindGiftForAll(root, { toast, me: getState().user?.username || 'You' });
   root.querySelector('#liveStart')?.addEventListener('click', () => {
     const title = root.querySelector('#liveTitle')?.value?.trim();
-    const res = startLiveDemo(title);
+    const goFields = readGoLiveFields(root);
+    if (!goFields.category) return toast('Pick one Go Live category');
+    const goalName = root.querySelector('#liveGoalNameGo')?.value?.trim() || '';
+    const goalAmountRaw = root.querySelector('#liveGoalAmtGo')?.value?.trim() || '';
+    const goalAmount = Number(goalAmountRaw);
+    if (goalName && !goalAmountRaw) return toast('Enter a goal amount ($)');
+    if (goalAmountRaw && !goalName) return toast('Enter a goal name');
+    if (goalAmountRaw && (!Number.isFinite(goalAmount) || goalAmount <= 0 || !Number.isInteger(goalAmount))) {
+      return toast('Enter a whole-dollar goal amount greater than zero');
+    }
+    const res = startLiveDemo(title, goFields);
     if (res?.error === 'signin') return toast('Sign in first');
     if (res?.error === 'already_live') return toast('Already live');
-    const gName = root.querySelector('#liveGoalNameGo')?.value?.trim();
-    const gAmt = Number(root.querySelector('#liveGoalAmtGo')?.value);
-    if (gName && gAmt > 0) {
-      const gRes = setLiveDailyGoal({ name: gName, targetAmount: gAmt });
+    if (goalName && goalAmountRaw) {
+      const gRes = setLiveDailyGoal({ name: goalName, targetAmount: goalAmount });
       if (gRes?.error === 'signin') toast('Sign in to set goal');
       else if (gRes?.error) toast('Goal not set · ' + gRes.error);
-      else toast(`Live goal set · $${gAmt} · 24h · TEST MODE`);
+      else toast(`Live goal set · ${goalAmount} · 24h · TEST MODE`);
     }
     notifyLiveOpen();
     toast('You are live · TEST MODE');
@@ -1211,12 +1247,6 @@ export function bindLive(root) {
     refresh();
   });
 
-  root.querySelector('#liveBumpViewers')?.addEventListener('click', () => {
-    const live = bumpLiveViewers();
-    const el = root.querySelector('#liveViewers');
-    if (el && live) el.textContent = fmtCount(live.viewers || 0);
-    toast('Viewers updated (stub)');
-  });
 
   root.querySelector('#liveTip')?.addEventListener('click', (e) => {
     const btn = e.currentTarget;
@@ -1277,6 +1307,10 @@ function mountLiveDailyGoal(root) {
   }
 
   root.querySelectorAll('.live-goal-custom-form').forEach((form) => {
+    form.querySelector('.live-goal-custom-coins')?.addEventListener('input', (event) => {
+      const n = Number(event.target.value), out = form.querySelector('.live-goal-usd');
+      if(out) out.textContent = `USD estimate: ${(Number.isSafeInteger(n) && n > 0 && n <= 1000000 ? n / 50 : 0).toFixed(2)}`;
+    });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const coins = Number(form.querySelector('.live-goal-custom-coins')?.value);

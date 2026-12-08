@@ -9,7 +9,7 @@ const defaultState = () => ({
       id: 'dbs',
       username: 'DatBoiSkeet',
       bio: 'Official DatBoiSkeet · Long Story Short & Ladies Only Coming Soon · Vault · Foreign X-Change',
-      avatar: '/brand/logo-dbs-v3@2x.webp',
+      avatar: '/brand/pikk-logo-square.png',
       followers: [],
       following: [],
       verified: true,
@@ -129,6 +129,7 @@ const defaultState = () => ({
     seededPostsVer: 0, // t172u · bump community engagement reseed
   },
   engagementAlerts: [], // { id, kind:'live'|'post', refId, title, username, score, viewers?, gifts?, at, handledAt?, handledNote? }
+  engagementAlertThresholds: { postScore: 10, commentCount: 5 }, // admin-configurable TEST MODE thresholds
   postShares: {}, // postId -> share count (demo)
   splashSeenAt: 0,
   // t255u · Daily goals (app-wide + per-host Live) · Design/Commerce consume same APIs
@@ -469,9 +470,43 @@ export function signInLocal(username) {
 }
 
 export function signOut() {
+  serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
   state = { ...state, user: null };
   save(state);
 }
+export function syncRemoteAuthUser(remoteUser) {
+  if (!remoteUser?.id || !remoteUser?.handle) return null;
+  const previous = state.user && state.user.id === remoteUser.id ? state.user : {};
+  const user = {
+    ...previous,
+    id: remoteUser.id,
+    username: remoteUser.display_name || remoteUser.handle,
+    handle: remoteUser.handle,
+    email: remoteUser.email || '',
+    emailVerified: !!remoteUser.email_verified,
+    authSource: 'backend',
+    bio: remoteUser.bio !== undefined ? String(remoteUser.bio || '').slice(0, 280) : (previous.bio || ''),
+    avatar: remoteUser.avatar_url !== undefined ? String(remoteUser.avatar_url || '') : (previous.avatar || ''),
+    followers: previous.followers || [],
+    following: previous.following || [],
+    membership: previous.membership ?? null,
+    memberships: previous.memberships || { skeetPlus: false, backstage: false, innerCircle: false },
+    purchasedTracks: previous.purchasedTracks || [],
+    createdAt: previous.createdAt || Date.now(),
+  };
+  state = { ...state, user };
+  syncUserProfile(user);
+  save(state);
+  return user;
+}
+
+export function clearAuthenticatedUser() {
+  serverRoles = [];
+  serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
+  state = { ...state, user: null };
+  save(state);
+}
+
 
 export function updateProfile({ bio, avatar, username }) {
   const user = state.user;
@@ -491,6 +526,8 @@ export function updateProfile({ bio, avatar, username }) {
 export function setMembership(tier, on = true) {
   const user = state.user;
   if (!user) return { error: 'signin' };
+  // Paid membership cannot be self-granted in the browser when the API is configured.
+  if (isApiConfigured()) return { error: 'server_authoritative', membership: getMembership() };
 
   // Canonical demo field: user.membership = 'skeet+' | 'backstage' | 'inner' | null
   let membership = user.membership ?? null;
@@ -523,7 +560,56 @@ export function setMembership(tier, on = true) {
   return next;
 }
 
+/** True when the frontend is wired to the Worker API (not local demo-only). */
+export function isApiConfigured() {
+  const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
+  const apiBase = (typeof window !== 'undefined' && typeof window.__PIKK_API_BASE__ === 'string' && window.__PIKK_API_BASE__.trim())
+    || String(env.VITE_PIKK_API_BASE || '').trim();
+  return !!apiBase;
+}
+
+// Server membership from GET /memberships/me — never persisted to localStorage.
+// Tied to the identity (userId) it was fetched for; see src/membership-sync.js for the fetch lifecycle.
+const EMPTY_SERVER_MEMBERSHIP = Object.freeze({
+  status: 'inactive', plan: null, authoritative: true, userId: null,
+  billing_configured: false, activation: 'not_available', source: 'none', billing_reason: null,
+  subscription_status: null, current_period_end: null, cancel_at_period_end: false,
+  entitlements: null, entitlement_policy: 'unconfigured',
+});
+let serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
+export function setServerMembership(m, { userId = null } = {}) {
+  if (!m || typeof m !== 'object') {
+    serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
+    return { ...serverMembership };
+  }
+  const active = m.status === 'active' && typeof m.plan === 'string' && !!m.plan;
+  serverMembership = {
+    ...EMPTY_SERVER_MEMBERSHIP,
+    status: active ? 'active' : 'inactive',
+    plan: active ? m.plan : null,
+    userId: userId ? String(userId) : null,
+    billing_configured: m.billing_configured === true,
+    activation: typeof m.activation === 'string' ? m.activation : 'not_available',
+    source: typeof m.source === 'string' ? m.source : 'none',
+    billing_reason: typeof m.billing_reason === 'string' ? m.billing_reason : null,
+    subscription_status: typeof m.subscription_status === 'string' ? m.subscription_status : null,
+    current_period_end: typeof m.current_period_end === 'string' ? m.current_period_end : null,
+    cancel_at_period_end: m.cancel_at_period_end === true,
+    entitlements: m.entitlements && typeof m.entitlements === 'object' ? { ...m.entitlements } : null,
+    entitlement_policy: typeof m.entitlement_policy === 'string' ? m.entitlement_policy : 'unconfigured',
+  };
+  return { ...serverMembership };
+}
+export function getServerMembership() {
+  return { ...serverMembership };
+}
+
 export function getMembership() {
+  // When API is configured, localStorage / demo user.membership is not authority.
+  // The server reports a plan id, not entitlements (entitlements: null, entitlement_policy: 'unconfigured'),
+  // so no Vault tier / ad-free / perk is ever inferred from an active plan id here. Mapping plans to
+  // entitlements is an owner decision that must arrive from the server explicitly.
+  if (isApiConfigured()) return null;
   const user = state.user;
   if (!user) return null;
   if (user.membership) return user.membership;
@@ -716,13 +802,29 @@ export function shouldShowSplash() {
   return !state.splashSeenAt;
 }
 
-/** TEST MODE admin gate: user.role === 'admin' */
+// Server-verified roles from GET /auth/me (never persisted to localStorage).
+let serverRoles = [];
+export function setServerRoles(roles) {
+  serverRoles = Array.isArray(roles) ? roles.map(String) : [];
+}
+export function getServerRoles() {
+  return serverRoles.slice();
+}
+/** Local demo admin is only honored in a dev build with no backend configured. */
+export function isDemoAdminAllowed() {
+  const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
+  const apiBase = (typeof window !== 'undefined' && typeof window.__PIKK_API_BASE__ === 'string' && window.__PIKK_API_BASE__.trim()) || String(env.VITE_PIKK_API_BASE || '').trim();
+  return env.DEV === true && !apiBase;
+}
+/** Admin is staff-only: the server role wins; localStorage role only counts in dev demo. */
 export function isAdmin() {
-  return !!(state.user && state.user.role === 'admin');
+  if (serverRoles.includes('admin')) return true;
+  return isDemoAdminAllowed() && !!(state.user && state.user.role === 'admin');
 }
 
 /** Persist demo admin role on the signed-in user. */
 export function setAdminRole(on = true) {
+  if (on && !isDemoAdminAllowed()) return { error: 'staff_only' };
   const user = state.user;
   if (!user) return { error: 'signin' };
   const next = { ...user, role: on ? 'admin' : 'fan' };
@@ -863,7 +965,7 @@ export function removeCatalogItem(id) {
 
 
 /** §3 Live — demo session (no real media) */
-export function startLiveDemo(title) {
+export function startLiveDemo(title, extra = {}) {
   const user = state.user;
   if (!user) return { error: 'signin' };
   if (state.live && !state.live.endedAt) return { error: 'already_live', live: state.live };
@@ -872,8 +974,10 @@ export function startLiveDemo(title) {
     hostId: user.id,
     hostName: user.username,
     title: (title || 'DBS Live · TEST MODE').trim().slice(0, 80),
+    category: extra.category || '',
+    permissions: extra.permissions || null,
     startedAt: Date.now(),
-    viewers: 3 + Math.floor(Math.random() * 18), // stub
+    viewers: 0, // t397u: demo stream has no real viewers — never invent a count
     giftsTotal: 0,
     tipsTotal: 0,
     giftLog: [],
@@ -904,12 +1008,8 @@ export function endLiveDemo() {
 
 export function bumpLiveViewers() {
   if (!state.live || state.live.endedAt) return state.live;
-  const delta = Math.floor(Math.random() * 5) - 1; // -1..3
-  const viewers = Math.max(1, (state.live.viewers || 1) + delta);
-  const live = { ...state.live, viewers };
-  state = { ...state, live };
-  save(state);
-  return live;
+  // t397u: no random viewer bumps — a demo stream has no real viewers.
+  return state.live;
 }
 
 export function sendLiveChat(text) {
@@ -1525,8 +1625,9 @@ function seedDemoAppGoalObj(now = Date.now()) {
   return {
     id: makeGoalId('app'),
     scope: 'app',
-    name: 'PIKK daily community goal',
-    targetAmount: 50,
+    name: 'PIKK Community Donations',
+    targetAmount: 0,
+    goalConfigured: false,
     raised: 0,
     endsAt: now + DAY_MS,
     createdAt: now,
@@ -1556,8 +1657,8 @@ export function getAppDailyGoal(now = Date.now()) {
   }
   if (changed) persistDailyGoals(bucket);
   // Migrate legacy seeded branding without resetting progress or its 24h timer.
-  if (bucket.app && bucket.app.name === 'DBS daily community goal') {
-    bucket = { ...bucket, app: { ...bucket.app, name: 'PIKK daily community goal' } };
+  if (bucket.app && bucket.app.goalConfigured !== true && ['DBS daily community goal','PIKK daily community goal'].includes(bucket.app.name)) {
+    bucket = { ...bucket, app: { ...bucket.app, name: 'PIKK Community Donations', targetAmount: 0, goalConfigured:false, completedAt:null } };
     persistDailyGoals(bucket);
   }
   return cloneGoal(bucket.app);
@@ -1576,6 +1677,7 @@ export function setAppDailyGoal({ name, targetAmount } = {}) {
     id: makeGoalId('app'),
     scope: 'app',
     name: n,
+    goalConfigured: true,
     targetAmount: round2(target),
     raised: 0,
     endsAt: now + DAY_MS,
@@ -1964,7 +2066,15 @@ export function isMutualFollow(peerId) {
   return (user.following || []).includes(peerId) && (peer.following || []).includes(user.id);
 }
 
-export function getOrCreateThread(peerId, peerName) {
+/** Backend handle for a DM peer (from synced/backend profile data); '' when unknown. */
+export function resolveThreadPeerHandle(thread) {
+  if (!thread || thread.kind === 'group') return '';
+  const raw = thread.peerHandle || state.profiles?.[thread.peerId]?.handle || '';
+  const h = String(raw).trim().replace(/^@/, '');
+  return /^[A-Za-z0-9_]{3,30}$/.test(h) ? h : '';
+}
+
+export function getOrCreateThread(peerId, peerName, { peerHandle } = {}) {
   const user = state.user;
   if (!user) return { error: 'signin' };
   const id = threadIdFor(peerId);
@@ -1977,14 +2087,23 @@ export function getOrCreateThread(peerId, peerName) {
       participants: [user.id, peerId],
       peerId,
       peerName: peerName || peerId,
+      peerHandle: '',
       messages: [],
       updatedAt: Date.now(),
       request: !mutual,
       muted: false,
       blocked: false,
     };
+    t.peerHandle = resolveThreadPeerHandle({ ...t, peerHandle: peerHandle || '' });
     state = { ...state, threads: { ...state.threads, [id]: t } };
     save(state);
+  } else if (!t.peerHandle && t.kind !== 'group') {
+    const h = resolveThreadPeerHandle({ ...t, peerHandle: peerHandle || '' });
+    if (h) {
+      t = { ...t, peerHandle: h };
+      state = { ...state, threads: { ...state.threads, [id]: t } };
+      save(state);
+    }
   }
   return t;
 }
@@ -2197,7 +2316,7 @@ const CREATOR_SPLITS = {
 const DEMO_EARNING_SEEDS = [
   { category: 'gifts', gross: 40, note: 'Live gifts · demo week' },
   { category: 'tips', gross: 22.5, note: 'Live tips · demo week' },
-  { category: 'subscriptions', gross: 29.99, note: 'Skeet+ fan sub · demo' },
+  { category: 'subscriptions', gross: 29.99, note: 'PIKK+ fan sub · demo' },
   { category: 'referrals', gross: 15, note: 'Refer & Earn milestone · demo' },
   { category: 'clippers', gross: 50, note: 'Clippers campaign payout · demo' },
   { category: 'sponsorships', gross: 100, note: 'Sponsored livestream · demo' },
@@ -2653,10 +2772,30 @@ export function exploreSuggestedAccounts() {
   return out.sort((a, b) => b.followers - a.followers || a.username.localeCompare(b.username));
 }
 
-/** §23 Live Gift Battles — voluntary gifts, not wagers (TEST MODE) */
-const GB_DURATION_MS = 60_000;
-/** t198u · winner recognition lasts until end of local calendar day (not 3h). */
+/**
+ * PIKK Battles — STREAMER vs STREAMER (MASTER_HANDOFF "ROAST ARENA AND BATTLES"). TEST MODE only:
+ * invite/accept between live streamers, split screen, one-minute countdown, TEST gifts to a streamer's
+ * side, winner announcement, 24-HOUR champion badge (overrides the older 3-hour banner and the
+ * end-of-day window). No server, payment, wallet or live-support events are created here.
+ */
+export const GB_DURATION_MS = 60_000;
+/** Spec: 24-HOUR champion badge. expiresAt = winAt + 24h (not midnight). */
+export const GB_CHAMPION_MS = 24 * 60 * 60 * 1000;
+/** OWNER-APPROVED (t463u): audience VOTES decide the winner, NOT gifts. Gifts still flow (TEST only) but don't score. */
+export const GB_WINNER_RULE = Object.freeze({ decidedBy: 'audience_votes', giftsScore: false });
+/** OWNER VERIFICATION NEEDED: Battles vote window is not defined. 10s placeholder (Roast's ruling does NOT apply). */
+export const GB_VOTE_TIMING_OWNER_VERIFICATION_NEEDED = Object.freeze({ voteSeconds: 10 });
+export const GB_VOTE_MS = GB_VOTE_TIMING_OWNER_VERIFICATION_NEEDED.voteSeconds * 1000;
+/** OWNER VERIFICATION NEEDED: tie handling is not in the spec. Placeholder: equal votes = tie, no badge. */
+export const GB_TIE_OWNER_VERIFICATION_NEEDED = Object.freeze({ onTie: 'tie_no_badge' });
+/** OWNER VERIFICATION NEEDED: badge on repeat win / newer champion. Placeholder: each win gets its own 24h badge; newest shown. */
+export const GB_BADGE_RESET_OWNER_VERIFICATION_NEEDED = Object.freeze({ onNewWin: 'newest_badge_shown' });
+/** OWNER VERIFICATION NEEDED: who counts as a streamer. Placeholder: host of the active live stream (or a TEST streamer). */
+export const GB_STREAMER_DEFINITION_OWNER_VERIFICATION_NEEDED = Object.freeze({ streamer: 'hosts_active_live' });
+/** TEST viewer ids in the room who may vote (streamers are always excluded). */
+export const GB_TEST_VIEWERS = Object.freeze(['test-viewer-1', 'test-viewer-2', 'test-viewer-3']);
 const GB_DAILY_WINNERS_CAP = 10;
+export function gbChampionExpiresAt(winAt) { return Number(winAt) + GB_CHAMPION_MS; }
 function gbEndOfLocalDay(now = Date.now()) {
   const d = new Date(now);
   d.setHours(23, 59, 59, 999);
@@ -2667,10 +2806,17 @@ function gbStartOfLocalDay(now = Date.now()) {
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 }
-const GB_DEMO_FANS = [
-  { id: 'fan_maya', name: 'MayaBeats', bio: 'Demo fan · mutual' },
-  { id: 'fan_jay', name: 'FanJay', bio: 'Demo fan · sandbox opponent' },
+/** TEST streamers who are "live" in this local prototype. Viewers are never listed here. */
+const GB_DEMO_STREAMERS = [
+  { id: 'streamer_maya', name: 'MayaBeats', bio: 'Test streamer · live now', live: true },
+  { id: 'streamer_jay', name: 'JayOnAir', bio: 'Test streamer · live now', live: true },
 ];
+/** A user is a streamer when they host the active live stream. Viewers (not hosting) are not. */
+export function isBattleStreamer(userId, st = state) {
+  if (!userId) return false;
+  if (GB_DEMO_STREAMERS.some((x) => x.id === userId && x.live)) return true;
+  return !!(st.live && !st.live.endedAt && st.live.hostId === userId);
+}
 
 function gbBucket() {
   return state.giftBattles || {
@@ -2688,38 +2834,60 @@ function saveGiftBattles(gb) {
 }
 
 function finalizeBattleIfNeeded(battle, now = Date.now()) {
-  if (!battle || battle.status !== 'active') return battle;
-  if (now < (battle.endsAt || 0)) return battle;
-  const a = Number(battle.scoreA || 0);
-  const b = Number(battle.scoreB || 0);
+  if (!battle) return battle;
+  if (battle.status === 'active') {
+    if (now < (battle.endsAt || 0)) return battle;
+    // 60s countdown over: open the audience vote. Gifts stop counting toward anything.
+    const voteStart = battle.endsAt || now;
+    battle = { ...battle, status: 'voting', voteStartedAt: voteStart, voteEndsAt: voteStart + GB_VOTE_MS, votesA: 0, votesB: 0, voters: [] };
+  }
+  if (battle.status !== 'voting' || now < (battle.voteEndsAt || 0)) return battle;
+  // Winner = most audience votes (t463u). Gifts are ignored.
+  const a = Number(battle.votesA || 0);
+  const b = Number(battle.votesB || 0);
   let result = 'tie';
   let winnerId = null;
   let winnerName = null;
-  if (a > b) {
-    result = 'win';
-    winnerId = battle.challenger.id;
-    winnerName = battle.challenger.name;
-  } else if (b > a) {
-    result = 'win';
-    winnerId = battle.opponent.id;
-    winnerName = battle.opponent.name;
-  }
-  const ended = {
+  if (a > b) { result = 'win'; winnerId = battle.challenger.id; winnerName = battle.challenger.name; }
+  else if (b > a) { result = 'win'; winnerId = battle.opponent.id; winnerName = battle.opponent.name; }
+  return {
     ...battle,
     status: 'ended',
-    endedAt: now,
+    endedAt: battle.voteEndsAt,
     result,
     winnerId,
     winnerName,
-    scoreA: a,
+    scoreA: a, // scores are VOTES
     scoreB: b,
-    championUntil: winnerId ? gbEndOfLocalDay(now) : null,
+    championUntil: winnerId ? gbChampionExpiresAt(battle.voteEndsAt) : null,
   };
-  return ended;
 }
 
-export function listDemoBattleFans() {
-  return GB_DEMO_FANS.map((f) => ({ ...f }));
+/** Viewers in the room who may vote: the TEST viewer list plus the signed-in user, never a contestant streamer. */
+export function battleEligibleVoters(battle, st = state) {
+  const ids = [...GB_TEST_VIEWERS, st.user?.id].filter(Boolean);
+  return [...new Set(ids)].filter((id) => id !== battle.challenger.id && id !== battle.opponent.id && !isBattleStreamer(id, st));
+}
+
+export function battleVoteTurnout(battle) {
+  return { voted: (battle.voters || []).length, eligible: battleEligibleVoters(battle).length };
+}
+
+/** One vote per eligible viewer during the vote window. Streamers cannot vote. side: 'challenger' | 'opponent'. */
+export function castBattleVote({ viewerId, side } = {}) {
+  let battle = getActiveGiftBattle();
+  if (!battle || battle.status !== 'voting') return { error: 'not_voting' };
+  if (!['challenger', 'opponent'].includes(side)) return { error: 'bad_side' };
+  if (viewerId === battle.challenger.id || viewerId === battle.opponent.id || isBattleStreamer(viewerId)) return { error: 'streamer_cannot_vote' };
+  if (!battleEligibleVoters(battle).includes(viewerId)) return { error: 'not_eligible' };
+  if ((battle.voters || []).includes(viewerId)) return { error: 'already_voted' };
+  const next = { ...battle, votesA: battle.votesA + (side === 'challenger' ? 1 : 0), votesB: battle.votesB + (side === 'opponent' ? 1 : 0), voters: [...battle.voters, viewerId] };
+  saveGiftBattles({ ...gbBucket(), active: next });
+  return { battle: next };
+}
+
+export function listDemoBattleStreamers() {
+  return GB_DEMO_STREAMERS.filter((f) => f.live).map((f) => ({ ...f }));
 }
 
 export function getGiftBattlePrefs() {
@@ -2736,11 +2904,12 @@ export function getActiveGiftBattle() {
   const gb = gbBucket();
   let active = gb.active;
   if (!active) return null;
-  if (active.status === 'active') {
+  if (active.status === 'active' || active.status === 'voting') {
     const finalized = finalizeBattleIfNeeded(active);
     if (finalized !== active && finalized.status === 'ended') {
       return commitEndedBattle(finalized);
     }
+    if (finalized.status === 'voting' && active.status === 'active') saveGiftBattles({ ...gb, active: finalized });
     active = finalized;
   }
   return active;
@@ -2767,44 +2936,42 @@ function commitEndedBattle(ended) {
   return ended;
 }
 
-/** Challenge another fan. mode: 'live' | 'sandbox' */
-export function startGiftBattle({ opponentId, opponentName, mode } = {}) {
+/** A live streamer invites another live streamer. Viewers cannot invite or be invited. */
+export function startGiftBattle({ opponentId } = {}) {
   const user = state.user;
   if (!user) return { error: 'signin' };
   const prefs = getGiftBattlePrefs();
   if (!prefs.invitationsEnabled) return { error: 'invites_disabled' };
-
-  const liveActive = state.live && !state.live.endedAt;
-  const resolvedMode = mode || (liveActive ? 'live' : 'sandbox');
-  if (resolvedMode === 'live' && !liveActive) return { error: 'not_live' };
+  if (!isBattleStreamer(user.id)) return { error: 'not_streamer' };
+  if (opponentId === user.id) return { error: 'self' };
+  const opp = GB_DEMO_STREAMERS.find((f) => f.id === opponentId && f.live);
+  if (!opp || !isBattleStreamer(opp.id)) return { error: 'opponent_not_streamer' };
 
   const gb = gbBucket();
   const cur = gb.active;
-  if (cur && (cur.status === 'pending' || cur.status === 'active')) {
+  if (cur && ['pending', 'active', 'voting'].includes(cur.status)) {
     return { error: 'battle_in_progress', battle: cur };
   }
-
-  const fan = GB_DEMO_FANS.find((f) => f.id === opponentId);
-  const opp = {
-    id: opponentId || fan?.id || 'fan_maya',
-    name: opponentName || fan?.name || 'MayaBeats',
-  };
-  if (opp.id === user.id) return { error: 'self' };
-
   const battle = {
     id: 'gb_' + Date.now().toString(36),
     status: 'pending',
-    mode: resolvedMode,
-    liveId: liveActive ? state.live.id : null,
-    liveTitle: liveActive ? state.live.title : null,
+    mode: 'streamer_vs_streamer',
+    testMode: true,
+    liveId: state.live.id,
+    liveTitle: state.live.title,
     challenger: { id: user.id, name: user.username },
-    opponent: opp,
+    opponent: { id: opp.id, name: opp.name },
     createdAt: Date.now(),
     startedAt: null,
     endsAt: null,
     durationMs: GB_DURATION_MS,
-    scoreA: 0, // challenger
-    scoreB: 0, // opponent
+    scoreA: 0, // challenger streamer: audience VOTES (t463u)
+    scoreB: 0, // opponent streamer: audience VOTES
+    giftA: 0, // TEST gift tally, does not score
+    giftB: 0,
+    votesA: 0,
+    votesB: 0,
+    voters: [],
     giftLog: [],
     result: null,
     winnerId: null,
@@ -2816,11 +2983,15 @@ export function startGiftBattle({ opponentId, opponentName, mode } = {}) {
   return { battle };
 }
 
-export function acceptGiftBattle() {
+/** Only the invited streamer can accept. actorId defaults to the signed-in user. */
+export function acceptGiftBattle({ actorId } = {}) {
   const gb = gbBucket();
   const b = gb.active;
   if (!b || b.status !== 'pending') return { error: 'no_pending' };
   if (!getGiftBattlePrefs().invitationsEnabled) return { error: 'invites_disabled' };
+  const actor = actorId || state.user?.id;
+  if (actor !== b.opponent.id) return { error: 'not_invitee' };
+  if (!isBattleStreamer(actor)) return { error: 'not_streamer' };
   const now = Date.now();
   const battle = {
     ...b,
@@ -2834,10 +3005,11 @@ export function acceptGiftBattle() {
   return { battle };
 }
 
-export function declineGiftBattle() {
+export function declineGiftBattle({ actorId } = {}) {
   const gb = gbBucket();
   const b = gb.active;
   if (!b || b.status !== 'pending') return { error: 'no_pending' };
+  if ((actorId || state.user?.id) !== b.opponent.id) return { error: 'not_invitee' };
   const declined = {
     ...b,
     status: 'declined',
@@ -2853,7 +3025,7 @@ export function declineGiftBattle() {
 export function clearActiveGiftBattle() {
   const gb = gbBucket();
   const b = gb.active;
-  if (b && (b.status === 'pending' || b.status === 'active')) {
+  if (b && ['pending', 'active', 'voting'].includes(b.status)) {
     return { error: 'still_running', battle: b };
   }
   saveGiftBattles({ ...gb, active: null });
@@ -2885,93 +3057,58 @@ export function dismissLiveGbChallengePop(id) {
   return { ok: true };
 }
 
-/** Start a pending Gift Battle challenging the paid gifter from the pop. */
+/** PIKK Battles are streamer vs streamer: a viewer (the gifter) can never be a contestant. */
 export function challengeGifterFromPop() {
-  const pop = getLiveGbChallengePop();
-  if (!pop) return { error: 'no_pop' };
-  const res = startGiftBattle({
-    opponentId: pop.fromUserId,
-    opponentName: pop.fromUser,
-    mode: 'live',
-  });
-  if (res?.battle) {
-    state = { ...state, liveGbChallengePop: null };
-    save(state);
-  }
-  return res;
+  return { error: 'viewer_not_contestant' };
 }
 
 
 /**
- * Record a voluntary gift/tip toward one side of the battle.
- * side: 'challenger' | 'opponent'
- * When mode=live and side=challenger, also calls sendLiveSupport.
+ * A viewer sends a TEST gift to one streamer's side. side: 'challenger' | 'opponent'.
+ * TEST points only: no wallet debit, no live-support or payment event.
  */
-export function recordBattleGift({
-  side = 'challenger',
-  kind = 'gift',
-  amount = 2,
-  label = '',
-} = {}) {
+export function recordBattleGift({ side = 'challenger', kind = 'gift', amount = 2, label = '' } = {}) {
   const user = state.user;
   if (!user) return { error: 'signin' };
   let battle = getActiveGiftBattle();
   if (!battle || battle.status !== 'active') return { error: 'no_active' };
-  // Re-check after possible finalize
   battle = gbBucket().active;
   if (!battle || battle.status !== 'active') return { error: 'ended' };
-
-  const amt = Math.max(0.5, Number(amount) || 1);
-  const k = kind === 'tip' ? 'tip' : 'gift';
+  if (!['challenger', 'opponent'].includes(side)) return { error: 'bad_side' };
+  const amt = Number(amount);
+  if (!(amt > 0)) return { error: 'bad_amount' };
   const forOpponent = side === 'opponent';
-  const who = forOpponent ? battle.opponent : battle.challenger;
-
-  // Live mode + challenger: go through real live support path
-  let liveResult = null;
-  if (battle.mode === 'live' && !forOpponent) {
-    liveResult = sendLiveSupport({ kind: k, amount: amt, label: label || (k === 'gift' ? '🔥 Fire' : 'Tip') });
-    if (liveResult?.error) return liveResult;
-  } else {
-    // Sandbox or simulated opponent gift — optional wallet debit when possible
-    const bal = state.wallet?.balance || 0;
-    if (bal >= amt) {
-      spendWallet(amt, `Gift battle ${k} · ${who.name} · TEST MODE`);
-    }
-  }
-
+  const streamer = forOpponent ? battle.opponent : battle.challenger;
+  const k = kind === 'tip' ? 'tip' : 'gift';
   const entry = {
-    id: 'gbg_' + Date.now().toString(36),
-    side: forOpponent ? 'opponent' : 'challenger',
-    userId: who.id,
-    username: who.name,
+    id: 'gbg_' + Date.now().toString(36) + '_' + (battle.giftLog || []).length,
+    side,
+    toStreamerId: streamer.id,
+    fromUserId: user.id,
+    fromUsername: user.username,
     kind: k,
     amount: amt,
-    label: (label || (k === 'gift' ? '🔥 Fire' : 'Tip')).slice(0, 40),
+    label: (label || (k === 'gift' ? 'TEST gift' : 'TEST tip')).slice(0, 40),
+    testMode: true,
     at: Date.now(),
   };
-  const scoreA = Number(battle.scoreA || 0) + (forOpponent ? 0 : amt);
-  const scoreB = Number(battle.scoreB || 0) + (forOpponent ? amt : 0);
-  let next = {
-    ...battle,
-    scoreA: +scoreA.toFixed(2),
-    scoreB: +scoreB.toFixed(2),
-    giftLog: [...(battle.giftLog || []), entry],
-  };
+  // Gift tally only: does NOT score (t463u).
+  const giftA = Number(battle.giftA || 0) + (forOpponent ? 0 : amt);
+  const giftB = Number(battle.giftB || 0) + (forOpponent ? amt : 0);
+  let next = { ...battle, giftA: +giftA.toFixed(2), giftB: +giftB.toFixed(2), giftLog: [...(battle.giftLog || []), entry] };
   next = finalizeBattleIfNeeded(next);
-  if (next.status === 'ended') {
-    commitEndedBattle(next);
-  } else {
-    saveGiftBattles({ ...gbBucket(), active: next });
-  }
-  return { battle: next, entry, live: liveResult?.live || null, wallet: state.wallet };
+  if (next.status === 'ended') commitEndedBattle(next);
+  else saveGiftBattles({ ...gbBucket(), active: next });
+  return { battle: next, entry };
 }
 
 /** Force end / tick finalize based on wall clock. */
 export function tickGiftBattle() {
   const gb = gbBucket();
   const b = gb.active;
-  if (!b || b.status !== 'active') return b;
+  if (!b || !['active', 'voting'].includes(b.status)) return b;
   const finalized = finalizeBattleIfNeeded(b);
+  if (finalized.status === 'voting' && b.status === 'active') saveGiftBattles({ ...gb, active: finalized });
   if (finalized.status === 'ended' && b.status !== 'ended') {
     return commitEndedBattle(finalized);
   }
@@ -2982,7 +3119,7 @@ export function listBattleHistory(limit = 20) {
   return (gbBucket().history || []).slice(0, limit);
 }
 
-/** Current day champion spotlight (most recent winner still within calendar-day window). */
+/** Champion badge holder: most recent winner whose 24-hour badge has not expired. */
 export function getChampion(now = Date.now()) {
   const gb = gbBucket();
   const active = gb.active;
@@ -3044,7 +3181,7 @@ export function listDailyBattleWinners(limit = GB_DAILY_WINNERS_CAP, now = Date.
     if (seen.has(row.userId)) return;
     const at = Number(row.endedAt || 0);
     if (at < start || at > end) return;
-    // Still recognized today (championUntil may be end-of-day)
+    // Badge still active (24h from the win)
     if (row.championUntil && now > row.championUntil) return;
     seen.add(row.userId);
     out.push({
@@ -3082,12 +3219,13 @@ export function getGiftBattleDayWindow(now = Date.now()) {
 }
 
 /** §29 Multi-Guest Livestreams — fake stage, invite/join, gift split disclosure (TEST MODE) */
-const MG_MAX_GUESTS = 4;
+export const MG_MAX_GUESTS = 20;
 const MG_DEMO_CONTACTS = [
   { id: 'maya', username: 'MayaBeats', bio: 'Creator · beats & live demos' },
   { id: 'fanjay', username: 'FanJay', bio: 'Day-one fan · playlist curator' },
   { id: 'ria', username: 'RiaLoops', bio: 'Demo co-host · loops & hooks' },
   { id: 'dez', username: 'DezOnMic', bio: 'Demo guest · freestyle nights' },
+  ...Array.from({length:17},(_,i)=>({id:'mg-demo-'+(i+5),username:'TestGuest'+(i+5),bio:'Simulated test participant · not a real account'})),
 ];
 
 function mgBucket() {
@@ -3284,6 +3422,7 @@ export function acceptGuest(guestId) {
   const idx = guests.findIndex((g) => g.id === guestId);
   if (idx < 0) return { error: 'not_found' };
   if (guests[idx].status === 'joined') return { session: s, guest: guests[idx] };
+  if (guests[idx].status !== 'invited') return { error: 'not_invited' };
 
   const joined = guests.filter((g) => g.status === 'joined').length;
   if (joined >= (s.maxGuests || MG_MAX_GUESTS)) return { error: 'full' };
@@ -4534,7 +4673,7 @@ export function ensureFanClubsSeeded({ force = false } = {}) {
       name: 'DatBoiSkeet Official',
       description:
         'Official DatBoiSkeet fan club inside DBS Lounge. Music drops, Vault tips, Foreign X-Change, and community rules — DBS branding first. Follow optional.',
-      graphic: '/brand/logo-dbs-v3@2x.webp',
+      graphic: '/brand/pikk-logo-square.png',
       hostId: 'dbs',
       hostName: 'DatBoiSkeet',
       privacy: 'public', // public | members | paid
@@ -4548,7 +4687,7 @@ export function ensureFanClubsSeeded({ force = false } = {}) {
     {
       id: 'fc_lss_crew',
       name: 'Long Story Short Crew',
-      description: 'Creator club for LSS listeners. Public lounge chat + Skeet+ members-only drop room.',
+      description: 'Creator club for LSS listeners. Public lounge chat + PIKK+ members-only drop room.',
       graphic: '/music/01_Long_Story_Short_Coming_Soon.jpg',
       hostId: 'dbs',
       hostName: 'DatBoiSkeet',
@@ -4563,7 +4702,7 @@ export function ensureFanClubsSeeded({ force = false } = {}) {
     {
       id: 'fc_ladies_only',
       name: 'Ladies Only Circle',
-      description: 'Paid / Skeet+ gated room demo for Ladies Only supporters. Unlock via membership TEST MODE.',
+      description: 'Paid / PIKK+ gated room demo for Ladies Only supporters. Unlock via membership TEST MODE.',
       graphic: '/music/02_Ladies_Only_Coming_Soon.jpg',
       hostId: 'dbs',
       hostName: 'DatBoiSkeet',
@@ -4613,7 +4752,7 @@ export function ensureFanClubsSeeded({ force = false } = {}) {
         id: 'fcp_lo1',
         userId: 'dbs',
         username: 'DatBoiSkeet',
-        text: 'Skeet+ members-only preview chat. Join Skeet+ on Pricing (TEST MODE) to unlock.',
+        text: 'PIKK+ members-only preview chat. Join PIKK+ on Pricing (TEST MODE) to unlock.',
         at: now - 12 * 3600000,
         pinned: true,
         removed: false,
@@ -4627,10 +4766,7 @@ export function ensureFanClubsSeeded({ force = false } = {}) {
 export function createFanClub({ name, description, graphic, privacy = 'public' } = {}) {
   const user = state.user;
   if (!user) return { error: 'signin' };
-  // Creator/admin TEST MODE gate
-  if (!(isAdmin() || user.role === 'creator' || user.id === 'dbs')) {
-    // Allow any signed-in demo user to create in TEST MODE, but tag as creator demo
-  }
+  // TEST MODE: any signed-in user may create a demo club (no creator gate; roles are server-only).
   const n = String(name || '').trim().slice(0, 48);
   if (!n) return { error: 'name' };
   const priv = ['public', 'members', 'paid'].includes(privacy) ? privacy : 'public';
@@ -4640,7 +4776,7 @@ export function createFanClub({ name, description, graphic, privacy = 'public' }
     id: fcUid('fc'),
     name: n,
     description: String(description || '').trim().slice(0, 280),
-    graphic: String(graphic || '/brand/logo-dbs-v3@2x.webp').slice(0, 200),
+    graphic: String(graphic || '/brand/pikk-logo-square.png').slice(0, 200),
     hostId: user.id,
     hostName: user.username,
     privacy: priv,
@@ -4734,7 +4870,7 @@ export function isClubMod(clubId) {
   return isAdmin() || c.hostId === user.id || (c.mods || []).includes(user.id);
 }
 
-/** Access gate for discussion room: public always; members need join; paid needs Skeet+ (or higher). */
+/** Access gate for discussion room: public always; members need join; paid needs PIKK+ (or higher). */
 export function canAccessClubRoom(clubId) {
   const c = getFanClub(clubId);
   if (!c) return { ok: false, reason: 'missing' };
@@ -4814,12 +4950,12 @@ const SHARE_PLATFORMS = ['instagram', 'tiktok', 'facebook', 'youtube', 'x', 'sna
 const SHARE_REWARD_TIERS = [
   { id: 'badge', minVerified: 1, label: 'Exclusive DBS badge', kind: 'badge' },
   { id: 'decoration', minVerified: 2, label: 'Premium avatar decoration', kind: 'decoration' },
-  { id: 'skeet7', minVerified: 3, label: '7 days Skeet+ (TEST MODE)', kind: 'membership_trial', membership: 'skeet+', days: 7 },
+  { id: 'skeet7', minVerified: 3, label: '7 days PIKK+ (TEST MODE)', kind: 'membership_trial', membership: 'skeet+', days: 7 },
   {
     id: 'skeet30',
     minVerified: 3,
     requireAllLinked: true,
-    label: '30 days Skeet+ (all linked · min 3)',
+    label: '30 days PIKK+ (all linked · min 3)',
     kind: 'membership_trial',
     membership: 'skeet+',
     days: 30,
@@ -4828,8 +4964,8 @@ const SHARE_REWARD_TIERS = [
 
 const REFER_MILESTONES = [
   { n: 1, id: 'm1', label: 'Profile decoration', kind: 'decoration' },
-  { n: 3, id: 'm3', label: '7 days Skeet+ (TEST MODE)', kind: 'membership_trial', membership: 'skeet+', days: 7 },
-  { n: 5, id: 'm5', label: '30 days Skeet+ (TEST MODE)', kind: 'membership_trial', membership: 'skeet+', days: 30 },
+  { n: 3, id: 'm3', label: '7 days PIKK+ (TEST MODE)', kind: 'membership_trial', membership: 'skeet+', days: 7 },
+  { n: 5, id: 'm5', label: '30 days PIKK+ (TEST MODE)', kind: 'membership_trial', membership: 'skeet+', days: 30 },
   { n: 10, id: 'm10', label: 'Premium profile bundle', kind: 'bundle' },
   { n: 25, id: 'm25', label: '30 days Backstage (TEST MODE)', kind: 'membership_trial', membership: 'backstage', days: 30 },
   { n: 50, id: 'm50', label: '30 days Inner Circle (TEST MODE)', kind: 'membership_trial', membership: 'inner', days: 30 },
@@ -6613,6 +6749,24 @@ export function engagementScore(postId) {
  * Rebuild hotFeed.posts from engagement; create alerts for newly hot posts.
  * PRESERVES hotFeed.lives and seededLives (Live Social).
  */
+export function getEngagementAlertThresholds() {
+  const saved = state.engagementAlertThresholds || {};
+  return {
+    postScore: Number.isInteger(saved.postScore) && saved.postScore > 0 ? saved.postScore : 10,
+    commentCount: Number.isInteger(saved.commentCount) && saved.commentCount > 0 ? saved.commentCount : 5,
+  };
+}
+
+export function setEngagementAlertThresholds({ postScore, commentCount } = {}) {
+  if (!isAdmin()) return { error: 'admin' };
+  const valid = (n) => Number.isSafeInteger(Number(n)) && Number(n) >= 1 && Number(n) <= 1000000;
+  if (!valid(postScore) || !valid(commentCount)) return { error: 'invalid_threshold' };
+  state = { ...state, engagementAlertThresholds: { postScore: Number(postScore), commentCount: Number(commentCount) } };
+  save(state);
+  refreshHotFeed();
+  return { ok: true, thresholds: getEngagementAlertThresholds() };
+}
+
 export function refreshHotFeed() {
   const bucket = getHotFeedBucket();
   const posts = state.posts || [];
@@ -6643,30 +6797,26 @@ export function refreshHotFeed() {
     .sort((a, b) => b.score - a.score || b.at - a.at)
     .slice(0, HOT_POSTS_LIMIT);
 
-  const prevIds = new Set((bucket.posts || []).map((p) => p.postId || p.id));
   const alerts = Array.isArray(state.engagementAlerts) ? [...state.engagementAlerts] : [];
-  const alertedRefs = new Set(
-    alerts.filter((a) => a.kind === 'post').map((a) => a.refId)
-  );
-
-  ranked.forEach((r) => {
-    if (alertedRefs.has(r.id)) return;
-    // Only alert when newly crossing into hot (or first refresh after seed)
-    if (prevIds.has(r.id) && bucket.posts.length) return;
+  const alertedRefs = new Set(alerts.filter((a) => a.kind === 'post').map((a) => a.refId));
+  const thresholds = getEngagementAlertThresholds();
+  // Hot Feed ranking and admin alert thresholds are separate features.
+  // Never let the Hot Feed threshold bypass an administrator's chosen values.
+  for (const p of posts) {
+    if (alertedRefs.has(p.id)) continue;
+    const likes = ((state.likes && state.likes[p.id]) || []).length;
+    const comments = ((state.comments && state.comments[p.id]) || []).length;
+    const shares = Number((state.postShares && state.postShares[p.id]) || 0);
+    const score = likes + comments + shares;
+    if (score < thresholds.postScore && comments < thresholds.commentCount) continue;
     alerts.unshift({
-      id: 'ea_post_' + r.id + '_' + Date.now().toString(36),
-      kind: 'post',
-      refId: r.id,
-      title: (r.preview || r.text || 'Hot post').slice(0, 80),
-      username: r.username,
-      score: r.score,
-      mediaType: r.mediaType || 'text',
-      at: Date.now(),
-      handledAt: null,
-      handledNote: null,
+      id: 'ea_post_' + p.id + '_' + Date.now().toString(36),
+      kind: 'post', refId: p.id, title: String(p.text || 'Engaging post').slice(0, 80),
+      username: p.username, score, mediaType: p.mediaType || 'text',
+      at: Date.now(), handledAt: null, handledNote: null,
     });
-    alertedRefs.add(r.id);
-  });
+    alertedRefs.add(p.id);
+  }
 
   // Cap alerts
   const trimmed = alerts.slice(0, 60);
@@ -6744,6 +6894,7 @@ export function listEngagementAlerts({ openOnly = true } = {}) {
 }
 
 export function markEngagementAlertHandled(id, note) {
+  if (!isAdmin()) return { error: 'admin' };
   const aid = String(id || '');
   if (!aid) return { error: 'missing' };
   const alerts = Array.isArray(state.engagementAlerts) ? state.engagementAlerts : [];
@@ -6844,6 +6995,7 @@ function normalizeHotLive(raw) {
     viewers,
     giftsTotal,
     house: !!raw.house,
+    example: true,
     spikedAt: raw.spikedAt || null,
     score,
   };
@@ -6857,6 +7009,7 @@ export function ensureHotLivesSeeded({ force = false } = {}) {
       lives: bucket.lives.map(normalizeHotLive).filter(Boolean),
     };
   }
+  // t208u (owner): seeded viewer numbers are EXAMPLE data and must render with an 'Example' tag.
   const seeds = [
     {
       id: 'hl_dbs_house',
@@ -6966,10 +7119,9 @@ export function simulateLiveSpike(liveId) {
   const lives = (bucket.lives || []).map((raw) => {
     const live = normalizeHotLive(raw);
     if (!live || live.id !== id) return raw;
-    const bumpViewers = 180 + Math.floor(Math.random() * 920);
-    const bumpGifts = 4 + Math.floor(Math.random() * 28);
-    const viewers = live.viewers + bumpViewers;
-    const giftsTotal = live.giftsTotal + bumpGifts;
+    // t409/t208u: no random bumps — seeded example numbers stay fixed; a spike only marks the live as hot.
+    const viewers = live.viewers;
+    const giftsTotal = live.giftsTotal;
     const score = liveHotScore(viewers, giftsTotal);
     found = {
       ...live,

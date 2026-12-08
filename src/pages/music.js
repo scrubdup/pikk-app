@@ -1,3 +1,4 @@
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import {
   COMING_SOON,
   MEMBERSHIPS,
@@ -19,7 +20,63 @@ import {
 import { esc, shellPage, toast, ytEmbedSrc } from '../ui.js';
 import { navigate } from '../router.js';
 import { resolveMediaSrc } from '../media-db.js';
+import { isVaultApiConfigured, fetchVaultMediaStorageReady } from '../api/vault-client.js';
+import { renderVaultMediaPanelHtml, bindVaultMediaPanel } from './vault-media-ui.js';
 import { bindPageYoutubeEmbeds } from '../player.js';
+import { renderMusicRightsNotice } from '../music-rights-notice.js';
+import { musicUploadApi, isMusicUploadApiConfigured } from '../api/music-upload-client.js';
+import { getLiveAuthMeUserId } from '../auth/readiness.js';
+
+
+/** Server-auth user–scoped cleanup-pending draft ids (sessionStorage). Never use local demo identity. */
+export const MUSIC_CLEANUP_PENDING_PREFIX = 'pikk_music_cleanup_pending:';
+export const MUSIC_CLEANUP_PENDING_LEGACY = 'pikk_music_cleanup_pending';
+export const MUSIC_DRAFT_ID_RE = /^[\w-]{1,80}$/;
+
+export function musicCleanupPendingKey(userId) {
+  const id = userId != null ? String(userId) : '';
+  if (!id || !MUSIC_DRAFT_ID_RE.test(id)) return null;
+  return MUSIC_CLEANUP_PENDING_PREFIX + id;
+}
+
+export function sanitizeMusicCleanupPendingIds(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const x of raw) {
+    if (typeof x !== 'string' || !MUSIC_DRAFT_ID_RE.test(x)) continue;
+    if (seen.has(x)) continue;
+    seen.add(x);
+    out.push(x);
+  }
+  return out;
+}
+
+export function readMusicCleanupPending(userId) {
+  const key = musicCleanupPendingKey(userId);
+  if (!key) return [];
+  try {
+    return sanitizeMusicCleanupPendingIds(JSON.parse(sessionStorage.getItem(key) || '[]'));
+  } catch {
+    return [];
+  }
+}
+
+export function writeMusicCleanupPending(userId, ids) {
+  const key = musicCleanupPendingKey(userId);
+  if (!key) return;
+  try {
+    sessionStorage.setItem(key, JSON.stringify(sanitizeMusicCleanupPendingIds(ids)));
+  } catch { /* ignore quota */ }
+}
+
+export function retireLegacyMusicCleanupPendingKey() {
+  try { sessionStorage.removeItem(MUSIC_CLEANUP_PENDING_LEGACY); } catch { /* ignore */ }
+}
+
+let musicBindGen = 0;
+let lastMusicBoundUserId = null;
+
 
 function refresh(hash) {
   navigate(hash || '#/music');
@@ -76,7 +133,7 @@ function renderStreamingReleaseCard(r) {
   const note = r.albumNote ? `<div class="muted" style="font-size:11px">${esc(r.albumNote)}</div>` : '';
   const year = r.year ? ` · ${esc(String(r.year))}` : '';
   const appleEmbed = appleEmbedUrl(r.links?.apple);
-  const applePlayer = appleEmbed ? `<details class="apple-music-embed"><summary>▶ Play in PIKK · Apple Music</summary><iframe title="Apple Music player for ${esc(r.title)}" src="${esc(appleEmbed)}" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation" style="width:100%;height:175px;border:0;border-radius:12px"></iframe><small class="muted">Apple controls playback availability. Full listening may require Apple Music.</small></details>` : '';
+  const applePlayer = appleEmbed ? `<details class="apple-music-embed"><summary>Play in PIKK · Apple Music</summary><iframe title="Apple Music player for ${esc(r.title)}" src="${esc(appleEmbed)}" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation" style="width:100%;height:175px;border:0;border-radius:12px"></iframe><small class="muted">Apple controls playback availability. Full listening may require Apple Music.</small></details>` : '';
   return `
     <article class="stream-release">
       ${cover}
@@ -95,9 +152,12 @@ function renderStreamingReleaseCard(r) {
 function tierLabel(m) {
   if (m === 'inner') return 'Inner Circle';
   if (m === 'backstage') return 'Backstage';
-  if (m === 'skeet+') return 'Skeet+';
+  if (m === 'skeet+') return 'PIKK+';
   return 'None';
 }
+
+const VAULT_TIER_LABEL = { 'skeet':'PIKK+', 'skeet+':'PIKK+', 'backstage':'Backstage', 'inner':'Inner Circle' };
+const vaultTier = (t) => VAULT_TIER_LABEL[t] || t;
 
 function renderVaultCards(unlocked) {
   return VAULT_ITEMS.map((item) => {
@@ -109,10 +169,10 @@ function renderVaultCards(unlocked) {
       <article class="vault-card unlocked" data-id="${esc(item.id)}">
         <img src="${esc(item.cover)}" alt="${esc(item.title)}" />
         <div class="vault-meta">
-          <span class="chip" style="border-color:#2a4a3a;color:#8dffb0">Unlocked</span>
+          <span class="chip" style="border-color:var(--line);color:var(--tx)">Unlocked</span>
           <strong>${esc(item.title)}</strong>
           <div class="muted" style="font-size:12px">${esc(item.artist)} · ${esc(item.status)}</div>
-          <div class="muted" style="font-size:11px">Requires ${esc(item.tier)} · no audio yet</div>
+          <div class="muted" style="font-size:11px">Requires ${esc(vaultTier(item.tier))} · no audio yet</div>
         </div>
       </article>`;
     }
@@ -126,7 +186,7 @@ function renderVaultCards(unlocked) {
           <span class="chip">Locked</span>
           <strong>${esc(item.title)}</strong>
           <div class="muted" style="font-size:12px">${esc(item.artist)}</div>
-          <div class="muted" style="font-size:11px">Join ${esc(item.tier)} to unlock</div>
+          <div class="muted" style="font-size:11px">Join ${esc(vaultTier(item.tier))} to unlock</div>
         </div>
       </article>`;
   }).join('');
@@ -238,13 +298,43 @@ export function renderMusic(route = {}) {
     </div>`;
   } else if (musicView === 'beats' || musicView === 'upload') {
     const isUpload = musicView === 'upload';
-    focusedViewCard = `<div class="card" id="music-focused-view">
-      <h2>${isUpload ? 'Upload Music' : 'Beats'}</h2>
-      <p class="muted">Not available yet · TEST MODE. ${isUpload
-        ? 'Creator music uploads require secure storage, ownership verification and publishing tools.'
-        : 'The producer beat marketplace and licensing checkout are still in development.'}</p>
-      <a class="btn ghost" href="#/music">Music overview</a>
-    </div>`;
+    if (!isUpload) {
+      focusedViewCard = `<div class="card" id="music-focused-view">
+        <h2>Beats</h2>
+        ${renderMusicRightsNotice()}
+        <p class="muted">Not available yet · TEST MODE. The producer beat marketplace and licensing checkout are still in development.</p>
+        <a class="btn ghost" href="#/music">Music overview</a>
+      </div>`;
+    } else if (!isMusicUploadApiConfigured()) {
+      focusedViewCard = `<div class="card" id="music-focused-view">
+        <h2>Upload Music</h2>
+        ${renderMusicRightsNotice()}
+        <p class="muted">The creator upload backend is being connected. This screen will not save audio locally or pretend a file was uploaded.</p>
+        <a class="btn" href="#/profile">Account / creator profile</a>
+        <a class="btn ghost" href="#/music">Music overview</a>
+      </div>`;
+    } else {
+      focusedViewCard = `<section class="card" id="music-focused-view">
+        <h2>Upload Music</h2>
+        ${renderMusicRightsNotice()}
+        <p class="muted">Create a private draft in PIKK. Creator/artist/producer role, verified email and rights certification are required. Drafts are not automatically published or monetized.</p>
+        <form id="pikkMusicUploadForm" enctype="multipart/form-data">
+          <div class="grid-2">
+            <div class="field"><label for="musicUploadTitle">Track title *</label><input id="musicUploadTitle" name="title" maxlength="160" required /></div>
+            <div class="field"><label for="musicUploadArtist">Artist / credit *</label><input id="musicUploadArtist" name="artistName" maxlength="120" value="${esc(user?.username || '')}" required /></div>
+            <div class="field"><label for="musicUploadAlbum">Album / project</label><input id="musicUploadAlbum" name="albumTitle" maxlength="160" /></div>
+            <div class="field"><label for="musicUploadGenre">Genre</label><input id="musicUploadGenre" name="genre" maxlength="80" /></div>
+          </div>
+          <div class="field"><label for="musicUploadFile">Audio file *</label><input id="musicUploadFile" name="audio" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/aac,audio/flac,audio/ogg,.mp3,.m4a,.wav,.aac,.flac,.ogg" required /><small class="muted">MP3, M4A/MP4, WAV, AAC, FLAC or OGG · maximum 50 MB.</small></div>
+          <label class="toggle" style="margin:8px 0"><input id="musicUploadExplicit" type="checkbox" /><span>Explicit content</span></label>
+          <label class="toggle" style="margin:8px 0 14px"><input id="musicUploadRights" type="checkbox" required /><span>I certify that I own or control the rights needed to upload this audio, including applicable permissions for beats, samples and collaborators. This is not a copyright registration or claim. *</span></label>
+          <button class="btn primary" type="submit" id="musicUploadSubmit">Upload private draft</button>
+          <p class="muted" id="musicUploadStatus" role="status" aria-live="polite" style="margin:10px 0 0"></p>
+        </form>
+        <div style="margin-top:18px"><h3>My draft uploads</h3><div id="pikkMusicUploadList"><p class="muted">Loading drafts…</p></div></div>
+        <a class="btn ghost" href="#/music">Music overview</a>
+      </section>`;
+    }
   }
 
   const adminMusicHtml = adminMusic.length
@@ -271,7 +361,7 @@ export function renderMusic(route = {}) {
   const musicHero = `
     <section class="pikk-music-showcase card" aria-label="Official PIKK music discovery">
       <div class="pikk-music-showcase-copy">
-        <p class="kicker">PIKK MUSIC · DATBOISKEET</p>
+        <p class="kicker">PIKK MUSIC · DISCOVER</p>
         <h2>Discover the sound.</h2>
         <p>Stream verified releases, browse albums and playlists, and explore the Vault.</p>
         <div class="pikk-music-showcase-actions">
@@ -290,6 +380,7 @@ export function renderMusic(route = {}) {
       <a href="#/music#vault">Vault</a>
       <a href="#/ai-artists">AI Artists · Clearly labeled</a>
       <a href="#/shield">PIKK Shield · Rights preview</a>
+      <a href="#/support">PIKK Support · Help & tickets</a>
     </nav>
     <section class="pikk-music-release-strip" aria-label="Official music covers">
       <div class="pikk-music-release-header"><h3>Listen &amp; discover</h3><a href="#/music#stream-everywhere">See all releases →</a></div>
@@ -304,6 +395,7 @@ export function renderMusic(route = {}) {
 
   const body = `
     ${musicHero}
+    ${renderArtistShelf('music')}
     ${focusedViewCard}
     <div class="card">
       <h2>Upcoming Releases</h2>
@@ -382,7 +474,8 @@ export function renderMusic(route = {}) {
     </div>
 
     <div class="card" id="vault">
-      <h2>Vault ${vaultOk ? '<span class="chip" style="border-color:#2a4a3a;color:#8dffb0">Unlocked · ' + esc(tierLabel(membership)) + '</span>' : '<span class="chip">Locked</span>'}</h2>
+      <h2>Vault ${vaultOk ? '<span class="chip" style="border-color:var(--line);color:var(--tx)">Unlocked · ' + esc(tierLabel(membership)) + '</span>' : '<span class="chip">Locked</span>'}</h2>
+      <p class="muted" style="font-size:12px;margin:6px 0 0" id="vaultApiStatus">Demo membership cards below are separate from real Vault media.${isVaultApiConfigured() ? ' Checking storage readiness…' : ' API not configured.'}</p>
       <p class="muted">Exclusive unreleased tracks &amp; previews for members. Nested under Music — not a bottom-nav tab.</p>
 
       <div class="vault-grid" style="margin:12px 0">
@@ -396,10 +489,12 @@ export function renderMusic(route = {}) {
               Cancel anytime with the tier button below (demo). Purchased My Music items are kept.
             </div>`
           : `<div class="vault-lock">
-              🔒 Vault locked. Sign in, then tap <strong>Join · TEST MODE</strong> on Skeet+ or Backstage below.
+              🔒 Vault locked. Sign in, then tap <strong>Join · TEST MODE</strong> on PIKK+ or Backstage below.
               Locked cards show title/cover only — no exclusive content until you join.
             </div>`
       }
+
+      ${renderVaultMediaPanelHtml()}
 
       <h3 style="margin:16px 0 8px">Membership (TEST MODE)</h3>
       <div class="grid-2">${tiers}</div>
@@ -411,7 +506,170 @@ export function renderMusic(route = {}) {
   });
 }
 
+
+export function renderMusicUploadDrafts(items=[]) {
+  if(!items.length)return '<p class="muted">No backend music drafts yet.</p>';
+  return `<div class="support-history">${items.map(item=>`<article class="card" style="margin:0 0 8px"><div class="row wrap"><strong>${esc(item.title)}</strong><span class="chip">${esc(item.status)}</span></div><p class="muted" style="margin:5px 0">${esc(item.artist_name)}${item.album_title?' · '+esc(item.album_title):''}</p><small class="muted">${esc(item.original_name)} · ${Math.max(1,Math.round((Number(item.size_bytes)||0)/1024/1024*10)/10)} MB${item.explicit_content?' · Explicit':''}</small><div style="margin-top:8px"><button type="button" class="btn ghost music-draft-delete" data-id="${esc(item.id)}">Delete draft</button></div></article>`).join('')}</div>`;
+}
+
 export function bindMusic(root) {
+  bindArtistShelf(root);
+  const statusEl = document.getElementById('vaultApiStatus');
+  if (statusEl && isVaultApiConfigured()) {
+    fetchVaultMediaStorageReady().then((r) => {
+      if (!statusEl.isConnected) return;
+      if (!r.reachable) {
+        statusEl.textContent = 'API base set · could not reach /health · My Vault media mutations disabled.';
+      } else if (r.mediaStorage) {
+        statusEl.textContent = 'Worker reports media storage ready · use My Vault media panel for private uploads (no thumbnails/transcoding yet).';
+      } else {
+        statusEl.textContent = 'API base set · media storage not ready (R2 unbound / media_storage:false) · My Vault media mutations disabled.';
+      }
+    }).catch(() => {
+      if (statusEl.isConnected) statusEl.textContent = 'API base set · could not reach /health · My Vault media mutations disabled.';
+    });
+  }
+  bindVaultMediaPanel(root);
+
+  const uploadForm=root.querySelector('#pikkMusicUploadForm');
+  const uploadList=root.querySelector('#pikkMusicUploadList');
+  const uploadStatus=root.querySelector('#musicUploadStatus');
+  retireLegacyMusicCleanupPendingKey();
+
+  let listRequestGen = 0;
+  const bindUserId = getLiveAuthMeUserId() || null;
+  musicBindGen += 1;
+  const bindGen = musicBindGen;
+  if (String(bindUserId || '') !== String(lastMusicBoundUserId || '')) {
+    lastMusicBoundUserId = bindUserId;
+    if (uploadList) uploadList.innerHTML = '';
+  }
+
+  const stillThisBind = () => bindGen === musicBindGen
+    && String(getLiveAuthMeUserId() || '') === String(bindUserId || '');
+
+  const loadUploads=async()=>{
+    if(!uploadList)return;
+    const reqGen = ++listRequestGen;
+    const uid = getLiveAuthMeUserId() || null;
+    if (!uid) {
+      if (!stillThisBind() || reqGen !== listRequestGen) return;
+      uploadList.innerHTML='<p class="muted">Sign in from <a href="#/profile">Profile</a> to view your music drafts.</p>';
+      return;
+    }
+    try{
+      const data=await musicUploadApi.list();
+      if (!stillThisBind() || reqGen !== listRequestGen) return;
+      if (String(getLiveAuthMeUserId() || '') !== String(uid)) return;
+      const uploads=Array.isArray(data?.uploads)?data.uploads:[];
+      uploadList.innerHTML=renderMusicUploadDrafts(uploads);
+      const pending=readMusicCleanupPending(uid).filter(id=>!uploads.some(u=>u&&u.id===id));
+      for(const id of pending){
+        uploadList.insertAdjacentHTML('beforeend',
+          `<article class="card" style="margin:0 0 8px" data-cleanup-pending="1"><div class="row wrap"><strong>Draft</strong><span class="chip">cleanup pending</span></div><p class="muted" style="margin:5px 0">Storage delete incomplete — retry required (no automatic sweeper).</p><div style="margin-top:8px"><button type="button" class="btn ghost music-draft-cleanup-retry" data-id="${esc(id)}">Retry storage cleanup</button></div></article>`);
+      }
+    }catch(err){
+      if (!stillThisBind() || reqGen !== listRequestGen) return;
+      uploadList.innerHTML=err?.status===401?'<p class="muted">Sign in from <a href="#/profile">Profile</a> to view your music drafts.</p>':`<p class="muted">Could not load drafts: ${esc(err?.message||'Unknown error')}</p>`;
+    }
+  };
+
+  uploadList?.addEventListener('click',async event=>{
+    const button=event.target.closest('.music-draft-delete,.music-draft-cleanup-retry');if(!button)return;
+    const isRetry=button.classList.contains('music-draft-cleanup-retry');
+    const id=String(button.dataset.id||'');
+    const uidAtClick=getLiveAuthMeUserId()||null;
+    if(!uidAtClick){toast('Sign in required');return;}
+    if(!MUSIC_DRAFT_ID_RE.test(id)){
+      writeMusicCleanupPending(uidAtClick, readMusicCleanupPending(uidAtClick).filter(x=>x!==id));
+      button.closest('article')?.remove();
+      toast('Invalid draft id');
+      return;
+    }
+    if(!isRetry && !confirm('Delete this private music draft?'))return;
+    if(button.dataset.busy==='1')return;
+    button.dataset.busy='1';
+    button.disabled=true;
+    const genAtClick=bindGen;
+    try{
+      const data=await musicUploadApi.deleteDraft(id);
+      const bindOk=genAtClick===musicBindGen;
+      const userOk=String(getLiveAuthMeUserId()||'')===String(uidAtClick);
+      if(data?.cleanup_pending || data?.retry_required){
+        // Persist under initiating user even if tab switched — recoverable for A, never shown to B.
+        writeMusicCleanupPending(uidAtClick, readMusicCleanupPending(uidAtClick).concat(id));
+        if(!bindOk || !userOk)return;
+        toast(data.message||'Storage delete failed — retry Delete to finish. No automatic cleanup.');
+        const card=button.closest('article');
+        if(card){
+          card.dataset.cleanupPending='1';
+          button.textContent='Retry storage cleanup';
+          button.classList.add('music-draft-cleanup-retry');
+          button.classList.remove('music-draft-delete');
+          button.disabled=false;
+          button.dataset.busy='0';
+        }
+        return;
+      }
+      writeMusicCleanupPending(uidAtClick, readMusicCleanupPending(uidAtClick).filter(x=>x!==id));
+      if(!bindOk || !userOk)return;
+      toast(isRetry?'Stored audio removed':'Music draft deleted');
+      await loadUploads();
+    }catch(err){
+      const bindOk=genAtClick===musicBindGen;
+      const userOk=String(getLiveAuthMeUserId()||'')===String(uidAtClick);
+      if(err?.status===404 || err?.status===409){
+        writeMusicCleanupPending(uidAtClick, readMusicCleanupPending(uidAtClick).filter(x=>x!==id));
+        if(!bindOk || !userOk)return;
+        button.closest('article')?.remove();
+        toast(err?.message||(err?.status===409?'Only private drafts can be deleted':'Draft not found'));
+        return;
+      }
+      if(!bindOk || !userOk)return;
+      toast(err?.message||'Could not delete music draft');
+      button.disabled=false;
+      button.dataset.busy='0';
+    }
+  });
+
+  uploadForm?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const file=root.querySelector('#musicUploadFile')?.files?.[0];
+    if(!file)return toast('Choose an audio file');
+    const submit=root.querySelector('#musicUploadSubmit');
+    if(submit)submit.disabled=true;
+    if(uploadStatus)uploadStatus.textContent='Uploading private draft…';
+    try{
+      const data=await musicUploadApi.upload({
+        audio:file,
+        title:root.querySelector('#musicUploadTitle')?.value?.trim()||'',
+        artistName:root.querySelector('#musicUploadArtist')?.value?.trim()||'',
+        albumTitle:root.querySelector('#musicUploadAlbum')?.value?.trim()||'',
+        genre:root.querySelector('#musicUploadGenre')?.value?.trim()||'',
+        rightsCertified:!!root.querySelector('#musicUploadRights')?.checked,
+        explicitContent:!!root.querySelector('#musicUploadExplicit')?.checked,
+      });
+      if(!stillThisBind())return;
+      if(uploadStatus)uploadStatus.textContent=`Draft uploaded: ${data.upload.title}. It is not published yet.`;
+      toast('Music draft uploaded');
+      uploadForm.reset();
+      await loadUploads();
+    }catch(err){
+      if(!stillThisBind())return;
+      const messages={
+        unauthenticated:'Sign in to upload music.',
+        email_unverified:'Verify your email before uploading music.',
+        creator_role_required:'Add Creator, Artist or Producer to your PIKK account before uploading.',
+        media_storage_not_configured:'PIKK media storage is not connected yet. No file was uploaded.',
+        rights_required:'Confirm that you own or control the rights to this audio.',
+      };
+      const msg=messages[err?.code]||err?.message||'Could not upload music';
+      if(uploadStatus)uploadStatus.textContent=msg;
+      toast(msg);
+    }finally{if(submit)submit.disabled=false;}
+  });
+  if(uploadList)loadUploads();
+
   // §17: Mix embeds → IFrame API interrupt; Stream Everywhere / Open links do not pause
   const mixRoot = root.querySelector('#youtube-mixes') || root;
   bindPageYoutubeEmbeds(mixRoot);

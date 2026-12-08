@@ -13,6 +13,8 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    // Keep Vite 5's prior browser target instead of narrowing compatibility in the security upgrade.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     outDir: 'dist',
     emptyOutDir: true,
   },
