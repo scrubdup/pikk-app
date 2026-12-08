@@ -1,3 +1,4 @@
+import {renderOfficialDiscovery} from '../official-discovery.js';
 import { VIDEOS, COMING_SOON, HOME_SECTIONS, YOUTUBE_MIXES, STREAMING_RELEASES } from '../data.js';
 import { notifyVideoPlaying, notifyVideoIdle, bindPageYoutubeEmbeds, bindYoutubeInterrupt, destroyPageYtPlayer } from '../player.js';
 import { listCatalog, getState, listHotLives, listRisingStreamers, getHotPosts, getMostPlayedSongToday, getAppDailyGoal, donateToGoal } from '../store.js';
@@ -7,6 +8,7 @@ import { PIKK_GAMES, arcadeArtSrc } from '../games/arcade-catalog.js';
 import { renderStoriesAndPromotions } from '../featured-promos.js';
 import { placementTag } from '../promote-data.js';
 import { renderHomeShowcase } from '../home-showcase.js';
+import { renderHomeEcosystem } from '../home-ecosystem.js';
 import { bindHomeMatchUp } from '../home-matchup.js';
 import { renderHomeMediaSlideshow, renderHomeCommunityHub, HOME_HUB_ORDER } from '../home-hub.js';
 export { HOME_HUB_ORDER };
@@ -260,36 +262,39 @@ function writeStagePref(id) {
 /** §17 featured video + §20 dashboard + §34 covers + §39 stage rotation on Home */
 
 /* t255u Home daily app goal (Design UI; store API owned by LS) */
-function fmtUsd(n) { return '$' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+function fmtGoalCoins(n) { return Math.round(Number(n || 0)*50).toLocaleString()+' coins'; }
 function goalTimeLeft(endsAt) {
   const ms = Math.max(0, endsAt - Date.now());
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
   return ms <= 0 ? 'Ended' : `${h}h ${m}m left`;
 }
 export function slimGoalBar(g) {
-  const pct = g ? Math.min(100, Math.round((g.raised / (g.targetAmount || 1)) * 100)) : 0;
-  return `<a class="home-goal-slim" id="home-app-goal" href="#/donate" aria-label="PIKK daily goal ${pct}% funded. Open Donate">
-    <span class="home-goal-slim-label"><strong>PIKK goal</strong><small>${g ? `${fmtUsd(g.raised)} of ${fmtUsd(g.targetAmount)} · TEST MODE` : 'No goal today'}</small></span>
-    <span class="home-goal-slim-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
+  const configured = Number(g?.targetAmount) > 0;
+  const pct = configured ? Math.min(100, Math.round((g.raised / g.targetAmount) * 100)) : 0;
+  return `<a class="home-goal-slim" id="home-app-goal" href="#/donate" aria-label="PIKK Community Donations${configured ? ' · '+pct+'% funded' : ''}. Open Donate">
+    <span class="home-goal-slim-label"><strong>PIKK Community Donations</strong><small>${configured ? `${esc(g.name)} · ${fmtGoalCoins(g.raised)} of ${fmtGoalCoins(g.targetAmount)} · TEST MODE` : 'Support PIKK · demo coins'}</small></span>
+    ${configured ? `<span class="home-goal-slim-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>` : ''}
     <span class="btn primary home-goal-slim-btn">Donate</span>
   </a>`;
 }
 
 export function appGoalInner(g) {
   if (!g) return '<p class="muted" style="margin:0">No daily app goal right now.</p>';
-  const pct = Math.min(100, Math.round((g.raised / (g.targetAmount || 1)) * 100));
+  const configured = Number(g.targetAmount) > 0;
+  const pct = configured ? Math.min(100, Math.round((g.raised / g.targetAmount) * 100)) : 0;
   return `
-    <div class="home-goal-head"><strong class="home-goal-name">${esc(g.name)}</strong>
+    ${configured ? `<div class="home-goal-head"><strong class="home-goal-name">${esc(g.name)}</strong>
       <span class="chip home-goal-time" id="homeGoalTimeLeft">${goalTimeLeft(g.endsAt)}</span></div>
     <div class="home-goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
       <div class="home-goal-fill" style="width:${pct}%"></div></div>
-    <p class="muted home-goal-amounts" style="margin:6px 0 10px">${fmtUsd(g.raised)} raised of ${fmtUsd(g.targetAmount)} · ${pct}%</p>
+    <p class="muted home-goal-amounts" style="margin:6px 0 10px">${fmtGoalCoins(g.raised)} raised of ${fmtGoalCoins(g.targetAmount)} · ${pct}%</p>` : `<p class="muted">Support PIKK with any amount of demo coins. No community target is set.</p>`}
     <div class="row wrap" style="gap:8px">
-      ${[50, 100, 250].map((c) => `<button type="button" class="btn ghost home-goal-donate" data-goal-id="${esc(g.id)}" data-coins="${c}">Donate ${c} coins</button>`).join('')}
+      ${[50, 100, 250].map((c) => `<button type="button" class="btn ghost home-goal-donate" data-goal-id="${esc(g.id)}" data-coins="${c}">Donate ${c} coins · USD ${(c/50).toFixed(2)} demo</button>`).join('')}
       <form class="home-goal-custom-form" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:end">
         <label style="flex:1;min-width:125px">Custom coins
           <input class="home-goal-custom-coins" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="Enter coins" style="width:100%" />
         </label>
+        <output class="home-goal-usd" aria-live="polite">USD estimate: $0.00</output>
         <button type="submit" class="btn primary">Donate custom</button>
       </form>
     </div>`;
@@ -609,9 +614,10 @@ export function renderHome() {
   const visualFeed = `
     <section class="pikk-home-visual" id="pikkHomeVisual" aria-labelledby="pikkHomeVisualTitle">
       <div class="pikk-home-visual-top">
-        <div><p class="kicker">PIKK DISCOVER</p><h2 id="pikkHomeVisualTitle">Your music. Your world.</h2></div>
+        <div><p class="kicker">PIKK DISCOVER · ONE APP</p><h2 id="pikkHomeVisualTitle">Your music. <span>Your world.</span></h2><p class="pikk-premium-home-lead">Discover music, meet people and find what’s happening.</p></div>
         <a href="#/explore" class="pikk-home-visual-more">Explore ↗</a>
       </div>
+      <nav class="pikk-premium-shortcuts" aria-label="Popular destinations"><a href="#/interests"><span aria-hidden="true">✦</span><strong>My interests</strong><small>Make PIKK yours</small></a><a href="#/posts?tab=artists"><span aria-hidden="true">♫</span><strong>Artists</strong><small>Discover new voices</small></a><a href="#/live"><span aria-hidden="true">◉</span><strong>Live</strong><small>Find a room</small></a><a href="#/girl-talk"><span aria-hidden="true">✿</span><strong>Girl Talk</strong><small>Join the discussion</small></a></nav>
       <nav class="pikk-home-circle-strip" aria-label="Browse PIKK features">
         <a class="pikk-home-circle pikk-home-circle-me" href="#/posts?compose=1" aria-label="Create a post on PIKK">
           <span class="pikk-home-circle-ring">${getState().user?.avatar ? `<img src="${esc(getState().user.avatar)}" alt="" loading="lazy" decoding="async"/>` : '<span class="pikk-home-circle-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c1.4-4.2 4.6-6.3 8-6.3s6.6 2.1 8 6.3" fill="currentColor"/></svg></span>'}</span>
@@ -642,6 +648,10 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
+    <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><h2>What's happening</h2><div class="grid-2">
+      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
+    </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
+    ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
     <section class="pikk-home-discover" aria-label="PIKK quick discovery">
       <div class="pikk-home-discover-heading">
@@ -697,6 +707,7 @@ export function renderHome() {
     <h2 style="margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em">Explore PIKK</h2>
     <div class="section-swipe" style="margin-bottom:18px">${previews}</div>
 
+    ${renderHomeEcosystem()}
     ${renderHomeCommunityHub()}
 
     <div class="card live-activity" id="home-live-activity">
@@ -718,7 +729,7 @@ export function renderHome() {
 
   /* t227u / reject fix: never pass badge / badgeHtml / badgeHref — HOME title stays clean */
   return shellPage('Home', body, {
-    lead: 'Featured stage · PIKK Match Up (TEST MODE) · creator sell DEMO · PIKK Arcade · Party Line · message board · live chat · community servers · live activity.',
+    lead: 'Discover music, videos, communities, culture, games, shopping and creator tools — all in one PIKK. Features in development are marked TEST MODE or Planned.',
   });
 }
 
@@ -975,6 +986,12 @@ export function bindAppGoal(root) {
     const goalVis = () => { if (document.visibilityState === 'visible') redraw(); };
     const goalTimer = setInterval(redraw, 30000);
     document.addEventListener('visibilitychange', goalVis);
+    goalBox.addEventListener('input', (e) => {
+      if (!e.target.matches('.home-goal-custom-coins')) return;
+      const n = Number(e.target.value);
+      const out = e.target.closest('form')?.querySelector('.home-goal-usd');
+      if (out) out.textContent = `USD estimate: ${(Number.isSafeInteger(n) && n > 0 && n <= 1000000 ? n / 50 : 0).toFixed(2)}`;
+    });
     goalBox.addEventListener('submit', (e) => {
       if (!e.target.matches('.home-goal-custom-form')) return;
       e.preventDefault();

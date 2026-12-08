@@ -1,0 +1,5 @@
+# Girl Talk secure directory foundation
+
+Replaces the sandbox eligibility/catalog contract in a separate review branch; no production deployment, no database migrations or payments. Existing real session and D1 user state are authoritative. Adult-only initial beta: active account, verified email, self-declared server-stored female gender, server-assured adult status. Gender is not ID-verified. Do not claim assurance of gender. All category data and eligibility are no-store; no bearer test accounts. Frontend clears directory on account changes and uses local pink styling. No invented posts or fake success. 
+
+Next slices: private posts with separate visibility/storage and moderation; private messages/voice conferences with room-level checks; sensitive wellness tracker with strict privacy; real appointment booking; Women's Opportunity and Support resources, reviewed and sourced; authorized documentary and true-crime discussions. No public post sharing until private access policy is verified end to end.

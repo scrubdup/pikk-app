@@ -580,6 +580,7 @@ function syncUi() {
   const interrupted = interrupts.size > 0;
   const playing = !interrupted && (playingDesired || isYtPlaying());
 
+  if (art) art.dataset.spinning = !interrupted && isYtPlaying() ? '1' : '0';
   if (art && track) {
     art.src = track.cover || coverFromYtId(track.youtubeId || '') || '/brand/pikk-logo-square.png';
     art.alt = track.title || '';

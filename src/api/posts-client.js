@@ -14,6 +14,13 @@ async function request(path,{method='GET',body}={}){
 }
 export const postsApi={
   discover:()=>request('/posts'),
+  artists:()=>request('/posts?artists=1'),
+  discoverTopic:(topic)=>request('/posts?topic='+encodeURIComponent(topic)),
+  myInterestFeed:()=>request('/posts?interests=1'),
+  savedPosts:()=>request('/posts?bookmarks=1'),
+  bookmark:(id)=>request('/posts/'+encodeURIComponent(id)+'/bookmark',{method:'POST'}),
+  unbookmark:(id)=>request('/posts/'+encodeURIComponent(id)+'/bookmark',{method:'DELETE'}),
+  createTopicText:(topic,body)=>request('/posts',{method:'POST',body:{kind:'text',topic,body}}),
   following:()=>request('/feed'),
   createText:(body)=>request('/posts',{method:'POST',body:{kind:'text',body}}),
   user:(handle)=>request('/users/'+encodeURIComponent(String(handle||'').replace(/^@/,''))),

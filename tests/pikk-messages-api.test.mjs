@@ -24,12 +24,12 @@ test('persistent Messages supports start, open, send and mark read',()=>{
  assert.match(page,/messagesApi\.get\(id\)/);
  assert.match(page,/messagesApi\.send\(id,message\)/);
  assert.match(page,/messagesApi\.markRead\(id\)/);
- assert.match(page,/Verify your email before starting messages/);
- assert.match(page,/Verify your email before sending messages/);
+ assert.doesNotMatch(page,/Verify your email before starting messages/);
+ assert.doesNotMatch(page,/Verify your email before sending messages/);
 });
 
 test('persistent Messages does not present demo group or paid-priority claims in remote mode',()=>{
- assert.match(page,/Verified accounts only/);
+ assert.doesNotMatch(page,/Verified accounts only/);
  assert.match(page,/Persistent private messaging/);
  assert.match(page,/if \(isMessagesApiConfigured\(\)\) return renderPersistentMessages/);
 });

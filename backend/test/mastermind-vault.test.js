@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { vaultPanel } from '../src/ops.js';
+import { vaultPanel, mapBackupHealth } from '../src/ops.js';
 
 const NOW = Date.parse('2026-11-01T03:00:00.000Z');
 const body = (o = {}) => ({
@@ -22,7 +22,7 @@ describe('Master Mind vault panel (/vault/health mapping)', () => {
   it('ok => healthy with counts', async () => {
     const p = await vaultPanel(res(body()), NOW);
     expect(p.status).toBe('healthy');
-    expect(p.detail.countsByState).toEqual({ pending_upload: 1, uploaded: 2, ready: 3, rejected: 4, failed: 5, deleted: 6 });
+    expect(p.detail.countsByState).toEqual({ pending_upload: 1, uploaded: 2, processing: 0, ready: 3, rejected: 4, failed: 5, deleted: 6 });
     expect(p.checkedAt).toBe(body().checked_at);
   });
   it('degraded => degraded', async () => {
@@ -41,4 +41,25 @@ describe('Master Mind vault panel (/vault/health mapping)', () => {
     const s = JSON.stringify(p);
     for (const bad of ['med_secret123', 'jane', 'Jane', 'example.com', 'nude', 'message', 'media_id']) expect(s).not.toContain(bad);
   });
+});
+
+describe('Master Mind backup status mapping', () => {
+ const backup = (fields={}) => body({backup:{
+   configured:true, reachable:true, stale:false, rpo_hours_target:24,
+   last_success_at:new Date(NOW-3600000).toISOString(), objects_pending_backup:0,
+   last_run:{state:'succeeded', id:'secret-run-id',manifest_key:'secret-manifest',message:'secret-message'},
+   ...fields
+ }});
+ it('reports actual missing, unreachable, not yet backed up, stale, and degraded states',()=>{
+   expect(mapBackupHealth(body(),NOW).status).toBe('unknown');
+   expect(mapBackupHealth(backup({configured:false,reachable:false}),NOW).status).toBe('down');
+   expect(mapBackupHealth(backup({reachable:false}),NOW).status).toBe('down');
+   expect(mapBackupHealth(backup({last_success_at:null}),NOW).status).toBe('unknown');
+   expect(mapBackupHealth(backup({stale:true}),NOW).status).toBe('stale');
+   expect(mapBackupHealth(backup({objects_pending_backup:2}),NOW).status).toBe('degraded');
+   expect(mapBackupHealth(backup({last_run:{state:'failed'}}),NOW).status).toBe('degraded');
+   const p=mapBackupHealth(backup(),NOW);
+   expect(p.status).toBe('healthy');
+   expect(JSON.stringify(p)).not.toMatch(/secret|manifest_key|message/);
+ });
 });
