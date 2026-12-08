@@ -11,13 +11,13 @@ test('Home: slim goal bar first (directly under player), full card removed from 
   const css = read('src/pikk-pages.css');
   assert.match(css, /\.home-goal-slim\{[^}]*min-height:44px;max-height:56px/);
   assert.match(css, /\.home-goal-slim-bar>span\{[^}]*linear-gradient\(90deg,#ff3137,#c0c6cf,#2f6bff\)/);
-  assert.match(css, /html:root \{ --sp-h: 95px; \}/);
+  assert.match(css, /html:root \{ --sp-h: 86px; \}/);
 });
 test('#/donate reuses getAppDailyGoal/donateToGoal; drawer has Donate', async () => {
   const main = read('src/main.js'); assert.match(main, /'\/donate': \{ render: renderDonate, bind: bindDonate \}/);
   const d = read('src/pages/donate.js'); assert.match(d, /appGoalInner\(getAppDailyGoal\(\)\)/); assert.match(d, /bindAppGoal\(root\)/);
   assert.match(read('src/pages/home.js'), /export function bindAppGoal\(root\) \{[\s\S]*donateToGoal\(goalId, amount\)/);
   const { drawerGroups } = await import('../src/nav-sections.js');
-  assert.ok(drawerGroups().some((g) => g.href === '#/donate' && /Donate/.test(g.label)));
+  assert.ok(drawerGroups().find(g=>g.id==='shop').links.some(g=>g.href==='#/donate'&&/Donate/.test(g.label)));
   assert.match(read('.github/workflows/pikk-duotone-visual.yml'), /node scripts\/visual-review-home-goal\.mjs/);
 });

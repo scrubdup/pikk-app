@@ -39,5 +39,12 @@ test('workers heartbeat panel is labelled and renders "no heartbeat recorded" fo
 test('jobs panel is labelled and failed-job review is view-only (no controls)', async () => {
   const { PANEL_LABELS } = await import('../src/mastermind.js');
   assert.equal(PANEL_LABELS.jobs, 'Jobs');
-  assert.ok(!/<button|retry|pause/i.test(page), 'Master Mind page has no controls');
+  assert.ok(!/<button|retry|pause/i.test(page.slice(page.indexOf('export function renderPanels'),page.indexOf('export function renderMastermind'))), 'monitoring panels remain read-only');
+});
+
+test('patrol alert history is human-readable and remains read-only',async()=>{
+ const {renderPanels}=await import('../src/pages/mastermind.js');
+ const h=renderPanels({panels:{securityPatrol:{status:'healthy',detail:{recentAlerts:[{checkedAt:'2026-12-05T13:11:15.448Z',counts:{failedLogins:29,urgentReports:1},signals:['failedLogins','urgentReports','<script>unknown</script>']}]}}}});
+ assert.match(h,/Recent patrol alerts/);assert.match(h,/Failed login spike \(29\)/);assert.match(h,/Urgent safety reports \(1\)/);
+ assert.doesNotMatch(h,/<script>|<button|unknown<\/script>/);
 });

@@ -9,10 +9,9 @@ const music = readFileSync(new URL('../src/pages/music.js', import.meta.url), 'u
 
 test('owner-approved Music menu has full option list (owner: every Music feature) on verified Music route', () => {
   assert.deepEqual(MUSIC_MENU_ITEMS.map(({ label }) => label),
-    ['Songs', 'Albums', 'Beats', 'Playlists', 'Upload Music', 'Trending', 'Music Vault', 'AI Artists', 'Open Mic', 'Artist Earnings']);
+    ['Songs', 'Albums', 'Playlists', 'Music Vault', 'Beats', 'AI Artists', 'Open Mic', 'PIKK Podcasts']);
   assert.deepEqual(MUSIC_MENU_ITEMS.map(({ href }) => href),
-    ['#/music?view=songs', '#/music?view=albums', '#/music?view=beats',
-      '#/music?view=playlists', '#/music?view=upload', '#/music?view=songs', '#/vault', '#/ai-artists', '#/openmic', '#/earnings']);
+    ['#/music?view=songs', '#/music?view=albums', '#/music?view=playlists', '#/vault', '#/music?view=beats', '#/ai-artists', '#/openmic', '#/topics?topic=podcasts']);
   assert.ok(MUSIC_MENU_ITEMS.every(({ detail }) => detail.length > 0));
 });
 

@@ -29,7 +29,7 @@ test('t392u single Games area (#homeArcade carousel, Block Wars first); Dating 1
   assert.doesNotMatch(html, /Sponsored|Promoted|pikk-ad-slot|YouTube/);
 });
 test("Home renders visual feed, then ranked stage (t385u), then showcase", () => {
-  assert.match(readFileSync(new URL("../src/pages/home.js", import.meta.url), "utf8"), /\$\{visualFeed\}\n    \$\{stageBlock\}\n    \$\{renderHomeShowcase\(\)\}/);
+  assert.match(readFileSync(new URL("../src/pages/home.js", import.meta.url), "utf8"), /\$\{visualFeed\}\n    \$\{stageBlock\}\n    [\s\S]*?\$\{renderHomeShowcase\(\)\}/);
 });
 test('t391u/t392u: showcase starts Live → Connect → Posts → Videos → Music', () => {
   assert.deepEqual(SHOWCASE_ORDER.slice(0, 5), ['live', 'connect', 'posts', 'videos', 'music']);

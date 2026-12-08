@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../src/pikk-chips.css', import.meta.url), 'utf8');
 const show = readFileSync(new URL('../src/home-showcase.js', import.meta.url), 'utf8');
-test('polish-connect: Home Connect row reaches Random Chat and Multi-platform go-live', () => {
+test('Home reaches Random Chat and PIKK Broadcast in their appropriate groups', async () => {
   assert.match(show, /'#\/connect#connect-random-chat', 'Random Chat', '18\+ · TEST MODE'/);
-  assert.match(show, /'#\/connect#connect-multistream', 'Multi-platform go-live', 'TEST MODE/);
+  const {renderHomeEcosystem}=await import('../src/home-ecosystem.js');
+  const html=renderHomeEcosystem();
+  assert.match(html,/href="#\/restream"[^>]*>\s*<strong>PIKK Broadcast<\/strong><small>[^<]*TEST MODE/);
 });
 test('polish-connect: compact 2-col platform grid, red checkboxes, chrome disabled state (no new hues)', () => {
   const block = css.slice(css.indexOf('/* polish-connect'));

@@ -13,41 +13,172 @@ export const CREATE_MENU_GROUPS = Object.freeze([
     { title: 'Sell Something', href: '#/marketplace', detail: 'List a product · TEST MODE', icon: 'merch' },
     { title: 'Paid Content', href: '#/pricing', detail: 'Premium creator content · planned', icon: 'merch' },
   ]},
-  { title: 'Social & Community', items: [
-    { title: 'Community Post', href: '#/community', detail: 'Open community · preview', icon: 'chat' },
-    { title: 'Reels', href: '#/posts?type=short', detail: 'Short video · TEST MODE', icon: 'videos' },
-    { title: 'Photo Post', href: '#/posts?type=picture', detail: 'Photos · TEST MODE', icon: 'camera' },
-    { title: 'PIKK Crew', href: '#/crew', detail: 'Private story list · TEST MODE', icon: 'heart' },
-    { title: 'Favorites', href: '#/favorites', detail: 'People who rank first · TEST MODE', icon: 'heart' },
-    { title: 'Create Poll', detail: 'Interactive polls · Planned', icon: 'posts' },
-    { title: 'Create Community', href: '#/community', detail: 'Community area · preview', icon: 'chat' },
-    { title: 'Create Chatroom', detail: 'Room creation · Planned', icon: 'msg' },
-    { title: 'Create Event', detail: 'Events · Planned', icon: 'explore' },
-  ]},
-  { title: 'Videos & Music', items: [
-    { title: 'Music Video', href: '#/posts?type=video', detail: 'Video composer · TEST MODE', icon: 'videos' },
-    { title: 'Short Video', href: '#/posts?type=short', detail: 'Short composer · TEST MODE', icon: 'videos' },
-    { title: 'Upload Song', detail: 'Song publishing · Planned', icon: 'music' },
-    { title: 'Upload Album', detail: 'Album publishing · Planned', icon: 'music' },
-    { title: 'Upload EP', detail: 'EP publishing · Planned', icon: 'music' },
-    { title: 'Upload Beats', detail: 'Beat publishing · Planned', icon: 'music' },
-    { title: 'Create Playlist', href: '#/music', detail: 'Open music area · preview', icon: 'music' },
-    { title: 'Add to Vault', href: '#/vault', detail: 'Open Vault · preview', icon: 'music' },
-  ]},
-  { title: 'Live & Commerce', items: [
-    { title: 'Schedule Live', detail: 'Live scheduling · Planned', icon: 'live' },
-    { title: 'Live Battle', href: '#/giftbattles', detail: 'Battle area · preview', icon: 'live' },
-    { title: 'List Product', href: '#/marketplace', detail: 'Marketplace · TEST MODE', icon: 'merch' },
-    { title: 'Seller Store', detail: 'Store creation · Planned', icon: 'merch' },
-    { title: 'Exclusive Content', detail: 'Exclusive publishing · Planned', icon: 'heart' },
-  ]},
-  { title: 'Creator Tools & Protection', items: [
-    { title: 'Creator Dashboard', href: '#/profile', detail: 'Creator profile', icon: 'profile' },
-    { title: 'Manage Content', href: '#/posts', detail: 'Posts and content', icon: 'posts' },
-    { title: 'Drafts', detail: 'Draft management · Planned', icon: 'posts' },
-    { title: 'Artist Protection', href: '#/shield', detail: 'PIKK Shield local rights drafts · TEST MODE', icon: 'music' },
-    { title: 'AI Support', detail: 'Support assistant · Planned', icon: 'chat' },
-  ]},
+  ...[
+  {
+    "title": "Community creation",
+    "items": [
+      {
+        "title": "Community Post",
+        "detail": "Community-specific publishing · Planned",
+        "icon": "chat"
+      },
+      {
+        "title": "Create Poll",
+        "href": "#/polls",
+        "detail": "Create a persistent poll · activation pending",
+        "icon": "posts"
+      },
+      {
+        "title": "Create Community",
+        "detail": "Community creation · Planned",
+        "icon": "chat"
+      },
+      {
+        "title": "Create Chatroom",
+        "detail": "Room creation · Planned",
+        "icon": "msg"
+      },
+      {
+        "title": "Create Event",
+        "detail": "Events · Planned",
+        "icon": "explore"
+      }
+    ]
+  },
+  {
+    "title": "Music & video production",
+    "items": [
+      { "title": "Camera Studio", "href": "#/camera-studio", "detail": "Local camera preview and original effects", "icon": "camera" },
+      {
+        "title": "Upload Song",
+        "detail": "Song publishing · Planned",
+        "icon": "music"
+      },
+      {
+        "title": "Upload Album",
+        "detail": "Album publishing · Planned",
+        "icon": "music"
+      },
+      {
+        "title": "Upload EP",
+        "detail": "EP publishing · Planned",
+        "icon": "music"
+      },
+      {
+        "title": "Upload Beats",
+        "detail": "Beat publishing · Planned",
+        "icon": "music"
+      },
+      {
+        "title": "Create Playlist",
+        "detail": "Playlist creation · Planned",
+        "icon": "music"
+      },
+      {
+        "title": "Add to Vault",
+        "detail": "Vault publishing · Planned",
+        "icon": "music"
+      },
+      {
+        "title": "Clippers",
+        "href": "#/clippers",
+        "detail": "Clip creators · TEST MODE",
+        "icon": "videos"
+      }
+    ]
+  },
+  {
+    "title": "Broadcast & sell",
+    "items": [
+      {
+        "title": "Schedule Live",
+        "detail": "Live scheduling · Planned",
+        "icon": "live"
+      },
+      {
+        "title": "PIKK Broadcast",
+        "href": "#/restream",
+        "detail": "Connect streaming platforms · TEST MODE; no live relay",
+        "icon": "live"
+      },
+      {
+        "title": "Seller Store",
+        "detail": "Store creation · Planned",
+        "icon": "merch"
+      },
+      {
+        "title": "Exclusive Content",
+        "detail": "Exclusive publishing · Planned",
+        "icon": "heart"
+      },
+      {
+        "title": "Creator Pricing",
+        "href": "#/pricing?focus=sell",
+        "detail": "Seller rules & apply · TEST MODE",
+        "icon": "merch"
+      }
+    ]
+  },
+  {
+    "title": "Creator tools & growth",
+    "items": [
+      {
+        "title": "PIKK Creator Studio",
+        "detail": "Planned · production creator tools",
+        "icon": "explore"
+      },
+      {
+        "title": "PIKK Talent Connect",
+        "href": "#/topics?topic=talent",
+        "detail": "Talent and collaboration discussions · portfolios and hiring planned",
+        "icon": "explore"
+      },
+      {
+        "title": "Creator Dashboard",
+        "detail": "Dedicated creator dashboard · Planned",
+        "icon": "profile"
+      },
+      {
+        "title": "Manage Content",
+        "detail": "Creator content management · Planned",
+        "icon": "posts"
+      },
+      {
+        "title": "Drafts",
+        "detail": "Draft management · Planned",
+        "icon": "posts"
+      },
+      {
+        "href": "#/earnings",
+        "detail": "Creator earnings · TEST MODE",
+        "icon": "merch",
+        "title": "Artist Earnings"
+      },
+      {
+        "title": "Share & Earn",
+        "href": "#/share",
+        "detail": "Invite and share · TEST MODE",
+        "icon": "profile"
+      },
+      {
+        "title": "Refer & Earn",
+        "href": "#/refer",
+        "detail": "Referral program · TEST MODE",
+        "icon": "profile"
+      },
+      {
+        "title": "Artist Protection",
+        "href": "#/shield",
+        "detail": "PIKK Shield local rights drafts · TEST MODE",
+        "icon": "music"
+      },
+      {
+        "title": "AI Support",
+        "detail": "Support assistant · Planned",
+        "icon": "chat"
+      }
+    ]
+  }
+]
 ]);
-
 export const CREATE_MENU_ITEMS = Object.freeze(CREATE_MENU_GROUPS.flatMap(group => group.items));

@@ -12,7 +12,7 @@ test('drawer: Home first, then the 7 tab groups in exact tab order, then utiliti
   assert.equal(g[0].label, 'Home'); assert.equal(g[0].href, '#/home');
   assert.deepEqual(g.slice(1, 8).map((x) => x.label), TABBAR.map((t) => t.label));
   assert.equal(g[8].label, 'Promote');
-  assert.deepEqual(g.slice(9, 14).map((x) => x.label), ['Explore', 'Profile / Sign in', 'Messages', 'Notifications', 'Settings']);
+  assert.deepEqual(g.slice(9).map(x=>x.label), ['PIKK Directory · All Sections','Explore / Search','Account & Settings','Owner & App Progress',"What's New · App Updates"]);
   assert.ok(!g.some((x) => x.id === 'social'), 'old mixed Social group removed');
 });
 test('drawer groups share the tab-sheet data source (same items, same order)', () => {

@@ -21,9 +21,11 @@ test('t356u: Home tile is text only with 18+ badge and Enter to #/contest/twerk;
   assert.doesNotMatch(tile, /<img|<video|background-image|url\(/);
   assert.match(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), /'\/contest\/twerk': \{ render: renderTwerkContest, bind: bindTwerkContest \}/);
 });
-test('Twerk Contest section sits directly under Dating on Home', () => {
+test('Twerk Contest section appears after Shop and Dating on Home', () => {
   const order = [...renderHomeShowcase().matchAll(/data-hs="([\w-]+)"/g)].map((m) => m[1]);
-  assert.equal(order[order.indexOf('dating') + 1], 'contest');
+  assert.ok(order.indexOf('contest') > order.indexOf('dating'));
+  assert.ok(order.indexOf('contest') > order.indexOf('shop'));
+  assert.equal(order.filter(x => x === 'contest').length, 1);
 });
 
 test('entry UI only for server-eligible accounts; others watch/vote', () => {

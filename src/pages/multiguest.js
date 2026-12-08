@@ -1,5 +1,6 @@
 import {
   getState,
+  MG_MAX_GUESTS,
   followUser,
   unfollowUser,
   ensureDemoMultiGuestContacts,
@@ -66,7 +67,7 @@ function renderIntro() {
     <div class="card mg-intro">
       <h3>Multi-Guest Livestreams</h3>
       <ul class="mg-rules">
-        <li>Host invites <strong>2–4 guests</strong> with separate profiles &amp; Follow.</li>
+        <li>Host invites <strong>up to 20 guests</strong> with separate profiles &amp; Follow.</li>
         <li>Fake stage tiles only — <strong>no camera / WebRTC</strong> in TEST MODE.</li>
         <li>Join / leave, host mute &amp; remove, shared chat stub.</li>
         <li>Before “broadcast”, disclose <strong>gift split</strong> (equal or custom % totaling 100%).</li>
@@ -119,7 +120,7 @@ function renderStage(session) {
       followId: session.hostId === getState().user?.id ? 'dbs' : session.hostId,
     })
   );
-  for (let i = 0; i < (session.maxGuests || 4); i++) {
+  for (let i = 0; i < (session.maxGuests || MG_MAX_GUESTS); i++) {
     const g = joined[i];
     if (g) {
       slots.push(
@@ -161,6 +162,7 @@ function renderStage(session) {
         </div>
       </div>
       <p class="muted mg-stage-note">TEST MODE · placeholder tiles · no camera / bandwidth stream</p>
+      <div class="row wrap" style="justify-content:space-between;align-items:center"><strong>${joined.length+1} of ${(session.maxGuests || MG_MAX_GUESTS)+1} seats occupied</strong><span class="chip">${pendingGuests(session).length} invitations pending</span></div>
       <div class="mg-grid" role="list">${slots.join('')}</div>
       <div class="row wrap" style="gap:8px;margin-top:12px">
         <a class="btn ghost" href="#/music">PIKK Music</a>
@@ -227,12 +229,12 @@ function renderInvite(session) {
         .join('')
     : `<li class="muted">No guests on stage yet — invite below.</li>`;
 
-  const full = joined.length + pending.length >= (session.maxGuests || 4);
+  const full = joined.length + pending.length >= (session.maxGuests || MG_MAX_GUESTS);
 
   return `
     <div class="card">
       <h3>Guests &amp; moderation</h3>
-      <p class="muted" style="margin:0 0 8px">Host simulates Accept/Decline. Up to ${esc(String(session.maxGuests || 4))} guests.</p>
+      <p class="muted" style="margin:0 0 8px">Host simulates Accept/Decline. Up to ${esc(String(session.maxGuests || MG_MAX_GUESTS))} guests.</p>
       <ul class="mg-list">${joinedHtml}</ul>
       <h4 style="margin:14px 0 6px">Pending invites</h4>
       <ul class="mg-list">${pendingHtml}</ul>

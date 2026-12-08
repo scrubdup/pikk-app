@@ -28,9 +28,9 @@ test('t383u: palette — no pink/magenta/purple in Match Up CSS; selected chip u
 });
 test('t384u/t389u: Dating → Twerk Contest → Match Up', () => {
   const i = SHOWCASE_ORDER.indexOf('dating');
-  assert.deepEqual(SHOWCASE_ORDER.slice(i, i + 3), ['dating', 'contest', 'matchup']);
+  assert.ok(SHOWCASE_ORDER.indexOf('contest') > SHOWCASE_ORDER.indexOf('shop'));
   const h = renderHomeShowcase();
-  assert.ok(h.indexOf('id="hs-dating"') < h.indexOf('id="hs-contest"') && h.indexOf('id="hs-contest"') < h.indexOf('id="homeMatchUp"'));
+  assert.ok(h.indexOf('id="hs-dating"') < h.indexOf('id="homeMatchUp"') && h.indexOf('id="hs-contest"') > h.indexOf('id="homeMatchUp"'));
 });
 test('t384u: every missing feature has a Home card linking to a real route; no dupes', () => {
   const h = renderHomeShowcase();

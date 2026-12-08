@@ -21,6 +21,6 @@ test('tickets: honest status; FAQ search; drawer + profile entry', () => {
   assert.match(t.status, /Saved on this device — support inbox coming soon/);
   assert.ok(s.searchSupportGuides('refund').some((g) => g.href === '#/payments'));
   assert.equal(s.searchSupportGuides('').length, s.SUPPORT_GUIDES.length);
-  assert.ok(drawerGroups().some((g) => g.href === '#/support'));
+  assert.ok(drawerGroups().find(g=>g.id==='account').links.some(g=>g.href==='#/support'));
   assert.match(readFileSync(new URL('../src/pages/profile.js', import.meta.url), 'utf8'), /href="#\/support" data-profile-support/);
 });
