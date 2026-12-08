@@ -8,6 +8,7 @@ import {
 } from '../store.js';
 import { esc, toast, shellPage, timeAgo } from '../ui.js';
 import { navigate } from '../router.js';
+import { safeExternalUrl } from '../lib/safe-external-url.js';
 
 function refresh() {
   navigate('#/marketplace');
@@ -45,7 +46,7 @@ export function renderMarketplace() {
         <p class="muted" style="margin:0 0 6px">${esc(l.brand)}</p>
         <p style="margin:0 0 10px;font-size:14px">${esc(l.blurb || '')}</p>
         <div class="row wrap">
-          ${l.url ? `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Visit offer</a>` : ''}
+          ${safeExternalUrl(l.url) ? `<a class="btn" href="${esc(safeExternalUrl(l.url))}" target="_blank" rel="noopener noreferrer">Visit offer</a>` : l.url ? '<span class="muted">Offer link unavailable</span>' : ''}
           <button class="btn ghost listing-toggle" data-id="${esc(l.id)}" data-active="0">Hide · demo</button>
         </div>
       </article>`
@@ -152,13 +153,16 @@ export function renderMarketplace() {
 
 export function bindMarketplace(root) {
   root.querySelector('#mSubmit')?.addEventListener('click', () => {
+    const rawUrl=root.querySelector('#mUrl')?.value?.trim()||'';
+    const url=safeExternalUrl(rawUrl);
+    if(rawUrl&&!url)return toast('Enter a valid HTTPS offer URL');
     const res = submitBrandApp({
       brand: root.querySelector('#mBrand')?.value,
       contact: root.querySelector('#mContact')?.value,
       email: root.querySelector('#mEmail')?.value,
       budget: root.querySelector('#mBudget')?.value,
       campaign: root.querySelector('#mCampaign')?.value,
-      url: root.querySelector('#mUrl')?.value,
+      url,
       pitch: root.querySelector('#mPitch')?.value,
     });
     if (res?.error === 'required') return toast('Brand and email required');
@@ -177,11 +181,14 @@ export function bindMarketplace(root) {
   root.querySelectorAll('.brand-to-listing').forEach((btn) => {
     btn.addEventListener('click', () => {
       const brand = btn.dataset.brand || 'Brand';
+      const rawUrl=btn.dataset.url||'';
+      const url=safeExternalUrl(rawUrl);
+      if(rawUrl&&!url)return toast('Offer URL is not safe; please enter a valid HTTPS URL');
       const res = addSponsoredListing({
         title: `${brand} · sponsored`,
         brand,
         blurb: btn.dataset.pitch || 'Sponsored offer from approved brand application.',
-        url: btn.dataset.url || '',
+        url,
         disclosure: 'Paid partnership · TEST MODE',
         brandAppId: btn.dataset.id,
       });
@@ -192,11 +199,14 @@ export function bindMarketplace(root) {
   });
 
   root.querySelector('#lCreate')?.addEventListener('click', () => {
+    const rawUrl=root.querySelector('#lUrl')?.value?.trim()||'';
+    const url=safeExternalUrl(rawUrl);
+    if(rawUrl&&!url)return toast('Enter a valid HTTPS offer URL');
     const res = addSponsoredListing({
       title: root.querySelector('#lTitle')?.value,
       brand: root.querySelector('#lBrand')?.value,
       blurb: root.querySelector('#lBlurb')?.value,
-      url: root.querySelector('#lUrl')?.value,
+      url,
       disclosure: root.querySelector('#lDisc')?.value,
     });
     if (res?.error === 'required') return toast('Title and brand required');

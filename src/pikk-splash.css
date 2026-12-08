@@ -1,9 +1,5 @@
-/* t407u — 5s splash on the OFFICIAL logo (SPLASH_HOLD_MS 5000). Percent = share of 5s.
-   0–1s (0–20%)     black; red cursor glides in, clicks the blue play button at 0.8s (16%) → red+blue ripple
-   1–2.5s (20–50%)  logo zooms 70% → 110% while a chrome shine sweeps left → right
-   2.5–3.5s (50–70%) settles to 100% with a soft red/blue neon edge pulse
-   3.5–5s (70–100%) tagline fades in, then the whole splash zooms slightly toward the viewer and fades into the app */
-:root { --splash-total: 5s; }
+/* 3-second PIKK opening; official logo stays visible throughout the animation. */
+:root { --splash-total: 3s; }
 html body .splash { animation: splashOut var(--splash-total) ease-in both; }
 html body .splash .splash-logo-wrap { position: relative; display: inline-block; line-height: 0; overflow: visible; animation: splashZoom var(--splash-total) cubic-bezier(.2,.7,.2,1) both; }
 html body .splash .splash-logo { position: relative; animation: splashLogoShow var(--splash-total) linear both; }
@@ -38,11 +34,11 @@ html body .splash .splash-tagline { margin: 0; font-size: 13px; font-weight: 800
   50% { transform: scale(1.1); }
   70%, 100% { transform: scale(1); }
 }
-/* logo art hidden during the black 0–1s intro (the cursor + ripple stay visible); appears at 1s */
-@keyframes splashLogoShow { 0%, 17% { opacity: 0; } 20%, 100% { opacity: 1; } }
+/* Keep the entire PIKK wordmark visible, including while the cursor enters. */
+@keyframes splashLogoShow { 0%, 100% { opacity: 1; } }
 @keyframes splashShine { 0%, 20% { background-position: -80% 0; opacity: 0; } 21% { opacity: 1; } 49% { opacity: 1; } 50%, 100% { background-position: 220% 0; opacity: 0; } }
 @keyframes splashNeon { 0%, 50% { opacity: 0; } 58% { opacity: .75; } 70%, 100% { opacity: .35; } }
-@keyframes splashTagline { 0%, 70% { opacity: 0; transform: translateY(6px); } 82%, 100% { opacity: 1; transform: none; } }
+@keyframes splashTagline { 0%, 20% { opacity: 0; transform: translateY(6px); } 36%, 100% { opacity: 1; transform: none; } }
 @keyframes splashOut { 0%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.08); } }
 /* reduced motion: a simple fade only */
 @media (prefers-reduced-motion: reduce) {

@@ -17,7 +17,7 @@ test('t372u order: stage → sell promo higher → arcade → hub (Party Line, b
   assert.deepEqual(HOME_HUB_ORDER, ['partyline', 'board', 'livechat', 'servers']);
   const hub = renderHomeCommunityHub();
   for (const [, h] of hub.matchAll(/href="(#\/[^"]+)"/g)) assert.ok(main.includes(`'/${h.slice(2).split(/[?#]/)[0]}': {`), h);
-  assert.match(hub, /id="home-partyline"[^>]*data-coming-soon/);
+  assert.match(hub, /id="home-partyline"/); assert.match(hub, /href="#\/party-line"/);
   assert.match(hub, /href="#\/community"/);
   assert.match(renderHomeMediaSlideshow(), /href="#\/posts".*href="#\/shorts".*href="#\/videos"/s);
 });

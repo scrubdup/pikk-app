@@ -1,3 +1,6 @@
+import { launchReadinessPanel } from './launch-readiness.js';
+import { sentinelPanel } from './sentinel.js';
+import { securityPatrolPanel } from './security-patrol.js';
 import { jobsPanel } from './jobs.js';
 import { workersPanel } from './heartbeat.js';
 /**
@@ -23,7 +26,7 @@ async function safe(fn, source, freshness) {
 
 const VAULT_SOURCE = 'GET /vault/health (in-process, PIKK Vault)';
 const VAULT_FRESHNESS_SEC = 300;
-const VAULT_STATES = ['pending_upload', 'uploaded', 'ready', 'rejected', 'failed', 'deleted'];
+const VAULT_STATES = ['pending_upload', 'uploaded', 'processing', 'ready', 'rejected', 'failed', 'deleted'];
 const vaultUnavailable = (why) => panel('unknown', VAULT_SOURCE, VAULT_FRESHNESS_SEC, { reason: `Vault health isn't available (${why}).` }, null);
 
 /** Maps a /vault/health JSON body to a panel. Passes through counts only; last_error keeps only
@@ -41,9 +44,12 @@ export function mapVaultHealth(h, now = Date.now()) {
   if (!checkedAt || (now - Date.parse(checkedAt)) / 1000 > VAULT_FRESHNESS_SEC) status = 'stale';
   return panel(status, VAULT_SOURCE, VAULT_FRESHNESS_SEC, {
     version: typeof h.version === 'string' ? h.version : null,
+    storageConfigured: h.storage?.configured === true,
     storageReachable: h.storage?.reachable === true,
     countsByState: counts,
     lastError: le,
+    cleanupPending: Number.isFinite(h.cleanup?.r2_pending) ? h.cleanup.r2_pending : null,
+    quarantinedCount: Number.isFinite(h.cleanup?.quarantined_count) ? h.cleanup.quarantined_count : null,
   }, checkedAt);
 }
 
@@ -58,6 +64,39 @@ export async function vaultPanel(vaultHealth, now = Date.now()) {
     if (!res.ok) return vaultUnavailable(`HTTP ${res.status} from /vault/health`);
     return mapVaultHealth(await res.json(), now);
   } catch { return vaultUnavailable('/vault/health threw'); }
+}
+
+const BACKUP_SOURCE = 'Vault backup health (in-process)';
+const backupUnavailable = (reason) => unknown(BACKUP_SOURCE, reason);
+const numeric = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
+const validDate = s => typeof s === 'string' && !Number.isNaN(Date.parse(s)) ? s : null;
+export function mapBackupHealth(h, now = Date.now()) {
+  const b = h?.backup;
+  if (!b || typeof b.configured !== 'boolean' || typeof b.reachable !== 'boolean') return backupUnavailable('Backup health is not available.');
+  const checkedAt = validDate(h.checked_at);
+  const successAt = validDate(b.last_success_at);
+  const lastRunState = ['running','succeeded','failed','partial','skipped'].includes(b.last_run?.state) ? b.last_run.state : null;
+  const targetHours = numeric(b.rpo_hours_target);
+  const pending = numeric(b.objects_pending_backup);
+  const status = !checkedAt || now - Date.parse(checkedAt) > 300000 ? 'stale'
+    : (!b.configured || !b.reachable) ? 'down'
+    : !successAt || targetHours === null ? 'unknown'
+    : b.stale === true || now - Date.parse(successAt) > targetHours * 3600000 ? 'stale'
+    : pending === null || pending > 0 || lastRunState !== 'succeeded' ? 'degraded' : 'healthy';
+  return panel(status, BACKUP_SOURCE, 300, {
+    configured: b.configured, reachable: b.reachable, lastSuccessAt: successAt,
+    lastRunState, objectsPendingBackup: pending, rpoHoursTarget: targetHours,
+    note: 'Backup status is a live probe and run history, not a verified disaster-recovery restore.',
+  }, checkedAt);
+}
+async function vaultAndBackupPanels(vaultHealth) {
+  if (typeof vaultHealth !== 'function') return { vault: vaultUnavailable('handler not configured'), backups: backupUnavailable('Vault handler not configured') };
+  try {
+    const res = await vaultHealth();
+    if (!res?.ok) return { vault: vaultUnavailable('health request failed'), backups: backupUnavailable('Vault health request failed') };
+    const health = await res.json();
+    return { vault: mapVaultHealth(health), backups: mapBackupHealth(health) };
+  } catch { return { vault: vaultUnavailable('health probe failed'), backups: backupUnavailable('Vault health probe failed') }; }
 }
 
 export async function opsSummary(env, { vaultHealth } = {}) {
@@ -94,13 +133,17 @@ export async function opsSummary(env, { vaultHealth } = {}) {
   }, 'D1 audit_log (read-only)', 300);
 
   panels.ledger = panel('demo', 'stub', null, { reason: 'Stripe is stubbed (webhook returns 503 without a secret); no real revenue is reported.' });
-  panels.vault = await vaultPanel(vaultHealth);
+  const storagePanels = await vaultAndBackupPanels(vaultHealth);
+  panels.vault = storagePanels.vault;
   panels.jobs = await safe(() => jobsPanel(env), 'D1 jobs (read-only)', 1800);
   panels.workers = await safe(() => workersPanel(env), 'D1 worker_heartbeats', 600);
+  panels.sentinel = sentinelPanel();
+  panels.securityPatrol = await safe(() => securityPatrolPanel(env), 'PIKK Engine scheduled aggregate security check', 600);
+  panels['Launch readiness'] = await safe(() => launchReadinessPanel(env,panels.securityPatrol), 'Read-only configuration and schema checks', 300);
   panels.live = unknown('none', 'No server-side live/stream source yet.');
   panels.broadcast = unknown('none', 'Restream/broadcast is a client prototype; no server source.');
   panels.costs = unknown('none', 'No billing/usage source connected.');
-  panels.backups = unknown('none', 'No backup job or source exists yet.');
+  panels.backups = storagePanels.backups;
 
   return { generatedAt: new Date().toISOString(), readOnly: true, panels };
 }

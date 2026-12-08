@@ -15,7 +15,7 @@ const section = (id, title, seeAll, kicker, body, note = '') => `
   </section>`;
 const card = (href, media, title, sub, cls = '', badge = '') => `<a class="pikk-hs-card ${cls}" role="listitem" href="${href}"><span class="pikk-hs-media">${media}${badge ? `<span class="pikk-hs-badge">${esc(badge)}</span>` : ''}</span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`;
 
-export const SHOWCASE_ORDER = ['live', 'connect', 'posts', 'videos', 'music', 'dating', 'contest', 'matchup', 'battles', 'shop', 'more'];
+export const SHOWCASE_ORDER = ['live', 'connect', 'posts', 'videos', 'music', 'dating', 'matchup', 'battles', 'shop', 'more', 'contest'];
 export const SHOWCASE_SEE_ALL = Object.freeze({ music: '#/music', posts: '#/posts', videos: '#/videos', live: '#/live', connect: '#/connect', dating: '#/dating', games: '#/games', battles: '#/giftbattles', contest: '#/contest/twerk', shop: '#/shop' });
 
 // t384u — compact cards for every feature that had no Home spot yet.
@@ -59,7 +59,7 @@ export function renderHomeShowcase() {
   const videos = VIDEOS.slice(0, 8).map((v) => card('#/videos', img(thumb(v.youtube), v.title), v.title, `${v.artist || 'DatBoiSkeet'} · PIKK Official`, 'is-wide')).join('');
   const live = [['#/live', 'Live Rooms', 'Directory preview · TEST MODE'], ['#/live?go=1', 'Go Live', 'Start a stream · TEST MODE'], ['#/viral-live', '24/7 Viral Live', 'Rotating clips · preview']]
     .map(([h, t, s]) => card(h, '<span class="hs-ph hs-live" aria-hidden="true">●</span>', t, s, 'is-chip')).join('');
-  const connect = [['#/explore', 'People', 'Discover creators'], ['#/communities', 'Communities', 'Topics & votes · TEST MODE'], ['#/community', 'PIKK Lounge', 'Channel rooms'], ['#/live', 'Live connections', 'Rooms · TEST MODE'], ['#/messages', 'Messages', 'Your inbox'], ['#/connect#connect-random-chat', 'Random Chat', '18+ · TEST MODE'], ['#/connect#connect-multistream', 'Multi-platform go-live', 'TEST MODE · no real relay']]
+  const connect = [['#/girl-talk', 'Girl Talk', 'Protected women’s directory'], ['#/mens-room', 'Men’s Room', 'Protected men’s directory'], ['#/money-watch','Money Watch','Financial discussion hub'], ['#/directory','All PIKK sections','Organized feature directory'], ['#/explore', 'People', 'Discover creators'], ['#/communities', 'Communities', 'Topics & votes · TEST MODE'], ['#/community', 'PIKK Lounge', 'Channel rooms'], ['#/live', 'Live connections', 'Rooms · TEST MODE'], ['#/messages', 'Messages', 'Your inbox'], ['#/connect#connect-random-chat', 'Random Chat', '18+ · TEST MODE'], ['#/topics', 'Topic Discussions', 'Browse all discussions']]
     .map(([h, t, s]) => card(h, '<span class="hs-ph" aria-hidden="true">◎</span>', t, s, 'is-chip')).join('');
   const dating = card('#/dating', '<span class="hs-ph hs-18" aria-hidden="true">18+</span>', 'PIKK Dating · pre-launch', 'Adults only · age & ID verification and safety review before launch. No profiles shown.', 'is-wide is-teaser');
   const bw = card('#/blockwars', img('/blockwars-preview/01-title.jpg', 'Block Wars'), 'Block Wars', 'Coming Soon · gameplay paused', 'is-wide', 'Coming Soon');
@@ -81,7 +81,7 @@ export function renderHomeShowcase() {
     battles: section('battles', 'Battles & Roast', SHOWCASE_SEE_ALL.battles, 'Head-to-head', battles),
     contest: section('contest', 'Contests', SHOWCASE_SEE_ALL.contest, '18+ · community', contest),
     matchup: renderHomeMatchUp(),
-    more: section('more', 'More on PIKK', '#/explore', 'Every feature · one tap', HOME_MORE.map(([h, t, sub]) => h ? card(h, '<span class="hs-ph" aria-hidden="true">◆</span>', t, sub, 'is-chip') : `<div class="pikk-hs-card is-chip is-soon" role="listitem"><span class="pikk-hs-media"><span class="hs-ph" aria-hidden="true">◆</span></span><strong>${esc(t)}</strong><small>${esc(sub)}</small></div>`).join('')),
+    more: section('more', 'App essentials', '#/directory', 'Helpful shortcuts · one tap', HOME_MORE.map(([h, t, sub]) => h ? card(h, '<span class="hs-ph" aria-hidden="true">◆</span>', t, sub, 'is-chip') : `<div class="pikk-hs-card is-chip is-soon" role="listitem"><span class="pikk-hs-media"><span class="hs-ph" aria-hidden="true">◆</span></span><strong>${esc(t)}</strong><small>${esc(sub)}</small></div>`).join('')),
     shop: section('shop', 'Shop', SHOWCASE_SEE_ALL.shop, 'Featured products & stores', shop),
   };
   return `<div class="pikk-home-showcase" id="pikkHomeShowcase">${SHOWCASE_ORDER.map((k) => S[k]).join('')}</div>`;

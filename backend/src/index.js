@@ -1,8 +1,13 @@
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
-import { signup, login, logout, verifyEmail, resendVerification, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
+import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, sessionOverview, revokeOtherSessions, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
 import { requirePermission, GRANTABLE_ROLES, OWNER_ROLE } from './permissions.js';
+import { pollsRoute } from './polls.js';
+import { rightsIntakeRoute } from './rights-intake.js';
+import { agentSecurityRoute, rejectAgentOnHumanRoute } from './agent-security.js';
 import { opsSummary } from './ops.js';
 import { bootstrapOwner } from './bootstrap.js';
+import { sentinelFirewall } from './sentinel.js';
+import { runSecurityPatrolScheduled, SECURITY_PATROL_CRON } from './security-patrol.js';
 import { runMasterMindScheduled } from './heartbeat.js';
 import { assertNotBlocked, NOT_BLOCKED_SQL } from './blocks.js';
 import { safetyRoute, ageVerificationWebhook } from './safety.js';
@@ -10,6 +15,9 @@ import { requireString, requirePositiveInt, validateSignupRoles } from './valida
 import { rateLimit } from './ratelimit.js';
 import { balance, transfer } from './ledger.js';
 import { stripeWebhook } from './webhook.js';
+import { membershipMe, rejectClientMembershipGrant, createMembershipCheckout, resyncMemberships, retryNeedsReview } from './memberships.js';
+import { billingSummary } from './membership-config.js';
+import { activationReadiness, emailDeliveryConfigured, mediaStorageConfigured, paymentsWebhookConfigured } from './readiness-config.js';
 import { newId } from './crypto.js';
 import { audit, auditStmt } from './audit.js';
 import { mediaRoute } from './media.js';
@@ -20,6 +28,10 @@ import { supportRoute } from './tickets.js';
 import { idvStatus, startIdv, idvWebhook } from './idv/index.js';
 import { getConsent, postConsent } from './idv/consent.js';
 import { contestRoute } from './contests.js';
+import { interestRoute } from './interests.js';
+import { girlTalkRoute } from './girl-talk.js';
+import { mensRoomRoute } from './mens-room.js';
+import { TOPICS, findInterestTopic } from './interest-topics.js';
 
 const HANDLE = /^[a-zA-Z0-9_]{3,30}$/;
 
@@ -44,8 +56,14 @@ async function route(req, env, ctx) {
   const { pathname: p } = url; const m = req.method;
   const ip = clientIp(req);
 
-  if (m === 'POST' && p === '/webhooks/stripe') return stripeWebhook(env, req);
-  if (m === 'POST' && p === '/webhooks/age-verification') return ageVerificationWebhook(env, req);
+  if (m === 'POST' && p === '/webhooks/stripe') {
+    if (env.STRIPE_WEBHOOK_SECRET) await rateLimit(env, `sentinel:stripe:${ip}`,300,60);
+    return stripeWebhook(env, req);
+  }
+  if (m === 'POST' && p === '/webhooks/age-verification') {
+    if (env.AGE_VERIFY_WEBHOOK_SECRET) await rateLimit(env, `sentinel:age:${ip}`,300,60);
+    return ageVerificationWebhook(env, req);
+  }
   { const w = m === 'POST' && p.match(/^\/webhooks\/idv\/([a-z]{2,20})$/); if (w) return idvWebhook(env, req, w[1], ip); }
 
   // CSRF: every state-changing browser request must come from the allowed origin.
@@ -54,20 +72,36 @@ async function route(req, env, ctx) {
 
   await rateLimit(env, `ip:${ip}`, 120, 60);
   ctx.session = await loadSession(env, req);
+  if (p.startsWith('/agent/capabilities/') || p.startsWith('/agent/jobs')) return agentSecurityRoute(env, req, ctx, m, p);
+  await rejectAgentOnHumanRoute(env, req);
+  if (p.startsWith('/admin/agents')) return agentSecurityRoute(env, req, ctx, m, p);
+  if (p.startsWith('/rights/intakes') || p.startsWith('/admin/rights-intakes')) return rightsIntakeRoute(env,req,ctx,m,p);
+  if (p.startsWith('/polls')) return pollsRoute(env,req,ctx,m,p);
+  if (m === 'GET' && p === '/interests/topics') return json(200,{topics:TOPICS});
+  if (p.startsWith('/mens-room/') || p.startsWith('/api/mens-room/')) { const r=await mensRoomRoute(env,ctx,m,p); if (r) return r; }
+  if (p.startsWith('/girl-talk/') || p.startsWith('/api/girl-talk/')) { const r=await girlTalkRoute(env,ctx,m,p); if (r) return r; }
+  if (p.startsWith('/interests/')) { const r=await interestRoute(env,req,ctx,m,p); if (r) return r; }
 
   const withCookie = (r) => json(r.status, r.body, { 'Set-Cookie': r.cookie });
 
-  if (m === 'GET' && p === '/health') return json(200, {
+  if (m === 'GET' && p === '/health') { const mb = await billingSummary(env); return json(200, {
     ok: true,
     service: 'pikk-api',
     capabilities: {
       database: !!env.DB,
       auth: !!env.DB,
       email_verification: !!env.DB,
-      email_delivery: !!(env.RESEND_API_KEY && env.EMAIL_FROM),
-      media_storage: !!env.MEDIA,
+      email_delivery: emailDeliveryConfigured(env),
+      media_storage: mediaStorageConfigured(env),
+      payments_webhook: paymentsWebhookConfigured(env),
+      membership_status: !!env.DB,
+      membership_billing: mb.configured,
     },
-  });
+    // Non-secret reason code, e.g. billing_disabled / schema_missing / catalog_invalid.
+    membership_billing_reason: mb.reason,
+    // Requirement presence only (public codes). Not provider-availability or live checks.
+    activation_readiness: activationReadiness(env, mb),
+  }); }
 
   if (m === 'GET' && p === '/verification/age') return idvStatus(env, ctx);
   if (m === 'POST' && p === '/verification/age/start') return startIdv(env, req, ctx);
@@ -84,6 +118,22 @@ async function route(req, env, ctx) {
     const s = requireActive(ctx);
     await rateLimit(env, `verify-email:${s.user.id}`, 3, 3600);
     return json(200, await resendVerification(env, req, s));
+  }
+  if (m === 'POST' && p === '/auth/forgot-password') {
+    await rateLimit(env, `pwreset-ip:${ip}`, 5, 3600);
+    const b = await readJson(req);
+    // Per-email bucket removed: it let third parties suppress a victim's resets (sec review A7).
+    return json(200, (await requestPasswordReset(env, req, b, ctx)).body);
+  }
+  if (m === 'POST' && p === '/auth/reset-password') {
+    await rateLimit(env, `pwreset-consume:${ip}`, 10, 3600);
+    return withCookie(await resetPassword(env, req, await readJson(req)));
+  }
+  if (m === 'GET' && p === '/auth/sessions') return json(200,await sessionOverview(env,ctx));
+  if (m === 'POST' && p === '/auth/sessions/revoke-others') {
+    const s=requireAuth(ctx);
+    await rateLimit(env,`session-revoke:${s.user.id}`,5,60);
+    return json(200,await revokeOtherSessions(env,req,ctx,await readJson(req)));
   }
   if (m === 'GET' && p === '/auth/me') { const s = requireAuth(ctx); return json(200, { user: s.user, roles: s.roles, signup_roles: s.signupRoles }); }
   if (m === 'POST' && p === '/account/profile') {
@@ -118,16 +168,35 @@ async function route(req, env, ctx) {
 
   if (m === 'GET' && p === '/posts') {
     const s = requireAuth(ctx);
+    const rawArtistFeed = url.searchParams.get('artists');
+    const artists = rawArtistFeed === '1';
+    const rawTopic = url.searchParams.get('topic');
+    const rawInterestFeed = url.searchParams.get('interests');
+    const personalized = rawInterestFeed === '1';
+    const rawBookmarks = url.searchParams.get('bookmarks');
+    const bookmarks = rawBookmarks === '1';
+    if ((rawInterestFeed !== null && (!personalized || rawTopic !== null || rawBookmarks !== null)) || (rawBookmarks !== null && (!bookmarks || rawTopic !== null))) throw new ApiError(422,'invalid_feed','Choose one feed');
+    if (rawArtistFeed !== null && (!artists || rawTopic !== null || rawInterestFeed !== null || rawBookmarks !== null)) throw new ApiError(422,'invalid_feed','Choose one feed');
+    if (personalized || bookmarks) requireActive(ctx);
+    const topic = rawTopic === null ? null : findInterestTopic(rawTopic);
+    if (rawTopic !== null && !topic) throw new ApiError(422, 'invalid_topic', 'Unknown interest topic');
+    const topicSql = artists ? " AND EXISTS (SELECT 1 FROM user_signup_roles sr WHERE sr.user_id=p.author_id AND sr.role='artist')" : bookmarks ? ' AND EXISTS (SELECT 1 FROM post_bookmarks bm WHERE bm.post_id=p.id AND bm.user_id=?1)' : personalized ? ` AND EXISTS (
+      SELECT 1 FROM post_interest_topics it JOIN user_interest_preferences pref ON pref.user_id=?1
+      JOIN json_each(pref.interests_json) selected
+      WHERE it.post_id=p.id AND (it.topic_id=selected.value OR it.topic_id LIKE selected.value || '-%')
+    )` : topic ? (topic.parent === null ? ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND (it.topic_id=?2 OR it.topic_id LIKE ?3))' : ' AND EXISTS (SELECT 1 FROM post_interest_topics it WHERE it.post_id=p.id AND it.topic_id=?2)') : '';
+    const bookmarkSql = (bookmarks || personalized || topic) ? ', EXISTS(SELECT 1 FROM post_bookmarks bm WHERE bm.post_id=p.id AND bm.user_id=?1) AS bookmarked_by_me' : '';
+    const args=topic ? (topic.parent === null ? [s.user.id,topic.id,topic.id+'-%'] : [s.user.id,topic.id]) : [s.user.id];
     const r = await env.DB.prepare(
       `SELECT p.id, p.kind, p.body, p.created_at, p.author_id, u.handle AS author, u.display_name,
               (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id=p.id) AS like_count,
               (SELECT COUNT(*) FROM post_comments pc WHERE pc.post_id=p.id AND pc.deleted_at IS NULL) AS comment_count,
-              EXISTS(SELECT 1 FROM post_likes mine WHERE mine.post_id=p.id AND mine.user_id=?1) AS liked_by_me
+              EXISTS(SELECT 1 FROM post_likes mine WHERE mine.post_id=p.id AND mine.user_id=?1) AS liked_by_me${bookmarkSql}
          FROM posts p JOIN users u ON u.id = p.author_id
         WHERE p.deleted_at IS NULL AND u.banned_at IS NULL
-          AND ${NOT_BLOCKED_SQL('p.author_id')}
+          AND ${NOT_BLOCKED_SQL('p.author_id')}${topicSql}
         ORDER BY p.created_at DESC, p.id DESC LIMIT 100`
-    ).bind(s.user.id).all();
+    ).bind(...args).all();
     return json(200, { posts: r.results });
   }
 
@@ -140,8 +209,12 @@ async function route(req, env, ctx) {
     if (!['text', 'link'].includes(kind)) throw new ApiError(422, 'validation_failed', 'Invalid input', { kind: 'text or link (media upload not yet supported)' });
     const body = requireString(b, 'body', { max: 5000 });
     const id = newId('pst');
-    await env.DB.prepare(`INSERT INTO posts(id,author_id,kind,body,created_at) VALUES (?,?,?,?,?)`).bind(id, s.user.id, kind, body, new Date().toISOString()).run();
-    return json(201, { post: { id, kind, body, author: s.user.handle } });
+    const topic = b.topic === undefined ? null : findInterestTopic(b.topic);
+    if (b.topic !== undefined && (!topic || kind !== 'text')) throw new ApiError(422,'invalid_topic','Select a valid topic for a text post');
+    const insert = env.DB.prepare(`INSERT INTO posts(id,author_id,kind,body,created_at) VALUES (?,?,?,?,?)`).bind(id, s.user.id, kind, body, new Date().toISOString());
+    if (topic) await env.DB.batch([insert,env.DB.prepare('INSERT INTO post_interest_topics(post_id,topic_id) VALUES (?,?)').bind(id,topic.id)]);
+    else await insert.run();
+    return json(201, { post: { id, kind, body, author: s.user.handle, ...(topic?{topic:topic.id}:{}) } });
   }
 
   if (m === 'POST' && (p === '/follows' || p === '/blocks')) {
@@ -177,6 +250,17 @@ async function route(req, env, ctx) {
     return json(200, { posts: r.results });
   }
   let mm;
+  if ((m === 'POST' || m === 'DELETE') && (mm = p.match(/^\/posts\/([\w-]{1,64})\/bookmark$/))) {
+    const s = requireActive(ctx);
+    const id = mm[1];
+    if (m === 'POST') {
+      const post = await postForEngagement(env,id);
+      await assertNotBlocked(env,s.user.id,post.author_id);
+      await rateLimit(env,`post-bookmark:${s.user.id}`,300,3600);
+      await env.DB.prepare('INSERT OR IGNORE INTO post_bookmarks(user_id,post_id,created_at) VALUES(?,?,?)').bind(s.user.id,id,new Date().toISOString()).run();
+    } else await env.DB.prepare('DELETE FROM post_bookmarks WHERE user_id=? AND post_id=?').bind(s.user.id,id).run();
+    return json(200,{bookmarked:m==='POST'});
+  }
   if ((m === 'POST' || m === 'DELETE') && (mm = p.match(/^\/posts\/([\w-]{1,64})\/like$/))) {
     const s = requireVerified(ctx);
     const post = await postForEngagement(env, mm[1]);
@@ -249,6 +333,38 @@ async function route(req, env, ctx) {
     return json(200, { user: { handle: u.handle, display_name: u.display_name, bio: u.bio || '', avatar_url: u.avatar_url || '', created_at: u.created_at } });
   }
 
+  if (m === 'GET' && p === '/memberships/me') {
+    const s = requireAuth(ctx);
+    return json(200, { membership: await membershipMe(env, s) });
+  }
+  if (m === 'POST' && (p === '/admin/memberships/resync' || p === '/admin/memberships/needs-review/retry')) {
+    const s = requirePermission(ctx, 'membership.resync');
+    await rateLimit(env, `mbr-resync:${s.user.id}`, 10, 600); // one shared owner budget for both operator actions
+    const isRetry = p !== '/admin/memberships/resync';
+    const body = isRetry ? await readJson(req) : null;
+    const tryAudit = async (e) => { try { await audit(env, e); return true; } catch { return false; } };
+    let out;
+    try { out = isRetry ? await retryNeedsReview(env, body) : await resyncMemberships(env); } catch (e) {
+      if (e instanceof ApiError && e.status === 503) await tryAudit({ actor: s.user.id, action: isRetry ? 'membership.needs_review_retry_refused' : 'membership.resync_refused', meta: { reason: e.details && e.details.reason || e.code } });
+      throw e;
+    }
+    // The state change above is already committed: an audit write failure must not turn it into a 500.
+    const meta = isRetry ? { subscriptions: out.subscriptions, checkouts: out.checkouts, all: out.all, subscription_ids: out.subscription_ids, checkout_ids: out.checkout_ids }
+      : { errors: out.errors, complete: out.complete, pending: out.pending, needs_review: out.needs_review, deferred_resolved: out.deferred_resolved, aborted: out.aborted, account_verified: out.account_verified, unverified_not_found: out.unverified_not_found };
+    const audited = await tryAudit({ actor: s.user.id, action: isRetry ? 'membership.needs_review_retry' : 'membership.resync', meta });
+    const res = isRetry ? { retry: out } : { resync: out };
+    if (!audited) { res.audit_failed = true; console.error('membership operator audit write failed', p); }
+    return json(200, res);
+  }
+  if (m === 'POST' && p === '/memberships/checkout') {
+    const s = requireVerified(ctx);
+    await rateLimit(env, `mbr-checkout:${s.user.id}`, 20, 600);
+    return json(200, await createMembershipCheckout(env, s, await readJson(req)));
+  }
+  if (m === 'POST' && (p === '/memberships/join' || p === '/memberships/activate' || p === '/memberships/grant')) {
+    requireAuth(ctx);
+    rejectClientMembershipGrant();
+  }
   if (m === 'GET' && p === '/ledger/balance') { const s = requireAuth(ctx); return json(200, { balance: await balance(env, s.user.id), currency: 'pikk_coin' }); }
   if (m === 'POST' && p === '/ledger/transfer') {
     const s = requireVerified(ctx); const b = await readJson(req);
@@ -320,9 +436,8 @@ async function route(req, env, ctx) {
 
   if (m === 'POST' && p === '/bootstrap/owner') return json(200, await bootstrapOwner(env, req, ip));
   if (m === 'GET' && p === '/admin/ops/summary') { requirePermission(ctx, 'ops.view'); 
-    // PIKK Vault (#236) not in this branch: no vault handler is wired, so the vault panel reports unknown.
-    // Once #236 lands: vaultHealth: () => mediaRoute(env, new Request(new URL('/vault/health', req.url)), ctx, 'GET', '/vault/health')
-    return json(200, await opsSummary(env, { vaultHealth: undefined })); }
+    // In-process owner-authorized read only; opsSummary strips media and backup identifiers.
+    return json(200, await opsSummary(env, { vaultHealth: () => mediaRoute(env, req, ctx, 'GET', '/vault/health') })); }
   if (m === 'GET' && p === '/admin/audit') {
     requirePermission(ctx, 'admin.access');
     const r = await env.DB.prepare(`SELECT id, actor_id, action, target, created_at FROM audit_log ORDER BY created_at DESC LIMIT 100`).all();
@@ -351,21 +466,24 @@ const worker = {
   async fetch(req, env, ectx) {
     const requestId = crypto.randomUUID();
     const cors = corsHeaders(env, req);
-    if (req.method === 'OPTIONS') {
-      return new Response(null, { status: cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
-    }
     let res;
-    try { res = await route(req, env, { waitUntil: ectx && typeof ectx.waitUntil === 'function' ? (p) => ectx.waitUntil(p) : undefined }); } catch (e) { res = errorResponse(e, requestId); }
+    try {
+      sentinelFirewall(req);
+      if (req.method === 'OPTIONS') return new Response(null, { status: cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
+      res = await route(req, env, { waitUntil: ectx && typeof ectx.waitUntil === 'function' ? (p) => ectx.waitUntil(p) : undefined });
+    } catch (e) { res = errorResponse(e, requestId); }
     for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
     res.headers.set('X-Request-Id', requestId);
     return res;
   },
   // Thin cron dispatcher: each subsystem exports one function; failures are isolated by allSettled.
-  // Master Mind no-ops unless MASTERMIND_JOBS_ENABLED === 'true'. No cron triggers are enabled in this branch.
+  // The dedicated five-minute Security Patrol trigger never runs Master Mind jobs.
   async scheduled(event, env, ctx) {
     const now = Date.now();
     ctx.waitUntil(Promise.allSettled([
-      runMasterMindScheduled(env, event, now),
+      event?.cron === SECURITY_PATROL_CRON
+        ? runSecurityPatrolScheduled(env, event, now)
+        : runMasterMindScheduled(env, event, now),
     ]).then(rs => rs.forEach(r => r.status === 'rejected' && console.error('scheduled task failed', r.reason && r.reason.message))));
   },
 };

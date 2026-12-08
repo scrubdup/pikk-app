@@ -17,7 +17,12 @@ import { GENDER_LABELS, genderOptionsHtml } from '../../backend/src/genders.js';
 import { navigate } from '../router.js';
 import { profileRouteHref } from '../profile-links.js';
 import { authApi, isPikkApiConfigured } from '../api/auth-client.js';
+import { noteLiveAuthMe, clearLiveAuthMe, currentAuthGeneration, isAuthGenerationCurrent, invalidateAuthProbes } from '../auth/readiness.js';
+import { getMembershipView, requestMembershipSync } from '../membership-sync.js';
+import { membershipChipText, paintMembershipStatus } from '../membership-view.js';
 import { accountApi } from '../api/account-client.js';
+import { renderSignupSecurityNotice } from './legal.js';
+import { signOutBackendSession } from '../auth/sign-out.js';
 
 function refresh(path) {
   navigate(path || '#/profile');
@@ -53,6 +58,15 @@ export function renderProfile(route) {
   // Public profile by id, including the signed-in owner's read-only preview.
   if (viewingOther || isOwnPreview) {
     const profile = getProfile(viewId);
+    // When the API is configured and this id/handle is not a local demo profile,
+    // load the persistent backend public profile (no localStorage invent).
+    if (!profile && isPikkApiConfigured() && viewingOther) {
+      return shellPage(
+        'Profile',
+        `<section id="backendPublicProfile" data-handle="${esc(viewId)}"><div class="card muted">Loading @${esc(viewId)}…</div></section>`,
+        { lead: 'Persistent PIKK account profile' }
+      );
+    }
     if (!profile) {
       return shellPage(
         'Profile',
@@ -67,7 +81,7 @@ export function renderProfile(route) {
     const body = `
       <section class="pikk-profile-cover" aria-label="Public PIKK profile">
         <div class="pikk-profile-cover-inner">
-          <span class="pikk-profile-cover-kicker">PIKK · CREATOR PROFILE</span>
+          <span class="pikk-profile-cover-kicker">${isPikkApiConfigured() ? 'PIKK · LOCAL DEMO PROFILE' : 'PIKK · CREATOR PROFILE'}</span>
           ${avatarHtml(profile)}
           <div>
             <h2 style="margin:0">${esc(profile.username)}${profile.verified ? ' ✓' : ''}</h2>
@@ -126,7 +140,7 @@ export function renderProfile(route) {
         <p class="kicker">PIKK · YOUR PROFILE</p>
         <h2>Your space. Your people. <span>One PIKK.</span></h2>
         <p>Create your PIKK account or sign in to follow creators, post, message and use account tools.</p>
-        <span class="chip">${isPikkApiConfigured() ? "Backend account service connected" : "Account service configuration pending"}</span>
+        <span class="chip">${isPikkApiConfigured() ? "Account API configured · live availability not yet verified" : "Account service configuration pending"}</span>
       </section>
       <div class="card">
         <p class="kicker">PIKK account</p>
@@ -136,6 +150,7 @@ export function renderProfile(route) {
         <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" /></div>
         <div class="field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="10" placeholder="10+ chars · a letter + a number" /></div>
         <div class="field"><label for="signupGender">Gender</label><select id="signupGender" required>${genderOptionsHtml()}</select><small class="muted">Chosen once at signup and cannot be changed later.</small></div>
+        ${renderSignupSecurityNotice()}
         <button class="btn primary block" id="signupAccountBtn">Create PIKK account</button>
       </div>
       <div class="card">
@@ -143,6 +158,7 @@ export function renderProfile(route) {
         <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" /></div>
         <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" /></div>
         <button class="btn primary block" id="loginAccountBtn">Sign in</button>
+        <p style="margin:10px 0 0"><a class="muted" href="#/forgot-password">Forgot password?</a></p>
         <p class="muted" style="margin:10px 0 0">PIKK uses a secure server session cookie. Your password is not stored in browser-local profile state.</p>
       </div>
       <div class="card">
@@ -177,7 +193,9 @@ export function renderProfile(route) {
           <h2 style="margin:0">${esc(user.username)}</h2>
           <p class="muted" style="margin:4px 0 0">${esc(user.bio)}</p>
           <span class="chip">${user.authSource === 'backend' ? (user.emailVerified ? 'Backend account · email verified' : 'Backend account · verification pending') : 'Legacy demo account'}</span>
-          ${m.skeetPlus || m.backstage || m.innerCircle ? `<span class="chip">${m.innerCircle ? 'Inner Circle' : m.backstage ? 'Backstage' : 'PIKK+'}</span>` : ''}
+          ${isPikkApiConfigured()
+            ? (() => { const c = membershipChipText(getMembershipView()); return `<span class="chip" data-server-membership="chip"${c ? '' : ' hidden'}>${esc(c || '')}</span>`; })()
+            : (m.skeetPlus || m.backstage || m.innerCircle ? `<span class="chip">${m.innerCircle ? 'Inner Circle' : m.backstage ? 'Backstage' : 'PIKK+'}</span>` : '')}
         </div>
       </div>
       <div class="stats pikk-profile-stats">
@@ -255,6 +273,51 @@ export function renderProfile(route) {
 }
 
 export function bindProfile(root) {
+  const backendPublic = root.querySelector('#backendPublicProfile');
+  if (backendPublic && isPikkApiConfigured()) {
+    const handle = backendPublic.dataset.handle || '';
+    accountApi.publicProfile(handle).then((data) => {
+      const p = data?.user;
+      if (!p?.handle) throw new Error('User not found');
+      const avatar = p.avatar_url
+        ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="" style="object-fit:cover" />`
+        : `<div class="avatar">${esc((p.display_name || p.handle || '?')[0].toUpperCase())}</div>`;
+      const canFollow = getState().user?.authSource === 'backend' && getState().user?.handle
+        && getState().user.handle.toLowerCase() !== String(p.handle).toLowerCase();
+      backendPublic.innerHTML = `
+        <section class="pikk-profile-cover" aria-label="Public PIKK profile">
+          <div class="pikk-profile-cover-inner">
+            <span class="pikk-profile-cover-kicker">PIKK · PUBLIC PROFILE</span>
+            ${avatar}
+            <div>
+              <h2 style="margin:0">${esc(p.display_name || p.handle)}</h2>
+              <p class="muted" style="margin:4px 0 0">@${esc(p.handle)}</p>
+              <p class="muted" style="margin:6px 0 0">${esc(p.bio || '')}</p>
+            </div>
+          </div>
+          <div class="row wrap pikk-profile-shortcuts">
+            ${canFollow ? `<button type="button" class="btn primary" id="backendPubFollow" data-handle="${esc(p.handle)}">Follow</button>` : ''}
+            <a class="btn" href="#/posts">Posts feed</a>
+            <a class="btn ghost" href="#/messages?view=new&handle=${encodeURIComponent(p.handle)}">Message</a>
+            <a class="btn ghost" href="#/profile">My profile</a>
+          </div>
+        </section>`;
+      root.querySelector('#backendPubFollow')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        try {
+          const { postsApi } = await import('../api/posts-client.js');
+          await postsApi.follow(btn.dataset.handle);
+          toast('Following @' + btn.dataset.handle);
+          btn.textContent = 'Following';
+          btn.disabled = true;
+        } catch (err) {
+          toast(err?.code === 'email_unverified' ? 'Verify your email before following' : (err?.message || 'Could not follow'));
+        }
+      });
+    }).catch((err) => {
+      backendPublic.innerHTML = `<div class="card muted">${esc(err?.status === 404 ? 'User not found' : (err?.message || 'Could not load profile'))}<br/><a class="btn" href="#/profile">Back</a></div>`;
+    });
+  }
   import('../api/verification-client.js').then(async (api) => {
     const out = root.querySelector('#accountGenderValue');
     if (!out) return;
@@ -278,13 +341,19 @@ export function bindProfile(root) {
       clearAuthenticatedUser();
     }
     if (!cachedUser || cachedUser.authSource === 'backend') {
+      const probeGen = currentAuthGeneration();
       authApi.me().then((session) => {
+        if (!isAuthGenerationCurrent(probeGen)) return; // signed out / switched while in flight
         if (!session?.user) return;
         syncRemoteAuthUser(session.user);
+        noteLiveAuthMe(session.user);
+        requestMembershipSync();
         if (!cachedUser || cachedUser.id !== session.user.id || !cachedUser.emailVerified === !session.user.email_verified) {
           refresh('#/profile');
         }
       }).catch((err) => {
+        if (!isAuthGenerationCurrent(probeGen)) return;
+        clearLiveAuthMe();
         if (err?.status === 401 && cachedUser?.authSource === 'backend') {
           clearAuthenticatedUser();
           refresh('#/profile');
@@ -297,6 +366,8 @@ export function bindProfile(root) {
   root.querySelector('#signupAccountBtn')?.addEventListener('click', async () => {
     const gender = root.querySelector('#signupGender')?.value || '';
     if (!gender) { toast('Choose your gender. It cannot be changed later.'); return; }
+    // AG-1: a new signup supersedes any older in-flight /auth/me probe (old cookie) before and after the request.
+    const signupGen = invalidateAuthProbes();
     try {
       const result = await authApi.signup({
         gender,
@@ -305,7 +376,10 @@ export function bindProfile(root) {
         email: root.querySelector('#signupEmail')?.value?.trim(),
         password: root.querySelector('#signupPassword')?.value || '',
       });
+      if (!isAuthGenerationCurrent(signupGen)) return; // signed out / superseded while the signup was pending
+      invalidateAuthProbes(); // probes started while the signup was pending may still carry the old cookie
       syncRemoteAuthUser(result.user);
+      noteLiveAuthMe(result.user);
       toast(result.user?.email_verified ? 'Account created' : 'Account created · email verification pending');
       refresh('#/profile');
     } catch (err) {
@@ -318,8 +392,12 @@ export function bindProfile(root) {
         email: root.querySelector('#loginEmail')?.value?.trim(),
         password: root.querySelector('#loginPassword')?.value || '',
       });
+      const loginGen = invalidateAuthProbes(); // a new sign-in supersedes any older in-flight probe
       const session = await authApi.me();
+      if (!isAuthGenerationCurrent(loginGen)) return; // signed out again before /auth/me returned
       syncRemoteAuthUser(session.user);
+      noteLiveAuthMe(session.user);
+      requestMembershipSync();
       toast('Signed in');
       refresh('#/profile');
     } catch (err) {
@@ -340,11 +418,18 @@ export function bindProfile(root) {
     }
   });
   root.querySelector('#signoutBtn')?.addEventListener('click', async () => {
-    try { await authApi.logout(); } catch {}
-    clearAuthenticatedUser();
-    toast('Signed out');
+    if (!isPikkApiConfigured()) { // demo mode: local only, unchanged
+      clearLiveAuthMe();
+      clearAuthenticatedUser();
+      toast('Signed out');
+      refresh('#/profile');
+      return;
+    }
+    const { message } = await signOutBackendSession(); // invalidates probes before POST /auth/logout; clears locally even on error
+    toast(message);
     refresh('#/profile');
   });
+
   root.querySelector('#saveProfile')?.addEventListener('click', async () => {
     const current = getState().user;
     const bio = root.querySelector('#editBio')?.value || '';

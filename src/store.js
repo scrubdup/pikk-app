@@ -470,6 +470,7 @@ export function signInLocal(username) {
 }
 
 export function signOut() {
+  serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
   state = { ...state, user: null };
   save(state);
 }
@@ -501,6 +502,7 @@ export function syncRemoteAuthUser(remoteUser) {
 
 export function clearAuthenticatedUser() {
   serverRoles = [];
+  serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
   state = { ...state, user: null };
   save(state);
 }
@@ -524,6 +526,8 @@ export function updateProfile({ bio, avatar, username }) {
 export function setMembership(tier, on = true) {
   const user = state.user;
   if (!user) return { error: 'signin' };
+  // Paid membership cannot be self-granted in the browser when the API is configured.
+  if (isApiConfigured()) return { error: 'server_authoritative', membership: getMembership() };
 
   // Canonical demo field: user.membership = 'skeet+' | 'backstage' | 'inner' | null
   let membership = user.membership ?? null;
@@ -556,7 +560,56 @@ export function setMembership(tier, on = true) {
   return next;
 }
 
+/** True when the frontend is wired to the Worker API (not local demo-only). */
+export function isApiConfigured() {
+  const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
+  const apiBase = (typeof window !== 'undefined' && typeof window.__PIKK_API_BASE__ === 'string' && window.__PIKK_API_BASE__.trim())
+    || String(env.VITE_PIKK_API_BASE || '').trim();
+  return !!apiBase;
+}
+
+// Server membership from GET /memberships/me — never persisted to localStorage.
+// Tied to the identity (userId) it was fetched for; see src/membership-sync.js for the fetch lifecycle.
+const EMPTY_SERVER_MEMBERSHIP = Object.freeze({
+  status: 'inactive', plan: null, authoritative: true, userId: null,
+  billing_configured: false, activation: 'not_available', source: 'none', billing_reason: null,
+  subscription_status: null, current_period_end: null, cancel_at_period_end: false,
+  entitlements: null, entitlement_policy: 'unconfigured',
+});
+let serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
+export function setServerMembership(m, { userId = null } = {}) {
+  if (!m || typeof m !== 'object') {
+    serverMembership = { ...EMPTY_SERVER_MEMBERSHIP };
+    return { ...serverMembership };
+  }
+  const active = m.status === 'active' && typeof m.plan === 'string' && !!m.plan;
+  serverMembership = {
+    ...EMPTY_SERVER_MEMBERSHIP,
+    status: active ? 'active' : 'inactive',
+    plan: active ? m.plan : null,
+    userId: userId ? String(userId) : null,
+    billing_configured: m.billing_configured === true,
+    activation: typeof m.activation === 'string' ? m.activation : 'not_available',
+    source: typeof m.source === 'string' ? m.source : 'none',
+    billing_reason: typeof m.billing_reason === 'string' ? m.billing_reason : null,
+    subscription_status: typeof m.subscription_status === 'string' ? m.subscription_status : null,
+    current_period_end: typeof m.current_period_end === 'string' ? m.current_period_end : null,
+    cancel_at_period_end: m.cancel_at_period_end === true,
+    entitlements: m.entitlements && typeof m.entitlements === 'object' ? { ...m.entitlements } : null,
+    entitlement_policy: typeof m.entitlement_policy === 'string' ? m.entitlement_policy : 'unconfigured',
+  };
+  return { ...serverMembership };
+}
+export function getServerMembership() {
+  return { ...serverMembership };
+}
+
 export function getMembership() {
+  // When API is configured, localStorage / demo user.membership is not authority.
+  // The server reports a plan id, not entitlements (entitlements: null, entitlement_policy: 'unconfigured'),
+  // so no Vault tier / ad-free / perk is ever inferred from an active plan id here. Mapping plans to
+  // entitlements is an owner decision that must arrive from the server explicitly.
+  if (isApiConfigured()) return null;
   const user = state.user;
   if (!user) return null;
   if (user.membership) return user.membership;
@@ -1572,8 +1625,9 @@ function seedDemoAppGoalObj(now = Date.now()) {
   return {
     id: makeGoalId('app'),
     scope: 'app',
-    name: 'PIKK daily community goal',
-    targetAmount: 50,
+    name: 'PIKK Community Donations',
+    targetAmount: 0,
+    goalConfigured: false,
     raised: 0,
     endsAt: now + DAY_MS,
     createdAt: now,
@@ -1603,8 +1657,8 @@ export function getAppDailyGoal(now = Date.now()) {
   }
   if (changed) persistDailyGoals(bucket);
   // Migrate legacy seeded branding without resetting progress or its 24h timer.
-  if (bucket.app && bucket.app.name === 'DBS daily community goal') {
-    bucket = { ...bucket, app: { ...bucket.app, name: 'PIKK daily community goal' } };
+  if (bucket.app && bucket.app.goalConfigured !== true && ['DBS daily community goal','PIKK daily community goal'].includes(bucket.app.name)) {
+    bucket = { ...bucket, app: { ...bucket.app, name: 'PIKK Community Donations', targetAmount: 0, goalConfigured:false, completedAt:null } };
     persistDailyGoals(bucket);
   }
   return cloneGoal(bucket.app);
@@ -1623,6 +1677,7 @@ export function setAppDailyGoal({ name, targetAmount } = {}) {
     id: makeGoalId('app'),
     scope: 'app',
     name: n,
+    goalConfigured: true,
     targetAmount: round2(target),
     raised: 0,
     endsAt: now + DAY_MS,
@@ -3164,12 +3219,13 @@ export function getGiftBattleDayWindow(now = Date.now()) {
 }
 
 /** §29 Multi-Guest Livestreams — fake stage, invite/join, gift split disclosure (TEST MODE) */
-const MG_MAX_GUESTS = 4;
+export const MG_MAX_GUESTS = 20;
 const MG_DEMO_CONTACTS = [
   { id: 'maya', username: 'MayaBeats', bio: 'Creator · beats & live demos' },
   { id: 'fanjay', username: 'FanJay', bio: 'Day-one fan · playlist curator' },
   { id: 'ria', username: 'RiaLoops', bio: 'Demo co-host · loops & hooks' },
   { id: 'dez', username: 'DezOnMic', bio: 'Demo guest · freestyle nights' },
+  ...Array.from({length:17},(_,i)=>({id:'mg-demo-'+(i+5),username:'TestGuest'+(i+5),bio:'Simulated test participant · not a real account'})),
 ];
 
 function mgBucket() {
@@ -3366,6 +3422,7 @@ export function acceptGuest(guestId) {
   const idx = guests.findIndex((g) => g.id === guestId);
   if (idx < 0) return { error: 'not_found' };
   if (guests[idx].status === 'joined') return { session: s, guest: guests[idx] };
+  if (guests[idx].status !== 'invited') return { error: 'not_invited' };
 
   const joined = guests.filter((g) => g.status === 'joined').length;
   if (joined >= (s.maxGuests || MG_MAX_GUESTS)) return { error: 'full' };
@@ -6837,6 +6894,7 @@ export function listEngagementAlerts({ openOnly = true } = {}) {
 }
 
 export function markEngagementAlertHandled(id, note) {
+  if (!isAdmin()) return { error: 'admin' };
   const aid = String(id || '');
   if (!aid) return { error: 'missing' };
   const alerts = Array.isArray(state.engagementAlerts) ? state.engagementAlerts : [];

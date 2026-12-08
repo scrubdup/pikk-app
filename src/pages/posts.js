@@ -1,3 +1,4 @@
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import {
   getState,
   createPost,
@@ -82,7 +83,7 @@ export function renderPersistentPosts(posts=[], { focusId='', currentHandle='' }
       <div class="meta">
         <div class="avatar">${esc((p.display_name || handle || '?')[0].toUpperCase())}</div>
         <div class="spacer">
-          <div class="who"><a href="#/user?h=${encodeURIComponent(handle)}" data-user-link="${esc(handle)}">@${esc(handle)}</a> <span class="chip">Persistent</span> <span class="chip">${esc(p.kind || 'text')}</span></div>
+          <div class="who"><a href="#/profile/${encodeURIComponent(handle)}" data-user-link="${esc(handle)}">@${esc(handle)}</a> <span class="chip">Persistent</span> <span class="chip">${esc(p.kind || 'text')}</span></div>
           <div class="when">${new Date(p.created_at).toLocaleString()}</div>
         </div>
         ${canFollow ? `<button class="btn ghost persistent-follow" data-handle="${esc(handle)}">Follow</button>` : ''}
@@ -106,14 +107,14 @@ export function renderPersistentPosts(posts=[], { focusId='', currentHandle='' }
 export function renderPosts(route) {
   const remote = isPostsApiConfigured();
   const { posts, likes, comments, user, postShares } = getState();
-  const tab = route?.query?.tab === 'following' ? 'following' : 'discover';
+  const tab = ['following','artists','interests'].includes(route?.query?.tab) ? route.query.tab : 'discover';
   const focusId = route?.query?.focus || '';
 
   const followingSet = new Set(user?.following || []);
   const filtered =
     tab === 'following' && user
       ? posts.filter((p) => followingSet.has(p.userId) || p.userId === user.id)
-      : posts;
+      : tab === 'artists' || tab === 'interests' ? [] : posts;
 
   const presets = POST_IMAGE_PRESETS.map(
     (p) =>
@@ -173,6 +174,10 @@ export function renderPosts(route) {
     <div class="row wrap" style="margin-bottom:12px;gap:8px">
       <a class="chip pikk-chip${tab === 'discover' ? ' on' : ''}"${tab === 'discover' ? ' aria-current="page"' : ''} href="#/posts">Discover</a>
       <a class="chip pikk-chip${tab === 'following' ? ' on' : ''}"${tab === 'following' ? ' aria-current="page"' : ''} href="#/posts?tab=following">Following</a>
+      <a class="chip pikk-chip${tab === 'artists' ? ' on' : ''}"${tab === 'artists' ? ' aria-current="page"' : ''} href="#/posts?tab=artists">Artists</a>
+      <a class="chip pikk-chip${tab === 'interests' ? ' on' : ''}"${tab === 'interests' ? ' aria-current="page"' : ''} href="#/posts?tab=interests">My interests</a>
+      <a class="btn ghost" href="#/interests">Edit interests</a>
+      <a class="btn ghost" href="#/topics">Post to a topic</a>
       <a class="btn ghost" href="#/profile/dbs">@DatBoiSkeet</a>
     </div>`;
 
@@ -263,26 +268,29 @@ export function renderPosts(route) {
 
   const feedHtml = remote
     ? '<section id="pikkPersistentPosts" aria-live="polite"><div class="card muted">Loading persistent posts…</div></section>'
-    : (feed || empty);
+    : (['artists','interests'].includes(tab) ? '<div class="card muted">Account-backed feeds require the PIKK API. Official artist picks are available above.</div>' : (feed || empty));
   return shellPage(
     'Posts',
-    (remote ? '' : hotStripHtml()) + composer + tabs + feedHtml,
+    (remote ? '' : hotStripHtml()) + composer + tabs + renderArtistShelf('posts') + feedHtml,
     {
       lead: remote
         ? 'Persistent PIKK text posts · Discover and Following load from the backend. Media uploads are next.'
-        : 'Post Text, a Picture, Short, or Video · Shorts live here (not separate tabs) · Hot strip ranks engagement.',
+        : 'Demo · this browser only (localStorage) · Post Text, Picture, Short, or Video · not shared across devices.',
     }
   );
 }
 
 export function bindPosts(root) {
+  bindArtistShelf(root);
   const remote = isPostsApiConfigured();
   const persistentHost = root.querySelector('#pikkPersistentPosts');
   const loadPersistentPosts = async () => {
     if (!remote || !persistentHost) return;
     try {
-      const following = typeof location !== 'undefined' && location.hash.includes('tab=following');
-      const data = following ? await postsApi.following() : await postsApi.discover();
+      const tab = new URLSearchParams(location.hash.split('?')[1] || '').get('tab');
+      const data = tab === 'following' ? await postsApi.following() : tab === 'artists' ? await postsApi.artists() : tab === 'interests' ? await postsApi.myInterestFeed() : await postsApi.discover();
+      if (!persistentHost.isConnected) return;
+      if (!(data.posts || []).length && ['artists','interests'].includes(tab)) { persistentHost.innerHTML = tab === 'artists' ? '<div class="card muted">No posts from self-declared artist accounts yet.</div>' : '<div class="card muted">No matching interest posts yet. <a href="#/interests">Edit interests</a> or <a href="#/topics">browse topics</a>.</div>'; return; }
       persistentHost.innerHTML = renderPersistentPosts(data.posts || [], {
         focusId: new URLSearchParams((location.hash.split('?')[1] || '').split('#')[0]).get('focus') || '',
         currentHandle: getState().user?.handle || '',
@@ -353,6 +361,7 @@ export function bindPosts(root) {
       const media = (root.querySelector('#postImg')?.value || '').trim();
 
       if (remote) {
+        // API is authoritative: never fall back to localStorage createPost on failure.
         if (mediaType !== 'text') {
           return toast('Persistent Picture/Short/Video uploads are not connected yet');
         }

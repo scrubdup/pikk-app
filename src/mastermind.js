@@ -3,7 +3,7 @@
 export const STATUSES = ['healthy', 'degraded', 'down', 'stale', 'unknown', 'demo'];
 export const PANEL_LABELS = {
   api: 'API', database: 'Database', shield: 'PIKK Shield', support: 'Support', audit: 'Audit log',
-  ledger: 'Ledger / Revenue', vault: 'Vault media', live: 'Live', broadcast: 'Broadcast', costs: 'Costs', backups: 'Backups', workers: 'Workers (heartbeats)', jobs: 'Jobs',
+  ledger: 'Ledger / Revenue', vault: 'Vault media', live: 'Live', broadcast: 'Broadcast', costs: 'Costs', backups: 'Backups', workers: 'Workers (heartbeats)', jobs: 'Jobs', securityPatrol: 'Security patrol signals', sentinel: 'PIKK Sentinel · internal firewall',
 };
 
 export function apiBase(env = {}) {

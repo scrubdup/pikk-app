@@ -77,6 +77,7 @@ export function renderPikkShop() {
       </div>
       <div class="pikk-shop-hero-gallery" aria-label="Featured product photography">${spotlightHtml}</div>
     </section>
+    <section class="card" aria-label="Streetwear brand discovery"><p class="kicker">STYLE WATCH</p><h3>Discover more brands</h3><p class="muted">Editorial discovery only. Foreign X-Change remains the featured shop. No inventory, seller partnership, or PIKK checkout is claimed for these brands.</p><div class="grid-2"><a class="preview-card" href="https://www.chromehearts.com/" target="_blank" rel="noopener noreferrer"><strong>Chrome Hearts</strong><small>Official website ↗</small></a><a class="preview-card" href="https://awfullottacoughsyrup.com/" target="_blank" rel="noopener noreferrer"><strong>Awful Lot of Cough Syrup</strong><small>External brand website ↗</small></a><div class="preview-card"><strong>Kool Kiy</strong><small>Merchant verification pending</small></div><div class="preview-card"><strong>Pape</strong><small>Exact brand identity pending</small></div></div></section>
     <nav class="pikk-shop-departments pikk-shop-category-nav" aria-label="Browse shopping categories">
       <button type="button" class="pikk-shop-category on" data-category="All" aria-pressed="true">Featured</button>
       <button type="button" class="pikk-shop-category" data-category="Jackets" aria-pressed="false">Jackets</button>

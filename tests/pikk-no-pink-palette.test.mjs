@@ -26,15 +26,25 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 function walk(dir) {
   return readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 }
-test('no pink/magenta/purple/salmon/lavender colors anywhere in app source', () => {
+// Owner's Dec 3 update permits only Girl Talk's scoped accents, not a global palette change.
+const girlTalkAccents = new Set(['#f9a8d4','#be185d','#ec4899']);
+function scopedGirlTalkAccent(f,src,index,color) {
+  if (!girlTalkAccents.has(color.toLowerCase())) return false;
+  const line=src.slice(src.lastIndexOf('\n',index)+1,src.indexOf('\n',index)===-1?src.length:src.indexOf('\n',index));
+  if (f.endsWith('/src/section-accents.css')) return line === 'html body :is(#app,#sideNav,#pikkConnectMenu) a[href="#/girl-talk"], html body #app #pikkGirlTalk { --pikk-special-fill:#be185d; --pikk-special-edge:#f9a8d4; }';
+  if (!f.endsWith('/src/pages/girl-talk.js')) return false;
+  return /^\s*#pikkGirlTalk \.girl-(?:action(?::focus-visible)?|category|kicker)\s*\{[^{}]+\}\s*$/.test(line);
+}
+test('no pink/magenta/purple/salmon/lavender outside owner-approved Girl Talk accents', () => {
   const files = [...walk(join(root, 'src')).filter((f) => /\.(css|js)$/.test(f) && !f.endsWith('store.js')), join(root, 'index.html')];
   const bad = [];
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    for (const [m, h] of src.matchAll(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])/g)) {
+    for (const match of src.matchAll(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])/g)) {
+      const [m,h] = match;
       const full = h.length >= 6 ? h : [...h.slice(0, 3)].map((c) => c + c).join('');
       const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
-      if (offPalette(r, g, b)) bad.push(`${f.slice(root.length)} ${m}`);
+      if (offPalette(r, g, b) && !scopedGirlTalkAccent(f,src,match.index,m)) bad.push(`${f.slice(root.length)} ${m}`);
     }
     for (const [m, r, g, b] of src.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) if (offPalette(+r, +g, +b)) bad.push(`${f.slice(root.length)} ${m}`);
     for (const [m] of src.matchAll(/\b(hotpink|deeppink|fuchsia|magenta|violet|orchid|salmon|lightcoral)\b\s*[;,)]/gi)) bad.push(`${f.slice(root.length)} ${m}`);

@@ -1,5 +1,7 @@
 import {esc, shellPage, toast} from '../ui.js';
 import {normalizeShieldSubmission,readShieldIntakes,saveShieldIntake,removeShieldIntake,RIGHTS_OPTIONS,safeShieldUrl,serializeShieldDrafts,importShieldDrafts} from '../pikk-shield.js';
+import {renderMusicRightsNotice} from '../music-rights-notice.js';
+import {bindSecureIntake,renderSecureIntake} from './shield-secure-intake.js';
 const data = () => readShieldIntakes(window.localStorage);
 export function renderShield() {
   const entries = data();
@@ -25,20 +27,21 @@ export function renderShield() {
       <header class="shield-hero">
         <div class="shield-kicker">PIKK CREATOR PROTECTION · EARLY ACCESS</div>
         <h2>Your music. Your rights. Your control.</h2>
-        <p>Record a draft ownership declaration for music you have rights to. This prototype saves information only on this device.</p>
-        <p class="shield-notice"><strong>TEST MODE:</strong> No upload scanning, automated fingerprinting, copyright registration, takedown, or staff review is active. These records are not sent to PIKK.</p>
+        <p>Record a draft ownership declaration for music you have rights to. Local drafts save information only on this device. Secure intake availability is checked separately.</p>
+        <p class="shield-notice"><strong>TEST MODE:</strong> No upload scanning, automated fingerprinting, copyright registration, takedown, or staff review is active. Local draft records are not sent to PIKK.</p>
       </header>
+      ${renderMusicRightsNotice()}
       <div class="shield-grid">
         <section class="card shield-panel">
           <h3>Rights declaration draft</h3>
-          <p class="muted">Only certify work you own or are authorized to distribute. Do not enter confidential agreements or private documents.</p>
+          <p class="muted">Only certify work you own or are authorized to distribute. This is preparation for a future secure review, not permission to claim another upload. Do not enter confidential agreements or private documents.</p>
           <form id="shieldForm">
             <div class="field"><label for="shieldTitle">Song or album title *</label><input id="shieldTitle" name="title" maxlength="120" required /></div>
             <div class="field"><label for="shieldOwner">Rights holder / artist *</label><input id="shieldOwner" name="owner" maxlength="100" required /></div>
             <div class="field"><label for="shieldRights">Rights basis *</label><select id="shieldRights" name="rights" required>${RIGHTS_OPTIONS.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></div>
             <div class="field"><label for="shieldContact">Contact for future review *</label><input id="shieldContact" name="contact" maxlength="180" required placeholder="Artist email or business contact" /></div>
             <div class="field"><label for="shieldSource">Official public source link (optional)</label><input id="shieldSource" name="source" type="url" placeholder="https://..." /></div>
-            <div class="field"><label for="shieldNotes">Rights details (optional)</label><textarea id="shieldNotes" name="notes" maxlength="800" placeholder="Describe your original work or license permission"></textarea></div>
+            <div class="field"><label for="shieldNotes">Rights details (optional)</label><textarea id="shieldNotes" name="notes" maxlength="800" placeholder="Describe your original work or license permission; note any co-owners, territory, samples or nonexclusive rights"></textarea></div>
             <label class="shield-certify"><input id="shieldCertify" type="checkbox" required /> I certify that I own or am authorized to use these rights, and understand that this is a local draft, not registration or a submitted claim.</label>
             <div class="row wrap shield-form-actions"><button type="submit" class="btn primary">Save rights draft on this device</button><button type="reset" class="btn ghost">Clear form</button></div>
           </form>
@@ -46,10 +49,10 @@ export function renderShield() {
         <section class="card shield-panel">
           <h3>Protection roadmap</h3>
           <div class="shield-roadmap">
-            <div><strong>01 · Rights declarations</strong><span>Local drafts available now; secure submission and admin review not connected</span></div>
+            <div><strong>01 · Rights declarations</strong><span>Local drafts available now; secure intake requires server activation</span></div>
             <div><strong>02 · Audio fingerprinting</strong><span>Planned — no matching or altered-audio detection active</span></div>
             <div><strong>03 · Dispute and appeals</strong><span>Planned — no claim or takedown enforcement active</span></div>
-            <div><strong>04 · External platform notices</strong><span>Planned — PIKK cannot automatically remove copies from YouTube, Apple or Spotify</span></div>
+            <div><strong>04 · External platform notices</strong><span>Planned — Rights intake, human review and external notices required; no automatic removal from YouTube, Apple or Spotify</span></div>
           </div>
           <div class="row wrap shield-drafts-header"><h3>My local drafts (${entries.length})</h3><div class="row wrap shield-backup-actions">${entries.length ? '<button type="button" class="btn ghost" id="shieldExportDrafts">Download local backup (.json)</button>' : ""}<button type="button" class="btn ghost" id="shieldImportDrafts">Restore local backup (.json)</button><input id="shieldImportFile" type="file" accept=".json,application/json" hidden aria-label="Choose a PIKK Shield JSON backup" /></div></div>
           <p class="muted shield-backup-notice">Backups contain your contact and rights details. Store them privately. Restoring merges drafts on this device only; it does not register or submit copyright claims.</p>
@@ -58,9 +61,11 @@ export function renderShield() {
           ${entries.length ? '<p class="muted" id="shieldSearchEmpty" hidden>No saved drafts match your search.</p>' : ""}
         </section>
       </div>
+      <div id="shieldSecureIntake">${renderSecureIntake({state:'loading'})}</div>
     </div>`, {lead:'Rights declaration preview · No official copyright protection is active yet'});
 }
 export function bindShield(root) {
+  void bindSecureIntake(root.querySelector('#shieldSecureIntake'));
   root.querySelector('#shieldForm')?.addEventListener('submit', event=>{
     event.preventDefault();
     const f=event.currentTarget;

@@ -41,9 +41,16 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+/** GET /memberships/me (read-only; server-authoritative). */
+export const membershipApi = {
+  me: () => request('/memberships/me'),
+};
+
 export const authApi = {
   health: () => request('/health'),
   me: () => request('/auth/me'),
+  sessions: () => request('/auth/sessions'),
+  revokeOtherSessions: password => request('/auth/sessions/revoke-others',{method:'POST',body:{password}}),
   signup: ({ email, handle, displayName, password, signupRoles = ['member'], gender }) =>
     request('/auth/signup', {
       method: 'POST',
@@ -53,4 +60,7 @@ export const authApi = {
   logout: () => request('/auth/logout', { method: 'POST', body: {} }),
   verifyEmail: (token) => request('/auth/verify', { method: 'POST', body: { token } }),
   resendVerification: () => request('/auth/resend-verification', { method: 'POST', body: {} }),
+  forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: ({ token, password }) =>
+    request('/auth/reset-password', { method: 'POST', body: { token, password } }),
 };
