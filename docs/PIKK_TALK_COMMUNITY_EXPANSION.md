@@ -1,0 +1,2 @@
+# PIKK Talk and community expansion
+Dedicated /talk uses canonical server topic posts (text, likes, comments, bookmarks, reports), not duplicate feeds or fake news. Added topics for news, politics, entertainment, events, opportunities, reviews, financial literacy, talent, courses and cooking. New directory/Home links are discussion features only; verified news, job applications, tickets, ratings, financial data, instruction and talent hiring remain separate planned services. No production migration or paid integration required.

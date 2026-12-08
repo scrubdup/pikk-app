@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {validPoll,loadPolls,changePoll,normalizePoll} from '../src/api/polls-client.js';
+import {renderPollCards} from '../src/pages/polls.js';
+const base='https://api.test',res=(status,data)=>({status,ok:status>=200&&status<300,json:async()=>data});
+const p={id:'pst_x',question:'<script>',author:'creator',owned:true,closed_at:null,voted_option:null,options:[{id:0,label:'Yes',votes:2},{id:1,label:'No',votes:1}]};
+test('inactive polls do not render creation or voting controls',async()=>{const r=await loadPolls(base,async()=>res(503,{error:{code:'polls_disabled'}}));assert.equal(r.state,'inactive');assert.doesNotMatch(renderPollCards(r),/pikkPollCreate|data-poll-action="vote"/);});
+test('poll result rendering escapes content and prevents voting twice',()=>{assert.ok(validPoll(p));const h=renderPollCards({state:'ok',polls:[p]});assert.doesNotMatch(h,/<script>/);assert.match(h,/67%/);assert.match(h,/data-poll-action="vote"/);assert.doesNotMatch(renderPollCards({state:'ok',polls:[{...p,voted_option:0}]}),/data-poll-action="vote"/);assert.doesNotMatch(renderPollCards({state:'ok',polls:[{...p,closed_at:'2026-12-05'}]}),/data-poll-action="vote"|data-poll-action="close"/);});
+test('only allowed poll mutations and strict options',async()=>{assert.throws(()=>normalizePoll('x',['Yes','yes']));let calls=[];const f=async(url,opts)=>{calls.push([url,opts]);return res(200,{poll:{...p,voted_option:0}});};assert.equal((await changePoll(base,'delete',{id:'pst_x'},f)).state,'invalid_action');assert.equal((await changePoll(base,'vote',{id:'pst_x',option_id:0},f)).state,'ok');assert.equal(calls[0][1].credentials,'include');});

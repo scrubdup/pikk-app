@@ -2,6 +2,7 @@
 // dispatcher can call Vault and other modules (e.g. Master Mind #336) with one line each.
 import { scheduledTick } from './processing.js';
 import { runBackup } from './backup.js';
+import { SECURITY_PATROL_CRON } from './security-patrol.js';
 import { BACKUP } from './media-config.js';
 
 // Off switch: Vault cron work runs only when env.VAULT_CRON_ENABLED === 'true'.
@@ -10,6 +11,7 @@ export const vaultCronEnabled = (env) => !!env && env.VAULT_CRON_ENABLED === 'tr
 
 // Argument order matches runMasterMindScheduled(env, event, now).
 export async function runVaultCron(env, event, now = Date.now()) {
+  if (event?.cron === SECURITY_PATROL_CRON) return { skipped: 'dedicated security patrol schedule' };
   if (!vaultCronEnabled(env)) return { skipped: 'VAULT_CRON_ENABLED is not "true"' };
   // R2 not provisioned: skip entirely (don't fail jobs, sweep rows, or back up objects we can't touch).
   if (event && event.cron === BACKUP.cron) {

@@ -2,18 +2,67 @@ import { ICONS } from './ui.js';
 
 // Owner-approved Music tab menu. All destinations remain inside existing Music route.
 // Unavailable creator actions are explicitly described as unavailable in TEST MODE.
-export const MUSIC_MENU_ITEMS = Object.freeze([
-  { label: 'Songs', href: '#/music?view=songs', detail: 'Browse released singles', icon: '♫' },
-  { label: 'Albums', href: '#/music?view=albums', detail: 'Browse released albums', icon: '▣' },
-  { label: 'Beats', href: '#/music?view=beats', detail: 'Beat marketplace not yet available', icon: '◉' },
-  { label: 'Playlists', href: '#/music?view=playlists', detail: 'Verified YouTube playlists', icon: '▤' },
-  { label: 'Upload Music', href: '#/music?view=upload', detail: 'Creator uploads coming later', icon: '⇧' },
-  { label: 'Trending', href: '#/music?view=songs', detail: 'Most-played released songs', icon: '↗' },
-  { label: 'Music Vault', href: '#/vault', detail: 'Vault · preview', icon: '◈' },
-  { label: 'AI Artists', href: '#/ai-artists', detail: 'AI artist area · labelled AI', icon: '✦' },
-  { label: 'Open Mic', href: '#/openmic', detail: 'Open mic sessions · TEST MODE', icon: '🎤' },
-  { label: 'Artist Earnings', href: '#/earnings', detail: 'Creator earnings · TEST MODE', icon: '$' },
+export const MUSIC_MENU_GROUPS=Object.freeze([
+  {
+    "title": "Listen & discover",
+    "items": [
+      {
+        "label": "Songs",
+        "href": "#/music?view=songs",
+        "detail": "Released singles and trending selections",
+        "icon": "♫"
+      },
+      {
+        "label": "Albums",
+        "href": "#/music?view=albums",
+        "detail": "Browse released albums",
+        "icon": "▣"
+      },
+      {
+        "label": "Playlists",
+        "href": "#/music?view=playlists",
+        "detail": "Verified YouTube playlists",
+        "icon": "▤"
+      },
+      {
+        "label": "Music Vault",
+        "href": "#/vault",
+        "detail": "Vault · preview",
+        "icon": "◈"
+      }
+    ]
+  },
+  {
+    "title": "Artists & music culture",
+    "items": [
+      {
+        "label": "Beats",
+        "href": "#/music?view=beats",
+        "detail": "Beat marketplace not yet available",
+        "icon": "◉"
+      },
+      {
+        "label": "AI Artists",
+        "href": "#/ai-artists",
+        "detail": "AI artist area · labelled AI",
+        "icon": "✦"
+      },
+      {
+        "label": "Open Mic",
+        "href": "#/openmic",
+        "detail": "Open mic sessions · TEST MODE",
+        "icon": "🎤"
+      },
+      {
+        "label": "PIKK Podcasts",
+        "href": "#/topics?topic=podcasts",
+        "detail": "Podcast discussions · channel publishing planned",
+        "icon": "music"
+      }
+    ]
+  }
 ]);
+export const MUSIC_MENU_ITEMS=Object.freeze(MUSIC_MENU_GROUPS.flatMap(g=>g.items));
 
 const MUSIC_ICON_KEYS = Object.freeze({
   Songs: 'music', Albums: 'music', Beats: 'music', Playlists: 'videos', 'Upload Music': 'music',
@@ -37,11 +86,9 @@ export function ensureMusicMenu() {
   panel.hidden = true;
   panel.innerHTML = `<div class="pikk-create-sheet" role="dialog" aria-modal="true" aria-labelledby="pikkMusicMenuTitle">
     <div class="pikk-create-head"><strong id="pikkMusicMenuTitle">Music on PIKK</strong><button type="button" class="btn ghost" data-music-close aria-label="Close music menu">✕</button></div>
-    <div class="pikk-create-options pikk-create-grid">
-      ${MUSIC_MENU_ITEMS.map((item) => `<a class="pikk-create-tile" href="${item.href}"><span class="pikk-menu-icon" aria-hidden="true">${ICONS[MUSIC_ICON_KEYS[item.label] || "music"]}</span><strong class="pikk-menu-title">${item.label}</strong><small>${item.detail}</small></a>`).join('')}
-    </div>
+    ${MUSIC_MENU_GROUPS.map(group=>`<section class="pikk-create-menu-group" aria-label="${group.title}"><h3>${group.title}</h3><div class="pikk-create-options pikk-create-grid">${group.items.map(item=>`<a class="pikk-create-tile" href="${item.href}"><span class="pikk-menu-icon" aria-hidden="true">${ICONS[MUSIC_ICON_KEYS[item.label] || "music"]}</span><strong class="pikk-menu-title">${item.label}</strong><small>${item.detail}</small></a>`).join('')}</div></section>`).join('')}
     <button type="button" class="pikk-menu-cancel" data-music-close>Cancel</button>
-    <p class="muted" style="font-size:11px;margin:10px 0 0">TEST MODE · Beat selling and music uploads are not available yet</p>
+    <p class="muted" style="font-size:11px;margin:10px 0 0">TEST MODE · Beat selling is not available yet · Upload Music is in Create</p>
   </div>`;
   document.body.appendChild(panel);
   window.addEventListener('hashchange', () => closeMusicMenu());

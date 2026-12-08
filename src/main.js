@@ -66,6 +66,8 @@ import './pikk-polish-connect.css';
 import './pikk-polish-videos.css';
 import './pikk-polish-profile.css';
 import './pikk-t422u.css';
+import './section-accents.css';
+import './pikk-visual-evolution.css';
 import './pikk-chips.css';
 import './pikk-splash.css';
 import { renderMusic, bindMusic } from './pages/music.js';
@@ -101,6 +103,16 @@ import { renderShop, bindShop } from './pages/shop.js';
 import { renderPikkShop, bindPikkShop } from './pages/pikk-shop.js';
 import { renderSpotlight, bindSpotlight } from './pages/spotlight.js';
 import { renderConnect, bindConnect } from './pages/connect.js';
+import { renderInterests, bindInterests } from './pages/interests.js';
+import { renderGirlTalk, bindGirlTalk } from './pages/girl-talk.js';
+import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
+import { renderDirectory } from './pages/directory.js';
+import { renderPartyLine, bindPartyLine } from './pages/party-line.js';
+import { renderCameraStudio, bindCameraStudio } from './pages/camera-studio.js';
+import { renderAiHub } from './pages/ai-hub.js';
+import { renderMoneyWatch } from './pages/money-watch.js';
+import { renderTalk, renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
+import { renderPolls, bindPolls } from './pages/polls.js';
 import { renderCommunities, bindCommunities } from './pages/communities.js';
 import { renderShorts, bindShorts } from './pages/shorts.js';
 import { renderBlockWars, bindBlockWars } from './pages/blockwars.js';
@@ -175,6 +187,7 @@ const ROUTES = {
   '/contest/twerk': { render: renderTwerkContest, bind: bindTwerkContest },
   '/community': { render: renderCommunity, bind: bindCommunity },
   '/communities': { render: renderCommunities, bind: bindCommunities },
+  '/polls': { render: renderPolls, bind: bindPolls },
   '/signup': { render: renderSignup, bind: bindSignup },
   '/terms': { render: renderTerms, bind: bindTerms },
   '/privacy': { render: renderPrivacy },
@@ -207,6 +220,16 @@ const ROUTES = {
   '/shorts': { render: renderShorts, bind: bindShorts },
   '/clips': { render: renderShorts, bind: bindShorts },
   '/connect': { render: renderConnect, bind: bindConnect },
+  '/directory': { render: renderDirectory },
+  '/money-watch': { render: renderMoneyWatch },
+  '/party-line': { render: renderPartyLine, bind: bindPartyLine },
+  '/camera-studio': { render: renderCameraStudio, bind: bindCameraStudio },
+  '/ai-hub': { render: renderAiHub },
+  '/mens-room': { render: renderMensRoom, bind: bindMensRoom },
+  '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },
+  '/interests': { render: renderInterests, bind: bindInterests },
+  '/topics': { render: renderTopicPosts, bind: bindTopicPosts },
+  '/talk': { render: renderTalk, bind: bindTopicPosts },
   '/blockwars': { render: renderBlockWars, bind: bindBlockWars },
   '/games': { render: renderGames, bind: bindGames },
   '/dating': { render: renderDating, bind: bindDating },
@@ -355,11 +378,14 @@ function buildDrawer() {
     const hasActive = links.some((l) => l.href === activePath || l.href === activeHash);
     const open = hasActive ? ' open' : '';
     const activeCls = hasActive ? ' has-active' : '';
+    let previousGroup='';
     const children = links
       .map((l) => {
-        if (!l.href) return `<span class="drawer-link drawer-soon" aria-disabled="true">${esc(l.label)} <small>· ${esc(/planned/i.test(l.detail || '') ? 'Planned' : 'Coming Soon')}</small></span>`;
+        const heading=l.group&&l.group!==previousGroup?`<h3 class="drawer-subheading">${esc(l.group)}</h3>`:'';
+        previousGroup=l.group||'';
+        if (!l.href) return heading+`<span class="drawer-link drawer-soon" aria-disabled="true">${esc(l.label)} <small>· ${esc(/planned/i.test(l.detail || '') ? 'Planned' : 'Coming Soon')}</small></span>`;
         const on = l.href === activePath || l.href === activeHash ? ' on' : '';
-        return `<a class="drawer-link${on}" href="${l.href}">${esc(l.label)}</a>`;
+        return heading+`<a class="drawer-link${on}" href="${l.href}">${esc(l.label)}</a>`;
       })
       .join('');
     return (

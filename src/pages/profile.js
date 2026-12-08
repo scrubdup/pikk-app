@@ -21,6 +21,7 @@ import { noteLiveAuthMe, clearLiveAuthMe, currentAuthGeneration, isAuthGeneratio
 import { getMembershipView, requestMembershipSync } from '../membership-sync.js';
 import { membershipChipText, paintMembershipStatus } from '../membership-view.js';
 import { accountApi } from '../api/account-client.js';
+import { renderSignupSecurityNotice } from './legal.js';
 import { signOutBackendSession } from '../auth/sign-out.js';
 
 function refresh(path) {
@@ -149,6 +150,7 @@ export function renderProfile(route) {
         <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" /></div>
         <div class="field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="10" placeholder="10+ chars · a letter + a number" /></div>
         <div class="field"><label for="signupGender">Gender</label><select id="signupGender" required>${genderOptionsHtml()}</select><small class="muted">Chosen once at signup and cannot be changed later.</small></div>
+        ${renderSignupSecurityNotice()}
         <button class="btn primary block" id="signupAccountBtn">Create PIKK account</button>
       </div>
       <div class="card">
