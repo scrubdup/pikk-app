@@ -1,3 +1,6 @@
+import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
+import {sectionGroups} from '../nav-sections.js';
+import {OFFICIAL_VIDEOS} from '../official-discovery.js';
 import {
   exploreSearch,
   exploreTrending,
@@ -284,6 +287,15 @@ function discoverPanel() {
     </div>`;
 }
 
+export function renderExploreDirectory(){
+ const groups=[['connect','People & communities'],['videos','Watch & listen'],['music','Music'],['create','Create & broadcast'],['games','Games & competition'],['dating','Dating & friendship'],['shop','Shop & support']];
+ const seen=new Set();
+ return `<section class="card pikk-explore-directory" aria-label="Explore PIKK sections"><p class="kicker">YOUR WORLD ON PIKK</p><h2>Explore everything</h2><p class="muted">Find the same sections as the main navigation, organized by purpose.</p><nav class="row wrap pikk-explore-jumps" aria-label="Jump to category">${groups.map(([key,label])=>`<button type="button" class="btn ghost" data-explore-jump="${esc(key)}">${esc(label)}</button>`).join('')}</nav>${groups.map(([key,label])=>{
+  const items=sectionGroups(key).flatMap(g=>g.items).filter(i=>i.href&&!seen.has(i.href)&&seen.add(i.href));
+  return items.length?`<section class="pikk-explore-category" id="explore-category-${esc(key)}" tabindex="-1"><h3>${esc(label)}</h3><div class="grid-2">${items.map(i=>`<a class="preview-card" href="${esc(i.href)}"><strong>${esc(i.title)}</strong><small class="muted">${esc(i.detail)}</small></a>`).join('')}</div></section>`:'';
+ }).join('')}<p><a class="btn" href="#/directory">Full PIKK Directory</a></p></section>
+ <section class="card" aria-label="Explore media and shopping"><h2>Discover videos, posts & shopping</h2><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:10px">${OFFICIAL_VIDEOS.slice(0,6).map(([artist,title,id])=>`<a class="preview-card" style="flex:0 0 155px" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" style="width:100%;border-radius:8px"/><strong>${esc(artist)}</strong><small>${esc(title)} · YouTube ↗</small></a>`).join('')}</div><div class="grid-2"><a class="preview-card" href="#/posts"><strong>Community posts</strong><small>Browse pictures, videos and discussions</small></a><a class="preview-card" href="#/shop"><strong>PIKK Shop</strong><small>Fashion and merchandise</small></a><a class="preview-card" href="#/live"><strong>Live rooms</strong><small>Explore livestream previews</small></a><a class="preview-card" href="#/money-watch"><strong>Money Watch</strong><small>Markets and business discussions</small></a></div></section>`;
+}
 export function renderExplore() {
   const tab = getState().exploreTab || 'trending';
   const tabBtns = TABS.map(
@@ -304,6 +316,7 @@ export function renderExplore() {
 
   const body = `
     <div class="card explore-search">
+      <div class="pikk-search-intro"><p class="kicker">PIKK DISCOVERY</p><h2>Find your next favorite.</h2><p>Search entertainment, creators and communities, or jump straight to a topic.</p></div>
       <div class="field" style="margin-bottom:8px">
         <label for="exploreQ">Search PIKK</label>
         <input id="exploreQ" type="search" autocomplete="off" placeholder="Creators, fans, songs, albums, videos, posts, lives, products…" />
@@ -322,10 +335,13 @@ export function renderExplore() {
         <button class="btn primary" type="button" id="exploreGo">Search</button>
         <button class="btn ghost" type="button" id="exploreClear">Clear</button>
       </div>
+      <p class="muted" id="exploreSearchStatus" role="status" aria-live="polite" aria-atomic="true" style="margin:8px 0 0;font-size:12px">Ready to search PIKK.</p>
       <p class="muted" style="margin:10px 0 0;font-size:12px">City/state filters search only explicitly opted-in public location tags. Your own profile needs both location and Explore discoverability enabled. Demo data may have none. No GPS, precise addresses, real-time presence or backend.</p>
     </div>
     <div class="shop-chips" style="margin:0 0 12px" role="tablist" aria-label="Explore sections">${tabBtns}</div>
     <div id="explorePanel" role="tabpanel" aria-labelledby="explore-tab-${tab}">${panel}</div>
+    ${renderArtistShelf('explore')}
+    ${renderExploreDirectory()}
   `;
 
   return shellPage('Explore', body, {
@@ -365,10 +381,19 @@ function runSearch(root, q) {
     (res.lives?.length || 0) +
     (res.products?.length || 0) +
     (res.pictures?.length || 0);
+  const status = root.querySelector('#exploreSearchStatus');
+  if (status) {
+    const context = exploreResultContext(res);
+    status.textContent = res.query
+      ? `${total} result${total === 1 ? '' : 's'} ${context || 'across PIKK'}.`
+      : 'Enter a keyword, city or state to search.';
+  }
   if (res.query) toast(total ? `${total} result(s)` : 'No matches');
 }
 
 export function bindExplore(root) {
+  bindArtistShelf(root);
+  root.querySelectorAll('[data-explore-jump]').forEach(button=>button.addEventListener('click',()=>{const target=root.querySelector('#explore-category-'+button.dataset.exploreJump);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});}}));
   const input = root.querySelector('#exploreQ');
   const go = root.querySelector('#exploreGo');
   const clear = root.querySelector('#exploreClear');
@@ -386,6 +411,8 @@ export function bindExplore(root) {
     const wrap = root.querySelector('#exploreResultsWrap');
     if (wrap) wrap.innerHTML = renderResults(null);
     root.querySelector('#exploreLiveInsert')?.remove();
+    const status = root.querySelector('#exploreSearchStatus');
+    if (status) status.textContent = 'Ready to search PIKK.';
     toast('Cleared');
   }
   clear?.addEventListener('click', clearSearch);

@@ -5,6 +5,13 @@ on:
     paths:
       - 'src/**'
       - 'scripts/visual-review-duotone.mjs'
+      - 'scripts/visual-review-tabbar-gap.mjs'
+      - 'scripts/visual-review-chips-match-home.mjs'
+      - 'scripts/visual-review-connect-tap.mjs'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
       - '.github/workflows/pikk-duotone-visual.yml'
 permissions:
   contents: read
@@ -40,3 +47,9 @@ jobs:
         run: node scripts/visual-review-home-goal.mjs
       - name: Header logo exactly centered at 390/485/768/1440
         run: node scripts/visual-review-logo-center.mjs
+      - name: Tab labels sit within 12px of the tab bar bottom at 390x844
+        run: node scripts/visual-review-tabbar-gap.mjs
+      - name: Tabs / chips / rings on sample pages match Home
+        run: node scripts/visual-review-chips-match-home.mjs
+      - name: Every Connect button is at least 44px tall
+        run: node scripts/visual-review-connect-tap.mjs

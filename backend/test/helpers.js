@@ -14,13 +14,15 @@ export async function call(method, path, { body, cookie, ip = `10.200.${Math.flo
 }
 
 let n = 0;
-export async function newUser({ verify = true } = {}) {
+/** gender: value sent at signup. Default emulates a LEGACY account (gender NULL, created before signup required it). */
+export async function newUser({ verify = true, gender } = {}) {
   n++;
   const handle = `user_${n}_${Math.random().toString(36).slice(2, 7)}`;
   const email = `${handle}@example.com`;
   const password = 'correct horse 42';
-  const r = await call('POST', '/auth/signup', { body: { email, password, handle, display_name: `User ${n}` }, ip: freshIp() });
+  const r = await call('POST', '/auth/signup', { body: { email, password, handle, display_name: `User ${n}`, gender: gender || 'undisclosed' }, ip: freshIp() });
   if (r.status !== 201) throw new Error(`signup failed ${r.status} ${JSON.stringify(r.json)}`);
+  if (!gender) await env.DB.prepare(`UPDATE users SET gender = NULL, gender_set_at = NULL WHERE id = ?`).bind(r.json.user.id).run();
   if (verify) {
     const v = await call('POST', '/auth/verify', { body: { token: r.json.verification.token }, ip: freshIp() });
     if (v.status !== 200) throw new Error('verify failed');
@@ -40,4 +42,15 @@ export async function post(u, body = 'hello') {
   const r = await call('POST', '/posts', { cookie: u.cookie, body: { body } });
   if (r.status !== 201) throw new Error(`post failed ${r.status} ${JSON.stringify(r.json)}`);
   return r.json.post.id;
+}
+
+/** Slice 3: wait for the in-Worker processor (ctx.waitUntil) to finish a media item; drains directly as a deterministic fallback. */
+export async function settle(id, { drain = true } = {}) {
+  const { drainJobs } = await import('../src/processing.js');
+  for (let i = 0; i < 50; i++) {
+    const r = await env.DB.prepare('SELECT state FROM media WHERE id=?').bind(id).first();
+    if (r && r.state !== 'processing') return r.state;
+    if (drain && i > 2) await drainJobs(env); else await new Promise(res => setTimeout(res, 20));
+  }
+  return 'processing';
 }

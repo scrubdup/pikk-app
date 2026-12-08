@@ -30,9 +30,33 @@ test('Roast rounds are automated with timed audience voting and no host', () => 
 });
 
 test('Roast Arena documents breaks, tie resolution and rematch voting', () => {
-  assert.match(arena, /10-second audience voting window is the only break/);
+  assert.match(arena, /audience voting window is the only break<\/strong> \(\$\{VOTE_SECONDS\} seconds, owner-approved\)/);
   assert.match(arena, /tiebreaker final round/);
   assert.match(arena, /Rematch: Yes/);
   assert.match(arena, /Rematch: No/);
   assert.match(arena, /both contestants agree/);
+});
+
+test('Roast Arena 1v1 preview is labeled TEST MODE with placeholder tiles', () => {
+  assert.match(arena, /id="roast-1v1"/);
+  assert.match(arena, /TEST MODE/);
+  assert.match(arena, /no camera connected/);
+  assert.doesNotMatch(arena, /owner verification needed/, 'no unverified Roast items remain (t461u: Roast is 1v1 only)');
+  assert.match(arena, /Report \(stub\)/);
+  assert.match(arena, /recorded locally only/);
+  assert.doesNotMatch(arena, /giftbattle|live-gift-battle/i);
+});
+
+test('Roast page shows owner-approved vote/rematch timings unflagged', () => {
+  assert.match(arena, /Every contestant must agree/);
+  assert.match(arena, /Viewers do not vote on rematches/);
+  assert.match(arena, /decision window \$\{REMATCH_SECONDS\}s, rematch rounds are also \$\{ROUND_SECONDS\}s\)/);
+  assert.doesNotMatch(arena, /SECONDS\}s <em>· test value/);
+  assert.doesNotMatch(arena, /one tiebreaker round is played\. <em>\(test values/);
+});
+
+test('vote window is owner-approved and turnout shown as TEST MODE', () => {
+  assert.match(arena, /vote window \$\{VOTE_SECONDS\}s\)/);
+  assert.match(arena, /eligible viewers voted/);
+  assert.match(arena, /TEST MODE · test viewer list/);
 });

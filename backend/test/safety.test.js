@@ -51,6 +51,14 @@ describe('reports', () => {
     expect(r.status).toBe(201); expect(r.json.report.priority).toBe(2);
     expect((await call('POST', '/reports', { cookie: u.cookie, body })).status).toBe(409);
     expect((await call('POST', '/reports', { cookie: u.cookie, body: { ...body, category: 'nope' } })).status).toBe(422);
+    for (const bad of [undefined, '', 'nope', null, 'SPAM']) {
+      const b2 = { ...body, target_id: `nocat_${String(bad)}` }; if (bad === undefined) delete b2.category; else b2.category = bad;
+      const rr = await call('POST', '/reports', { cookie: u.cookie, body: b2 });
+      expect(rr.status).toBe(422);
+      expect(rr.json?.report).toBeUndefined();
+      const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM reports WHERE target_id = ?`).bind(b2.target_id).first();
+      expect(row.n).toBe(0);
+    }
     let last;
     for (let i = 0; i < 10; i++) last = await call('POST', '/reports', { cookie: u.cookie, body: { ...body, target_id: `t${i}` } });
     expect(last.status).toBe(429);
@@ -200,7 +208,7 @@ describe('dating.access (age_verified_18)', () => {
       expect((await call(m, p, { cookie: u.cookie, body: { age_verified_18: true } })).status).toBe(404);
     }
     // signup ignores client-supplied flag
-    const s = await call('POST', '/auth/signup', { body: { email: 'teen@example.com', password: 'password 1234', handle: 'teen_one', display_name: 'T', age_verified_18: true }, ip: freshIp() });
+    const s = await call('POST', '/auth/signup', { body: { email: 'teen@example.com', password: 'password 1234', handle: 'teen_one', display_name: 'T', gender: 'female', age_verified_18: true }, ip: freshIp() });
     const row = await env.DB.prepare(`SELECT age_verified_18 FROM users WHERE id = ?`).bind(s.json.user.id).first();
     expect(row.age_verified_18).toBe(0);
     // forged vendor call

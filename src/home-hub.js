@@ -22,7 +22,7 @@ export function renderHomeMediaSlideshow(videos = VIDEOS) {
 
 export const HOME_HUB_ORDER = Object.freeze(['partyline', 'board', 'livechat', 'servers']);
 const HUB = {
-  partyline: { title: 'Party Line', kicker: 'Voice + chat rooms', detail: 'Drop-in group voice lines with chat. Coming soon — needs Safety review and the backend.', soon: true },
+  partyline: { title: 'Party Line', kicker: 'Voice + chat rooms', detail: 'Browse state-based group voice rooms, private breakout roadmap and camera preview. Live calls pending.', href: '#/party-line' },
   board: { title: 'Message Board', kicker: 'Public posts & replies', detail: 'Short posts, replies and reposts from the community · TEST MODE', href: '#/posts' },
   livechat: { title: 'Live Chat Room', kicker: 'Chat during streams', detail: 'Chat alongside live rooms · TEST MODE preview', href: '#/live' },
   servers: { title: 'Community Servers', kicker: 'Servers & channels', detail: 'PIKK Lounge channel rooms and topic communities · TEST MODE', href: '#/community', extra: ['#/communities', 'Browse communities'] },

@@ -38,8 +38,8 @@
 .home-goal-slim-bar{flex:1 1 auto;height:8px;border-radius:99px;background:#1a1f2b;overflow:hidden;min-width:50px}
 .home-goal-slim-bar>span{display:block;height:100%;background:linear-gradient(90deg,#ff3137,#c0c6cf,#2f6bff);border-radius:99px;min-width:4px}
 .home-goal-slim-btn{flex:0 0 auto;padding:7px 14px!important;font-size:12px;min-height:0}
-/* t351u: player card ~10% shorter (92→83px card) without cramping controls */
-html:root { --sp-h: 95px; }
+/* Owner-requested compact player: retain controls and original palette. */
+html:root { --sp-h: 86px; }
 html body #dbs-sticky-player .sp-meta{position:relative}
 html body #dbs-sticky-player .sp-tag{position:absolute;top:-13px;right:0;margin:0;line-height:1.3;font-size:8px;padding:0 5px;background:#0b0d13;z-index:1}
 html body #dbs-sticky-player .sp-plays:empty{display:none}
@@ -177,3 +177,52 @@ html.pikk-reduce-motion *{animation:none!important;transition:none!important}
 .pikk-gb-list summary{font-size:11px;cursor:pointer;color:#c9ccd3;margin-top:3px}
 /* t208u example-data tag next to seeded viewer counts */
 .pikk-example-tag{display:inline-block;margin-left:4px;padding:0 6px;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:16px;border-radius:999px;color:#fff;background:#07080c;border:1px solid var(--pikk-blue);box-shadow:inset 0 -1.5px 0 rgba(255,49,55,.6)}
+
+/* Safety Block/Report/category: 44px tap targets (#369) */
+html body .pikk-safety-tap{min-height:44px;box-sizing:border-box}
+html body .page .btn.pikk-safety-tap{min-height:44px;box-sizing:border-box}
+
+/* t463u Winner Takes All toggle + explainer drawer (44px taps, palette only) */
+.pikk-gb-controls .chip{min-height:44px}
+.pikk-gb-wta-on{color:#fff;border-color:var(--pikk-blue)}
+.pikk-gb-how{margin:8px 0}
+.pikk-gb-how>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#fff;font-weight:750}
+.pikk-gb-payout{margin:4px 0 8px;font-size:12px}
+
+/* Owner refresh: scoped feedback, no palette or layout replacement. */
+html body #app .home-discovery-strip .preview-card{transition:transform .16s ease,box-shadow .16s ease;min-height:78px;justify-content:center}
+@media (hover:hover){html body #app .home-discovery-strip .preview-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0005}}
+html body #app .home-discovery-strip .preview-card:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){html body #app .home-discovery-strip .preview-card{transition:none;transform:none!important}}
+
+/* Playback-only motion, no changes to PIKK's color palette. */
+#dbs-sticky-player #spArt{border-radius:50%;animation:pikk-disc-spin 12s linear infinite;animation-play-state:paused}
+#dbs-sticky-player #spArt[data-spinning="1"]{animation-play-state:running}
+@keyframes pikk-disc-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#dbs-sticky-player #spArt{animation:none!important}}
+
+/* Scoped artist and interest polish: preserve red/blue controls and existing navigation. */
+.pikk-artist-shelf,.pikk-interests-premium{border:1px solid #41425e;background:linear-gradient(145deg,#1c1d32,#12121d 70%);border-radius:18px}
+.pikk-artist-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pikk-artist-heading h2{margin:0}
+.pikk-artist-heading .kicker{color:#c1d5ec}
+.pikk-artist-search{display:grid;gap:6px;margin:12px 0;font-size:13px;font-weight:700}
+.pikk-artist-search input{width:100%;min-height:44px;border:1px solid #555879;border-radius:12px;background:#11111e;color:#fff;padding:9px 12px}
+.pikk-artist-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px}
+.pikk-artist-tile{flex:0 0 175px;min-width:0;border:1px solid #3e405b;border-radius:13px;background:#191a2a;overflow:hidden;scroll-snap-align:start}
+.pikk-artist-tile[hidden]{display:none!important}
+.pikk-artist-tile a{display:flex;flex-direction:column;gap:5px;padding:8px;color:inherit;min-height:100%;box-sizing:border-box}
+.pikk-artist-tile img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.pikk-artist-tile span,.pikk-artist-tile small{font-size:12px;overflow-wrap:anywhere}
+.pikk-artist-source a{justify-content:center}
+.pikk-artist-shelf a:focus-visible,.pikk-artist-shelf input:focus-visible{outline:2px solid #3f8cff;outline-offset:2px}
+.pikk-interest-option{min-height:44px;cursor:pointer}
+.pikk-interest-option:has(input:checked){border-color:#2f6bff;background:#263b72;color:#fff}
+@media(hover:hover){.pikk-artist-tile:hover{border-color:#e22222}.pikk-interest-option:hover{border-color:#2f6bff}}
+/* PIKK visual refinement: preserve existing button rules and accents. */
+html body #app .pikk-explore-directory .pikk-explore-category{scroll-margin-top:calc(var(--top-h,58px) + var(--sp-h,86px) + 24px);margin-top:16px;padding:12px;border:1px solid #b7bdcc29;border-radius:12px;background:#ffffff03}
+html body #app .pikk-explore-directory .pikk-explore-category h3{margin:0 0 10px}
+html body #app .pikk-explore-jumps{gap:8px;margin:12px 0}
+html body #app .pikk-explore-category .preview-card{min-height:72px;justify-content:center}
+html body #app .mg-stage .mg-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+html body #app .mg-stage .mg-tile{min-width:0;overflow-wrap:anywhere}

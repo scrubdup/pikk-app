@@ -1,76 +1,477 @@
 import { PIKK_GAMES } from './games/arcade-catalog.js';
-import { ICONS } from './ui.js';
-
-// PIKK approved category menus: route only to existing sections.
-// No menu item implies that demo workflows are production services.
-export const SECTION_MENU_ITEMS = Object.freeze({
-  videos: [
-    { title: 'Video Feed', href: '#/videos', detail: 'Watch and discover videos', icon: '▶' },
-    { title: 'Shorts & Reels', href: '#/shorts', detail: 'Browse short-form clips', icon: '▣' },
-    { title: 'Posts', href: '#/posts', detail: 'View the community feed', icon: '▤' },
-    { title: 'Upload Video', href: '#/posts?type=video', detail: 'Available prototype publishing tools · TEST MODE', icon: '⇧' },
-    { title: '24/7 Viral Live', href: '#/viral-live', detail: 'Rotating viral clips · preview', icon: '◉' },
-    { title: 'Spotlight', href: '#/spotlight', detail: 'Featured creators · preview', icon: '✦' },
-    { title: 'Clippers', href: '#/clippers', detail: 'Clip creators · TEST MODE', icon: '✂' },
-    { title: 'Stories', href: '#/story', detail: 'Share to Everyone or Crew · TEST MODE', icon: '◌' },
-    { title: 'Premieres', detail: 'Video premieres · Coming Soon', icon: '▶' },
+import { ICONS, esc } from './ui.js';
+// Shared navigation catalogue: drawer, bottom menus and directory.
+const groups = {
+  "videos": [
+    {
+      "title": "Watch & discover",
+      "items": [
+        {
+          "title": "Video Feed",
+          "href": "#/videos",
+          "detail": "Watch and discover videos",
+          "icon": "▶"
+        },
+        {
+          "title": "Shorts & Reels",
+          "href": "#/shorts",
+          "detail": "Browse short-form clips",
+          "icon": "▣"
+        },
+        {
+          "title": "24/7 Viral Live",
+          "href": "#/viral-live",
+          "detail": "Rotating viral clips · preview",
+          "icon": "◉"
+        },
+        {
+          "title": "Live Rooms",
+          "href": "#/live",
+          "detail": "Live room directory · TEST MODE",
+          "icon": "●"
+        },
+        {
+          "title": "Spotlight",
+          "href": "#/spotlight",
+          "detail": "Featured creators · preview",
+          "icon": "✦"
+        }
+      ]
+    },
+    {
+      "title": "Watch together",
+      "items": [
+        {
+          "title": "PIKK Watch Parties",
+          "detail": "Planned · authorized shared viewing",
+          "icon": "explore"
+        },
+        {
+          "title": "Premieres",
+          "detail": "Video premieres · Coming Soon",
+          "icon": "▶"
+        }
+      ]
+    }
   ],
-  connect: [
-    { title: 'Connect', href: '#/connect', detail: 'Discover people and communities', icon: '♧' },
-    { title: 'PIKK Communities', href: '#/communities', detail: 'Topic discussions, votes and replies · TEST MODE', icon: '#' },
-    { title: 'Communities', href: '#/communities', detail: 'Topics, votes & community spaces', icon: '☷' },
-    { title: 'Messages', href: '#/messages', detail: 'Open your messages', icon: '✉' },
-    { title: 'PIKK Crew', href: '#/crew', detail: 'Private story list · TEST MODE', icon: '◎' },
-    { title: 'Favorites', href: '#/favorites', detail: 'People who rank first · TEST MODE', icon: '★' },
-    { title: 'Random Chat', href: '#/connect#connect-random-chat', detail: 'Preview only · real matching unavailable', icon: '◉' },
-    { title: 'Multistream', href: '#/connect#connect-multistream', detail: 'Broadcast connection preview · TEST MODE', icon: '▹' },
-    { title: 'Explore', href: '#/explore', detail: 'Search people, music, videos, live', icon: '⌕' },
-    { title: 'Live Rooms', href: '#/live', detail: 'Live room directory · TEST MODE', icon: '●' },
-    { title: 'Fan Clubs', href: '#/fanclubs', detail: 'Creator fan clubs · TEST MODE', icon: '♛' },
-    { title: 'Party Line', href: '#/multiguest', detail: 'Multi-guest rooms · preview', icon: '☎' },
-    { title: 'Notifications', href: '#/notifications', detail: 'Your activity', icon: '🔔' },
-    { title: 'City Connect', detail: 'City-based rooms · Coming Soon', icon: '⌂' },
-    { title: 'Events', detail: 'Community events · Coming Soon', icon: '◷' },
+  "connect": [
+    {
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Connect",
+          "href": "#/connect",
+          "detail": "Discover people and communities",
+          "icon": "♧"
+        },
+        {
+          "title": "PIKK Directory",
+          "href": "#/directory",
+          "detail": "All sections and planned features",
+          "icon": "▤"
+        }
+      ]
+    },
+    {
+      "title": "People & communication",
+      "items": [
+        {
+          "title": "Messages",
+          "href": "#/messages",
+          "detail": "Open your messages",
+          "icon": "✉"
+        },
+        {
+          "title": "Random Chat",
+          "href": "#/connect#connect-random-chat",
+          "detail": "Preview only · real matching unavailable",
+          "icon": "◉"
+        },
+        {
+          "title": "Party Line",
+          "href": "#/party-line",
+          "detail": "State room directory · voice/video connection pending",
+          "icon": "☎"
+        },
+        {
+          "title": "Group Video Rooms",
+          "href": "#/multiguest",
+          "detail": "Existing multi-guest room preview",
+          "icon": "live"
+        },
+        {
+          "title": "City Connect",
+          "detail": "City-based rooms · Coming Soon",
+          "icon": "⌂"
+        },
+        {
+          "title": "PIKK Crew",
+          "href": "#/crew",
+          "detail": "Private story list · TEST MODE",
+          "icon": "◎"
+        },
+        {
+          "title": "Favorites",
+          "href": "#/favorites",
+          "detail": "People who rank first · TEST MODE",
+          "icon": "★"
+        },
+        {
+          "title": "Fan Clubs",
+          "href": "#/fanclubs",
+          "detail": "Creator fan clubs · TEST MODE",
+          "icon": "♛"
+        },
+        {
+          "title": "PIKK Friendship Match",
+          "detail": "Planned · non-dating friendship matching",
+          "icon": "explore"
+        }
+      ]
+    },
+    {
+      "title": "Communities & conversations",
+      "items": [
+        {
+          "title": "Girl Talk",
+          "href": "#/girl-talk",
+          "detail": "Protected adult women’s directory",
+          "icon": "♡"
+        },
+        {
+          "title": "Men’s Room",
+          "href": "#/mens-room",
+          "detail": "Protected adult men’s directory",
+          "icon": "♧"
+        },
+        {
+          "title": "PIKK Talk",
+          "href": "#/talk",
+          "detail": "Short text posts and community news discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "Posts",
+          "href": "#/posts",
+          "detail": "General text and media posts",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Communities",
+          "href": "#/communities",
+          "detail": "Topic discussions, polls, votes and replies · TEST MODE",
+          "icon": "#"
+        },
+        {
+          "title": "PIKK Lounge",
+          "href": "#/community",
+          "detail": "Community area · preview",
+          "icon": "chat"
+        },
+        {
+          "title": "Topic Discussions",
+          "href": "#/topics",
+          "detail": "Browse all available discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "My Interests",
+          "href": "#/interests",
+          "detail": "Private preferences",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Saved Posts",
+          "href": "#/topics?feed=saved",
+          "detail": "Private saved posts",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Polls",
+          "href": "#/polls",
+          "detail": "Persistent polls · activation pending",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Memories",
+          "detail": "Planned · saved memories",
+          "icon": "explore"
+        }
+      ]
+    },
+    {
+      "title": "News, sports & culture",
+      "items": [
+        {
+          "title": "PIKK News 24/7",
+          "href": "#/talk?topic=news",
+          "detail": "Community news discussions · verified live news planned",
+          "icon": "explore"
+        },
+        {
+          "title": "AI & Technology",
+          "href": "#/ai-hub",
+          "detail": "Coding, tools, prompts and AI discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Sports Central",
+          "href": "#/topics?topic=sports",
+          "detail": "Sports discussion · scores and fixtures planned",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Events",
+          "href": "#/topics?topic=events",
+          "detail": "Community event discussions · tickets planned",
+          "icon": "explore"
+        },
+        {
+          "title": "World History",
+          "href": "#/topics?topic=history",
+          "detail": "Global history and notable people",
+          "icon": "explore"
+        },
+        {
+          "title": "Food & Recipes",
+          "href": "#/topics?topic=cooking",
+          "detail": "Cooking discussions · recipe library planned",
+          "icon": "explore"
+        },
+        {
+          "title": "Anime",
+          "href": "#/topics?topic=anime",
+          "detail": "Anime, manga and cosplay",
+          "icon": "explore"
+        },
+        {
+          "title": "Comics",
+          "href": "#/topics?topic=comics",
+          "detail": "Comic fan discussions",
+          "icon": "explore"
+        }
+      ]
+    },
+    {
+      "title": "Hobbies & lifestyles",
+      "items": [
+        {
+          "title": "Car Culture",
+          "href": "#/topics?topic=cars",
+          "detail": "Cars, builds and restoration",
+          "icon": "explore"
+        },
+        {
+          "title": "Skateboarding",
+          "href": "#/topics?topic=skateboarding",
+          "detail": "Skater discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "BMX",
+          "href": "#/topics?topic=bmx",
+          "detail": "BMX discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "Dirt Bikes",
+          "href": "#/topics?topic=dirt-bikes",
+          "detail": "Dirt biking discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "ATVs",
+          "href": "#/topics?topic=atvs",
+          "detail": "ATV discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "Motorcycles",
+          "href": "#/topics?topic=motorcycles",
+          "detail": "Motorcycle discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "Western Lifestyle",
+          "href": "#/topics?topic=western-lifestyle",
+          "detail": "Rodeo, ranching and country living",
+          "icon": "explore"
+        }
+      ]
+    },
+    {
+      "title": "Money, learning & opportunities",
+      "items": [
+        {
+          "title": "Money Watch",
+          "href": "#/money-watch",
+          "detail": "Financial discussion directory",
+          "icon": "$"
+        },
+        {
+          "title": "Business Connect",
+          "href": "#/topics?topic=business",
+          "detail": "Business discussions",
+          "icon": "explore"
+        },
+        {
+          "title": "Financial Literacy",
+          "href": "#/topics?topic=financial-literacy",
+          "detail": "Community financial education discussion · structured lessons planned",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Education",
+          "href": "#/topics?topic=education",
+          "detail": "Education discussions · courses planned",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Opportunities",
+          "href": "#/topics?topic=opportunities",
+          "detail": "Community job, grant and freelance leads · applications planned",
+          "icon": "explore"
+        }
+      ]
+    }
   ],
-  dating: [
-    { title: 'Discover Dating', href: '#/dating', detail: 'Explore dating features · TEST MODE', icon: '♡' },
-    { title: 'Messages', href: '#/messages', detail: 'Open private messages', icon: '✉' },
-    { title: 'My Profile', href: '#/profile', detail: 'Review your profile settings', icon: '◉' },
-    { title: 'Safety Guidelines', href: '#/guidelines', detail: 'Review community safety rules', icon: '◇' },
-    { title: 'Matches', detail: 'Mutual matches · Coming Soon', icon: '♥' },
-    { title: 'Liked You', detail: 'Who liked you · Coming Soon', icon: '♡' },
-    { title: 'Age & ID Verification', detail: '18+ identity checks · Coming Soon', icon: '✓' },
-    { title: 'Report & Block', href: '#/shield', detail: 'PIKK Shield safety tools · TEST MODE', icon: '⚑' },
+  "dating": [
+    {
+      "title": "Dating & matches",
+      "items": [
+        {
+          "title": "Discover Dating",
+          "href": "#/dating",
+          "detail": "Explore dating features · TEST MODE",
+          "icon": "♡"
+        },
+        {
+          "title": "Matches",
+          "detail": "Mutual matches · Coming Soon",
+          "icon": "♥"
+        },
+        {
+          "title": "Liked You",
+          "detail": "Who liked you · Coming Soon",
+          "icon": "♡"
+        }
+      ]
+    },
+    {
+      "title": "Safety & verification",
+      "items": [
+        {
+          "title": "Age & ID Verification",
+          "detail": "Verification settings · provider availability varies",
+          "icon": "✓",
+          "href": "#/verify-age"
+        },
+        {
+          "title": "Safety Guidelines",
+          "href": "#/guidelines",
+          "detail": "Review community safety rules",
+          "icon": "◇"
+        },
+        {
+          "title": "Report & Block",
+          "href": "#/shield",
+          "detail": "PIKK Shield safety tools · TEST MODE",
+          "icon": "⚑"
+        }
+      ]
+    }
   ],
-  games: [
-    { title: 'PIKK Arcade', href: '#/games', detail: 'View the full game collection · preview', icon: '♜' },
-    // Keep the fifteen game tiles in the owner's approved Arcade artwork order.
-    // The Arcade catalog is the single source of truth for names, order and preview routes.
-    ...PIKK_GAMES.map(game => ({
-      title: game.name,
-      ...(game.href ? { href: game.href } : {}),
-      detail: game.href ? 'Fighting game · development preview' : game.description + ' · planned',
-      icon: game.name === 'Block Wars' ? '▣' : '♜',
-    })),
-    { title: 'Roast Arena', href: '#/roast-arena', detail: 'Roast battles · preview', icon: '🔥' },
-    { title: 'Gift Battles', href: '#/giftbattles', detail: 'Live gift battles · TEST MODE', icon: '⚔' },
-    { title: 'Missions', href: '#/missions', detail: 'Daily missions · TEST MODE', icon: '★' },
-    { title: 'Loyalty Rewards', href: '#/loyalty', detail: 'Play Chips & rewards · no cash value', icon: '◆' },
-  ],
-  shop: [
-    { title: 'PIKK Shop', href: '#/shop', detail: 'Browse available products', icon: '▤' },
-    { title: 'Marketplace', href: '#/marketplace', detail: 'Community listings · TEST MODE', icon: '◇' },
-    { title: 'Foreign X-Change', href: '#/merch', detail: 'Official merchandise', icon: '✦' },
-    { title: 'Creator Pricing', href: '#/pricing', detail: 'Explore creator selling information', icon: '$' },
-    { title: 'Profile Shop', href: '#/profile-shop', detail: 'Creator storefront · preview', icon: '▦' },
-    { title: 'Wallet', href: '#/wallet', detail: 'Balance & activity · TEST MODE', icon: '◎' },
-    { title: 'Sell on PIKK', href: '#/pricing?focus=sell', detail: 'Seller rules & apply · TEST MODE', icon: '⇧' },
-    { title: 'Orders & Shipping', detail: 'Order tracking · Coming Soon', icon: '⛟' },
-    { title: 'Refunds', detail: 'Returns & disputes · Coming Soon', icon: '↺' },
-  ],
+  "shop": [
+    {
+      "title": "Shop & marketplace",
+      "items": [
+        {
+          "title": "PIKK Shop",
+          "href": "#/shop",
+          "detail": "Browse available products",
+          "icon": "▤"
+        },
+        {
+          "title": "Marketplace",
+          "href": "#/marketplace",
+          "detail": "Community listings · TEST MODE",
+          "icon": "◇"
+        },
+        {
+          "title": "Foreign X-Change",
+          "href": "#/merch",
+          "detail": "Official merchandise",
+          "icon": "✦"
+        },
+        {
+          "title": "Profile Shop",
+          "href": "#/profile-shop",
+          "detail": "Creator storefront · preview",
+          "icon": "▦"
+        },
+        {
+          "title": "PIKK Inspiration",
+          "detail": "Planned · inspiration boards",
+          "icon": "explore"
+        },
+        {
+          "title": "PIKK Reviews",
+          "href": "#/topics?topic=reviews",
+          "detail": "Community product, music, food and game reviews · dedicated ratings planned",
+          "icon": "explore"
+        },
+        {
+          "title": "Beauty Booking",
+          "detail": "Planned · appointments",
+          "icon": "explore"
+        }
+      ]
+    },
+    {
+      "title": "Purchases & payments",
+      "items": [
+        {
+          "title": "Wallet",
+          "href": "#/wallet",
+          "detail": "Balance & activity · TEST MODE",
+          "icon": "◎"
+        },
+        {
+          "title": "Payments",
+          "href": "#/payments",
+          "detail": "Payments hub · TEST MODE",
+          "icon": "merch"
+        },
+        {
+          "title": "Donate",
+          "href": "#/donate",
+          "detail": "PIKK goal · TEST MODE",
+          "icon": "heart"
+        },
+        {
+          "title": "Orders & Shipping",
+          "detail": "Order tracking · Coming Soon",
+          "icon": "⛟"
+        },
+        {
+          "title": "Refunds",
+          "detail": "Returns & disputes · Coming Soon",
+          "icon": "↺"
+        }
+      ]
+    }
+  ]
+};
+const gameTiles=PIKK_GAMES.map(game=>({title:game.name,...(game.href?{href:game.href}:{}),detail:game.href?'Fighting game · development preview':game.description+' · planned',icon:'game'}));
+export const SECTION_MENU_GROUPS=Object.freeze({
+ videos:groups.videos, connect:groups.connect, dating:groups.dating,
+ games:[
+ {title:'PIKK Arcade & games',items:[{title:'PIKK Arcade',href:'#/games',detail:'View the full game collection · preview',icon:'game'},...gameTiles]},
+ {title:'Battles, challenges & rewards',items:[{"title":"Roast Arena","href":"#/roast-arena","detail":"Roast battles · preview","icon":"🔥"},{"title":"PIKK Battles","href":"#/battles","detail":"Streamer vs streamer · audience votes decide · TEST MODE","icon":"⚔"},{"title":"Missions & PIKK Challenges","href":"#/missions","detail":"Daily missions · TEST MODE","icon":"★"},{"title":"Loyalty Rewards","href":"#/loyalty","detail":"Play Chips & rewards · no cash value","icon":"◆"}]},
+ {title:'Gaming fan communities (discussions, not external games)',items:[{"title":"Gaming Community","href":"#/topics?topic=gaming","detail":"Gaming discussions by genre","icon":"explore"},{"title":"Pokémon Fans","href":"#/topics?topic=pokemon","detail":"Collecting and game discussions","icon":"explore"}]}
+ ],shop:groups.shop
 });
-
-// Reuse the exact outlined SVG icon system used by the approved Create dialog.
+export const SECTION_MENU_ITEMS=Object.freeze(Object.fromEntries(Object.entries(SECTION_MENU_GROUPS).map(([key,list])=>[key,list.flatMap(g=>g.items)])));
 const MENU_ICON_KEYS = Object.freeze({
   'Video Feed': 'videos', 'Shorts & Reels': 'videos', 'Posts': 'posts', 'Upload Video': 'videos',
   'Connect': 'profile', 'PIKK Communities': 'chat', 'Communities': 'chat', 'Messages': 'msg', 'Random Chat': 'camera', 'Multistream': 'live',
@@ -79,7 +480,7 @@ const MENU_ICON_KEYS = Object.freeze({
   '24/7 Viral Live': 'live', 'Spotlight': 'videos', 'Clippers': 'videos', 'Stories': 'camera', 'Premieres': 'videos',
   'Explore': 'explore', 'Live Rooms': 'live', 'Fan Clubs': 'heart', 'Party Line': 'chat', 'Notifications': 'msg', 'City Connect': 'explore', 'Events': 'explore',
   'Matches': 'heart', 'Liked You': 'heart', 'Age & ID Verification': 'profile', 'Report & Block': 'heart',
-  'Roast Arena': 'game', 'Gift Battles': 'live', 'Missions': 'game', 'Loyalty Rewards': 'game',
+  'Roast Arena': 'game', 'PIKK Battles': 'live', 'Missions': 'game', 'Loyalty Rewards': 'game',
   'Profile Shop': 'merch', 'Wallet': 'merch', 'Sell on PIKK': 'merch', 'Orders & Shipping': 'merch', 'Refunds': 'merch',
   'PIKK Shop': 'merch', 'Marketplace': 'merch', 'Foreign X-Change': 'merch', 'Creator Pricing': 'posts',
 });
@@ -109,7 +510,7 @@ export function toggleSectionMenu(name, trigger) {
     // All labels and URLs are fixed, audited developer literals; no untrusted HTML.
     panel.innerHTML = `<div class="pikk-create-sheet" role="dialog" aria-modal="true" aria-labelledby="${id}Title">
       <div class="pikk-create-head"><strong id="${id}Title">${name[0].toUpperCase() + name.slice(1)} on PIKK</strong><button type="button" class="btn ghost" data-section-close aria-label="Close ${name} menu">✕</button></div>
-      <div class="pikk-create-options pikk-create-grid">${SECTION_MENU_ITEMS[name].map(item => { const inner = `<span class="pikk-menu-icon" aria-hidden="true">${ICONS[MENU_ICON_KEYS[item.title] || "explore"]}</span><strong class="pikk-menu-title">${item.title}</strong><small>${item.detail}</small>`; return item.href ? `<a class="pikk-create-tile" href="${item.href}">${inner}</a>` : `<div class="pikk-create-tile pikk-menu-planned" aria-disabled="true">${inner}</div>`; }).join('')}</div>
+      ${SECTION_MENU_GROUPS[name].map(group=>`<section class="pikk-create-menu-group" aria-label="${esc(group.title)}"><h3>${esc(group.title)}</h3><div class="pikk-create-options pikk-create-grid">${group.items.map(item=>{const inner=`<span class="pikk-menu-icon" aria-hidden="true">${ICONS[MENU_ICON_KEYS[item.title] || item.icon || 'explore'] || ICONS.explore}</span><strong class="pikk-menu-title">${esc(item.title)}</strong><small>${esc(item.detail)}</small>`;return item.href?`<a class="pikk-create-tile" href="${esc(item.href)}">${inner}</a>`:`<div class="pikk-create-tile pikk-menu-planned" aria-disabled="true">${inner}</div>`;}).join('')}</div></section>`).join('')}
       <button type="button" class="pikk-menu-cancel" data-section-close>Cancel</button>
       <p class="muted" style="font-size:11px;margin:10px 0 0">TEST MODE · Production features are not enabled until secure services are available.</p>
     </div>`;

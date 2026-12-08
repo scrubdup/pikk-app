@@ -46,10 +46,15 @@ import { markActiveTab } from './tabbar-state.js';
 import { updateRouteIdentity } from './page-announcement.js';
 import { applyDrawerState } from './drawer-state.js';
 import { toggleMusicMenu, closeMusicMenu } from './music-menu.js';
+import { restoreBackendSession } from './auth/restore-session.js';
+import { MEMBERSHIP_EVENT } from './membership-sync.js';
+import { paintMembershipStatus } from './membership-view.js';
+import { messagesApi, isMessagesApiConfigured } from './api/messages-client.js';
 
 import { renderHome, bindHome } from './pages/home.js';
 import { renderUpdates, bindUpdates } from './pages/updates.js';
 import { renderAdmin, bindAdmin } from './pages/admin.js';
+import { renderMastermind, bindMastermind } from './pages/mastermind.js';
 import { renderPosts, bindPosts } from './pages/posts.js';
 import { renderPromote, bindPromote } from './pages/promote.js';
 import { renderDonate, bindDonate } from './pages/donate.js';
@@ -57,14 +62,28 @@ import { renderPayments, bindPayments } from './pages/payments.js';
 import { decoratePlayCounts, recordPlay } from './play-counter.js';
 import { renderStory, bindStory, renderCrew, bindCrew, renderFavorites, bindFavorites } from './pages/circle.js';
 import './circle.css';
+import './pikk-polish-connect.css';
+import './pikk-polish-videos.css';
+import './pikk-polish-profile.css';
+import './pikk-t422u.css';
+import './section-accents.css';
+import './pikk-visual-evolution.css';
 import './pikk-chips.css';
 import './pikk-splash.css';
 import { renderMusic, bindMusic } from './pages/music.js';
 import { renderAIArtists, bindAIArtists } from './pages/ai-artists.js';
 import { renderShield, bindShield } from './pages/shield.js';
 import { renderSupport, bindSupport } from './pages/support.js';
+import { renderVerifyAge, bindVerifyAge } from './pages/verify-age.js';
+import { renderBiometricPolicy, bindBiometricPolicy } from './pages/biometric-policy.js';
+import { renderSupportStaff, bindSupportStaff } from './pages/support-staff.js';
+import { renderCreatorReview, bindCreatorReview } from './pages/creator-review.js';
 import { renderMerch, bindMerch } from './pages/merch.js';
 import { renderProfile, bindProfile } from './pages/profile.js';
+import { renderUser, bindUser } from './pages/user.js';
+import { renderVerifyEmail, bindVerifyEmail } from './pages/verify-email.js';
+import { renderForgotPassword, bindForgotPassword } from './pages/forgot-password.js';
+import { renderResetPassword, bindResetPassword } from './pages/reset-password.js';
 import { renderClippers, bindClippers } from './pages/clippers.js';
 import { renderLive, bindLive } from './pages/live.js';
 import { renderViralLive, bindViralLive } from './pages/viral-live.js';
@@ -84,6 +103,16 @@ import { renderShop, bindShop } from './pages/shop.js';
 import { renderPikkShop, bindPikkShop } from './pages/pikk-shop.js';
 import { renderSpotlight, bindSpotlight } from './pages/spotlight.js';
 import { renderConnect, bindConnect } from './pages/connect.js';
+import { renderInterests, bindInterests } from './pages/interests.js';
+import { renderGirlTalk, bindGirlTalk } from './pages/girl-talk.js';
+import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
+import { renderDirectory } from './pages/directory.js';
+import { renderPartyLine, bindPartyLine } from './pages/party-line.js';
+import { renderCameraStudio, bindCameraStudio } from './pages/camera-studio.js';
+import { renderAiHub } from './pages/ai-hub.js';
+import { renderMoneyWatch } from './pages/money-watch.js';
+import { renderTalk, renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
+import { renderPolls, bindPolls } from './pages/polls.js';
 import { renderCommunities, bindCommunities } from './pages/communities.js';
 import { renderShorts, bindShorts } from './pages/shorts.js';
 import { renderBlockWars, bindBlockWars } from './pages/blockwars.js';
@@ -99,6 +128,7 @@ import {
   renderCommunity,
   bindCommunity,
   renderSignup,
+  bindSignup,
   renderLaunch,
   renderPhases,
   renderShare,
@@ -129,9 +159,17 @@ const ROUTES = {
   '/ai-artists': { render: renderAIArtists, bind: bindAIArtists },
   '/shield': { render: renderShield, bind: bindShield },
   '/support': { render: renderSupport, bind: bindSupport },
+  '/verify-age': { render: renderVerifyAge, bind: bindVerifyAge },
+  '/biometric-policy': { render: renderBiometricPolicy, bind: bindBiometricPolicy },
+  '/support-staff': { render: renderSupportStaff, bind: bindSupportStaff },
+  '/creator-review': { render: renderCreatorReview, bind: bindCreatorReview },
   '/vault': { render: renderMusic, bind: bindMusic },
   '/merch': { render: renderMerch, bind: bindMerch },
   '/profile': { render: renderProfile, bind: bindProfile },
+  '/user': { render: renderUser, bind: bindUser },
+  '/verify-email': { render: renderVerifyEmail, bind: bindVerifyEmail },
+  '/forgot-password': { render: renderForgotPassword, bind: bindForgotPassword },
+  '/reset-password': { render: renderResetPassword, bind: bindResetPassword },
   '/clippers': { render: renderClippers, bind: bindClippers },
   '/videos': { render: renderVideos, bind: bindVideos },
   '/live': { render: renderLive, bind: bindLive },
@@ -142,19 +180,22 @@ const ROUTES = {
   '/missions': { render: renderMissions, bind: bindMissions },
   '/pricing': { render: renderPricing, bind: bindPricing },
   '/admin': { render: renderAdmin, bind: bindAdmin },
+  '/mastermind': { render: renderMastermind, bind: bindMastermind },
   '/guidelines': { render: renderGuidelines },
   '/settings': { render: renderSettings, bind: bindSettings },
   '/contest': { render: renderTwerkContest, bind: bindTwerkContest }, // only contest today: #/contest/twerk
   '/contest/twerk': { render: renderTwerkContest, bind: bindTwerkContest },
   '/community': { render: renderCommunity, bind: bindCommunity },
   '/communities': { render: renderCommunities, bind: bindCommunities },
-  '/signup': { render: renderSignup },
+  '/polls': { render: renderPolls, bind: bindPolls },
+  '/signup': { render: renderSignup, bind: bindSignup },
   '/terms': { render: renderTerms, bind: bindTerms },
   '/privacy': { render: renderPrivacy },
   '/messages': { render: renderMessages, bind: bindMessages },
   '/shop': { render: renderPikkShop, bind: bindPikkShop },
   '/profile-shop': { render: renderShop, bind: bindShop },
   '/giftbattles': { render: renderGiftBattles, bind: bindGiftBattles },
+  '/battles': { render: renderGiftBattles, bind: bindGiftBattles }, // same PIKK Battles page
   '/notifications': { render: renderNotifications, bind: bindNotifications },
   '/fanclubs': { render: renderFanClubs, bind: bindFanClubs },
   '/wallet': { render: renderWallet, bind: bindWallet },
@@ -179,6 +220,16 @@ const ROUTES = {
   '/shorts': { render: renderShorts, bind: bindShorts },
   '/clips': { render: renderShorts, bind: bindShorts },
   '/connect': { render: renderConnect, bind: bindConnect },
+  '/directory': { render: renderDirectory },
+  '/money-watch': { render: renderMoneyWatch },
+  '/party-line': { render: renderPartyLine, bind: bindPartyLine },
+  '/camera-studio': { render: renderCameraStudio, bind: bindCameraStudio },
+  '/ai-hub': { render: renderAiHub },
+  '/mens-room': { render: renderMensRoom, bind: bindMensRoom },
+  '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },
+  '/interests': { render: renderInterests, bind: bindInterests },
+  '/topics': { render: renderTopicPosts, bind: bindTopicPosts },
+  '/talk': { render: renderTalk, bind: bindTopicPosts },
   '/blockwars': { render: renderBlockWars, bind: bindBlockWars },
   '/games': { render: renderGames, bind: bindGames },
   '/dating': { render: renderDating, bind: bindDating },
@@ -327,11 +378,14 @@ function buildDrawer() {
     const hasActive = links.some((l) => l.href === activePath || l.href === activeHash);
     const open = hasActive ? ' open' : '';
     const activeCls = hasActive ? ' has-active' : '';
+    let previousGroup='';
     const children = links
       .map((l) => {
-        if (!l.href) return `<span class="drawer-link drawer-soon" aria-disabled="true">${esc(l.label)} <small>· ${esc(/planned/i.test(l.detail || '') ? 'Planned' : 'Coming Soon')}</small></span>`;
+        const heading=l.group&&l.group!==previousGroup?`<h3 class="drawer-subheading">${esc(l.group)}</h3>`:'';
+        previousGroup=l.group||'';
+        if (!l.href) return heading+`<span class="drawer-link drawer-soon" aria-disabled="true">${esc(l.label)} <small>· ${esc(/planned/i.test(l.detail || '') ? 'Planned' : 'Coming Soon')}</small></span>`;
         const on = l.href === activePath || l.href === activeHash ? ' on' : '';
-        return `<a class="drawer-link${on}" href="${l.href}">${esc(l.label)}</a>`;
+        return heading+`<a class="drawer-link${on}" href="${l.href}">${esc(l.label)}</a>`;
       })
       .join('');
     return (
@@ -380,7 +434,7 @@ function updateChrome(route) {
    * Sign in lives on Profile (#/profile) only. Signed-out Messages → #/messages. */
   const headerMsg = document.getElementById('headerMsg');
   if (headerMsg) headerMsg.hidden = false;
-  if (getState().user) {
+  if (getState().user && !isMessagesApiConfigured()) {
     try {
       ensureDemoUnreadMessages();
     } catch (_) {
@@ -391,16 +445,10 @@ function updateChrome(route) {
 }
 
 /** t290u/t291u · header Messages unread badge (Messages always visible) */
-function refreshHeaderMsgBadge() {
+function paintHeaderMsgBadge(unread) {
   const badge = document.getElementById('headerMsgBadge');
   const link = document.getElementById('headerMsg');
   if (!badge || !link) return;
-  let unread = 0;
-  try {
-    unread = getUnreadMessageCount();
-  } catch (_) {
-    unread = 0;
-  }
   if (unread > 0) {
     const n = unread > 99 ? '99+' : String(unread);
     badge.textContent = n;
@@ -411,6 +459,22 @@ function refreshHeaderMsgBadge() {
     badge.hidden = true;
     link.setAttribute('aria-label', 'Messages');
   }
+}
+
+function refreshHeaderMsgBadge() {
+  if (isMessagesApiConfigured() && getState().user?.authSource === 'backend') {
+    messagesApi.unreadCount()
+      .then((data) => paintHeaderMsgBadge(Number(data?.unread || 0)))
+      .catch(() => paintHeaderMsgBadge(0));
+    return;
+  }
+  let unread = 0;
+  try {
+    unread = getUnreadMessageCount();
+  } catch (_) {
+    unread = 0;
+  }
+  paintHeaderMsgBadge(unread);
 }
 
 function render(route) {
@@ -502,6 +566,13 @@ function wireMusicInterruptBridge() {
 }
 
 /** t212u · Messages unread badge: store markThreadRead → refresh tabbar */
+/** Repaint mounted read-only membership status nodes when the server membership state changes. */
+function wireMembershipStatus() {
+  window.addEventListener(MEMBERSHIP_EVENT, (e) => {
+    try { paintMembershipStatus(document, e.detail); } catch (_) { /* page may not show membership */ }
+  });
+}
+
 function wireMessagesUnreadBadge() {
   window.addEventListener('dbs:messages-unread', () => {
     try {
@@ -512,7 +583,8 @@ function wireMessagesUnreadBadge() {
   });
 }
 
-function boot() {
+
+async function boot() {
   // Do not use a #app anchor: PIKK uses the URL hash for routing.
   document.getElementById('pikkSkipContent')?.addEventListener('click', () => {
     document.getElementById('app')?.focus();
@@ -524,6 +596,7 @@ function boot() {
   initDbsPlayer();
   wireMusicInterruptBridge();
   wireMessagesUnreadBadge();
+  wireMembershipStatus();
 
   document.getElementById('menuBtn').addEventListener('click', () => setDrawer(true));
   document.getElementById('scrim').addEventListener('click', () => setDrawer(false, true));
@@ -552,6 +625,7 @@ function boot() {
     location.hash = '/notifications';
   });
 
+  await restoreBackendSession();
   onRoute(render);
   startRouter();
 
