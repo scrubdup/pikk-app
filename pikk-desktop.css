@@ -1,11 +1,11 @@
 /* ============================================================
-   PIKK — Reference visuals on CURRENT layout
-   Layout structure unchanged (only desktop width for monitors)
-   Visuals from your mockup uploads: neon, glass, chrome depth
-   Brand colors: black / red / blue / pink
+   PIKK — Previous layout locked
+   Reference mockup visuals only (neon / glass / premium)
+   No structure or spacing changes to your current build
+   Colors: black / red / blue / pink
    ============================================================ */
 
-/* Desktop: fill monitor (original request) — structure otherwise untouched */
+/* Desktop width only (so computer is not a phone column) */
 @media (min-width: 900px) {
   #app {
     max-width: 1100px !important;
@@ -22,27 +22,27 @@
   #app, .foot { max-width: 1400px !important; }
 }
 
-/* Atmosphere — soft neon wash like the mockups */
+/* Mockup atmosphere */
 body {
   background:
-    radial-gradient(ellipse 100% 48% at 50% -6%, rgba(47,107,255,0.13), transparent 52%),
-    radial-gradient(ellipse 48% 28% at 100% 12%, rgba(255,43,43,0.07), transparent 42%),
+    radial-gradient(ellipse 100% 48% at 50% -6%, rgba(47,107,255,0.14), transparent 52%),
+    radial-gradient(ellipse 48% 28% at 100% 12%, rgba(255,43,43,0.08), transparent 42%),
     #06060a !important;
 }
 
-/* Player — glass bar */
+/* Glass player */
 .sticky-player {
   backdrop-filter: blur(18px) saturate(1.25) !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.25) !important;
   background: linear-gradient(180deg, rgba(10,10,18,0.97), rgba(8,8,14,0.95)) !important;
-  border-bottom: 1px solid rgba(47,107,255,0.3) !important;
+  border-bottom: 1px solid rgba(47,107,255,0.32) !important;
 }
 .sp-btn.sp-play {
   background: linear-gradient(145deg, #ff2b2b, #e02050) !important;
-  box-shadow: 0 0 14px rgba(255,43,43,0.5) !important;
+  box-shadow: 0 0 16px rgba(255,43,43,0.55) !important;
 }
 
-/* Tabbar — dark glass + Create glow */
+/* Glass tabbar + Create glow */
 .tabbar {
   background: rgba(6,6,12,0.96) !important;
   backdrop-filter: blur(18px) !important;
@@ -51,38 +51,38 @@ body {
 }
 .tabbar a.on {
   color: #ff2b2b !important;
-  text-shadow: 0 0 12px rgba(255,43,43,0.45);
+  text-shadow: 0 0 14px rgba(255,43,43,0.5);
 }
 .tabbar a[href="#/create"] .tab-ico,
 .tabbar a.tab-primary .tab-ico {
-  filter: drop-shadow(0 0 11px rgba(255,45,149,0.75));
+  filter: drop-shadow(0 0 12px rgba(255,45,149,0.8));
 }
 
-/* Story rings — mockup neon borders (no size/position change) */
+/* Story rings — reference neon borders only */
 .home-circle-ring {
   box-shadow:
-    0 0 0 2px #ff2d95,
-    0 0 10px rgba(255,45,149,0.35) !important;
+    0 0 0 2.5px #ff2d95,
+    0 0 12px rgba(255,45,149,0.4) !important;
 }
 .home-circle:nth-child(3n) .home-circle-ring {
   box-shadow:
-    0 0 0 2px #2f6bff,
-    0 0 10px rgba(47,107,255,0.35) !important;
+    0 0 0 2.5px #2f6bff,
+    0 0 12px rgba(47,107,255,0.4) !important;
 }
 .home-circle:nth-child(3n+1) .home-circle-ring {
   box-shadow:
-    0 0 0 2px #ff2b2b,
-    0 0 10px rgba(255,43,43,0.35) !important;
+    0 0 0 2.5px #ff2b2b,
+    0 0 12px rgba(255,43,43,0.4) !important;
 }
 
-/* Cards — premium surface only (no transform / gap changes) */
+/* Cards — premium look, no size/gap changes */
 .card,
 .preview-card,
 .vid,
 .home-song-card,
 .home-live-card,
 .la-row {
-  border: 1px solid rgba(255,255,255,0.09) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
   background: linear-gradient(165deg, #1a1a26 0%, #12121a 100%) !important;
   box-shadow: 0 6px 22px rgba(0,0,0,0.42) !important;
 }
@@ -90,11 +90,10 @@ body {
 .preview-card:hover,
 .vid:hover,
 .home-song-card:hover {
-  border-color: rgba(47,107,255,0.38) !important;
-  box-shadow: 0 8px 28px rgba(0,0,0,0.5) !important;
+  border-color: rgba(47,107,255,0.4) !important;
 }
 
-/* Active chips — red→pink like mockups */
+/* Active chips — mockup gradient */
 .chip.on,
 .mv-pick.on,
 .pill.on,
@@ -102,17 +101,17 @@ body {
   background: linear-gradient(135deg, #ff2b2b, #ff2d95) !important;
   border-color: transparent !important;
   color: #fff !important;
-  box-shadow: 0 3px 14px rgba(255,43,43,0.35) !important;
+  box-shadow: 0 3px 14px rgba(255,43,43,0.4) !important;
 }
 
-/* Primary CTAs */
+/* Primary buttons */
 .btn.primary {
   background: linear-gradient(135deg, #ff2b2b, #ff3d6e) !important;
-  box-shadow: 0 4px 16px rgba(255,43,43,0.32) !important;
+  box-shadow: 0 4px 16px rgba(255,43,43,0.35) !important;
 }
 
-/* Header controls — subtle blue edge */
+/* Header controls */
 .icon-btn,
 .top .pill {
-  border-color: rgba(47,107,255,0.22) !important;
+  border-color: rgba(47,107,255,0.25) !important;
 }
