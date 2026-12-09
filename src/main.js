@@ -1,1 +1,1 @@
-import { renderTerms, bindTerms, renderPrivacy } from './pages/legal.js';
+import './main-restored.js';
