@@ -1,10 +1,8 @@
 /* ============================================================
-   PIKK — Richer look only (no section rebuilds)
-   Less plain · stronger neon · reference color energy
-   Layout & structure unchanged
+   PIKK — Desktop width only
+   No visual overrides that can hide features or change layout
    ============================================================ */
 
-/* Desktop width only */
 @media (min-width: 900px) {
   #app {
     max-width: 1100px !important;
@@ -12,150 +10,22 @@
     padding-right: 24px !important;
   }
   .foot { max-width: 1100px !important; }
-  .sp-row, .sp-queue-panel { max-width: 1160px !important; }
+  .sp-row,
+  .sp-queue-panel {
+    max-width: 1160px !important;
+  }
 }
+
 @media (min-width: 1280px) {
-  #app, .foot { max-width: 1260px !important; }
+  #app,
+  .foot {
+    max-width: 1260px !important;
+  }
 }
+
 @media (min-width: 1600px) {
-  #app, .foot { max-width: 1400px !important; }
-}
-
-/* Richer dark + neon wash (less flat black) */
-body {
-  background:
-    radial-gradient(ellipse 110% 55% at 50% -8%, rgba(47,107,255,0.18), transparent 50%),
-    radial-gradient(ellipse 55% 32% at 100% 10%, rgba(255,43,43,0.12), transparent 42%),
-    radial-gradient(ellipse 40% 25% at 0% 80%, rgba(255,45,149,0.08), transparent 40%),
-    #050508 !important;
-}
-
-/* Player — glass + color edge */
-.sticky-player {
-  backdrop-filter: blur(20px) saturate(1.35) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.35) !important;
-  background: linear-gradient(180deg, rgba(12,12,22,0.98), rgba(8,8,16,0.96)) !important;
-  border-bottom: 1px solid rgba(47,107,255,0.4) !important;
-  box-shadow: 0 6px 28px rgba(0,0,0,0.55) !important;
-}
-.sp-btn.sp-play {
-  background: linear-gradient(145deg, #ff2b2b, #ff2d6e) !important;
-  box-shadow:
-    0 0 0 2px rgba(255,43,43,0.3),
-    0 0 20px rgba(255,43,43,0.6) !important;
-}
-
-/* Tabbar — less plain, more glass + glow */
-.tabbar {
-  background: rgba(5,5,12,0.97) !important;
-  backdrop-filter: blur(22px) saturate(1.4) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
-  border-top: 1px solid rgba(255,255,255,0.1) !important;
-  box-shadow: 0 -8px 32px rgba(0,0,0,0.5) !important;
-}
-.tabbar a.on {
-  color: #ff2b2b !important;
-  text-shadow: 0 0 16px rgba(255,43,43,0.6);
-}
-.tabbar a[href="#/create"] .tab-ico,
-.tabbar a.tab-primary .tab-ico {
-  filter:
-    drop-shadow(0 0 10px rgba(255,45,149,0.9))
-    drop-shadow(0 0 18px rgba(255,43,43,0.5)) !important;
-}
-
-/* Story rings — strong neon (reference) */
-.home-circle-ring {
-  box-shadow:
-    0 0 0 2.5px #ff2d95,
-    0 0 14px rgba(255,45,149,0.5),
-    0 0 4px rgba(255,45,149,0.8) !important;
-}
-.home-circle:nth-child(3n) .home-circle-ring {
-  box-shadow:
-    0 0 0 2.5px #2f6bff,
-    0 0 14px rgba(47,107,255,0.5),
-    0 0 4px rgba(47,107,255,0.8) !important;
-}
-.home-circle:nth-child(3n+1) .home-circle-ring {
-  box-shadow:
-    0 0 0 2.5px #ff2b2b,
-    0 0 14px rgba(255,43,43,0.5),
-    0 0 4px rgba(255,43,43,0.8) !important;
-}
-
-/* Cards — richer surface, less plain gray */
-.card,
-.preview-card,
-.vid,
-.home-song-card,
-.home-live-card,
-.la-row,
-.home-arcade {
-  border: 1px solid rgba(255,255,255,0.12) !important;
-  background: linear-gradient(165deg, #1e1e2e 0%, #14141e 55%, #101018 100%) !important;
-  box-shadow:
-    0 8px 28px rgba(0,0,0,0.5),
-    0 1px 0 rgba(255,255,255,0.06) inset !important;
-}
-.card:hover,
-.preview-card:hover,
-.vid:hover,
-.home-song-card:hover {
-  border-color: rgba(47,107,255,0.45) !important;
-  box-shadow:
-    0 10px 36px rgba(0,0,0,0.55),
-    0 0 0 1px rgba(47,107,255,0.15) !important;
-}
-
-/* Interest / quick tiles */
-.home-live-grid > * {
-  border: 1px solid rgba(255,255,255,0.1) !important;
-  background: linear-gradient(160deg, #1c1c2a, #13131c) !important;
-  box-shadow: 0 6px 22px rgba(0,0,0,0.4) !important;
-}
-
-/* Chips — active = full neon energy */
-.chip,
-.mv-pick,
-.pill,
-.home-filterbar .chip {
-  border: 1px solid rgba(255,255,255,0.14) !important;
-  background: rgba(255,255,255,0.06) !important;
-}
-.chip.on,
-.mv-pick.on,
-.pill.on,
-.home-filterbar .chip.on {
-  background: linear-gradient(135deg, #ff2b2b 0%, #ff2d95 100%) !important;
-  border-color: transparent !important;
-  color: #fff !important;
-  box-shadow:
-    0 4px 18px rgba(255,43,43,0.45),
-    0 0 12px rgba(255,45,149,0.25) !important;
-}
-
-/* Primary buttons — strong red neon */
-.btn.primary,
-button.primary {
-  background: linear-gradient(135deg, #ff2b2b, #ff3d6e) !important;
-  border: none !important;
-  box-shadow:
-    0 4px 20px rgba(255,43,43,0.4),
-    0 0 12px rgba(255,45,149,0.2) !important;
-  font-weight: 800 !important;
-}
-
-/* Header controls — blue edge so they don’t look flat */
-.icon-btn,
-.top .pill {
-  border-color: rgba(47,107,255,0.3) !important;
-  background: rgba(20,20,32,0.9) !important;
-}
-
-/* Section cards / panels */
-.page-head,
-.home-stage-panel,
-[class*="promo"] {
-  border-color: rgba(255,255,255,0.08) !important;
+  #app,
+  .foot {
+    max-width: 1400px !important;
+  }
 }
