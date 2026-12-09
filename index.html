@@ -14,10 +14,11 @@
   <link rel="apple-touch-icon" href="/pikk-app/apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="/pikk-app/manifest.webmanifest" />
   <link rel="stylesheet" href="/pikk-app/pikk-desktop.css" />
+  <link rel="stylesheet" href="https://raw.githubusercontent.com/scrubdup/pikk-app/master/public/pikk-desktop.css" />
   <meta property="og:title" content="PIKK" />
   <meta property="og:description" content="PIKK — videos, music, live, dating, shopping, games, and creators." />
   <meta property="og:image" content="https://scrubdup.github.io/pikk-app/og-image.png" />
-  <script type="module" crossorigin src="/pikk-app/assets/index-BFtQ43lE.js"></script>
+  <script type="module" crossorigin src="/pikk-app/assets/index-BXV6khkk.js"></script>
   <link rel="stylesheet" crossorigin href="/pikk-app/assets/index-DbBARHxp.css">
 </head>
 <body>
@@ -39,8 +40,6 @@
       <img class="logo-img" src="/pikk-app/brand/pikk-official-approved.jpg" alt="PIKK" width="86" height="25" />
     </a>
     <div class="top-actions">
-      <!-- t290u/t291u: Sign in removed from header; Messages always in this slot. Sign in on #/profile. -->
-      <!-- t298u: Profile next to Messages for discoverability (not Sign in). -->
       <a class="pill header-profile" id="headerProfile" href="#/profile" aria-label="Profile" title="Profile">
         <svg class="header-profile-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 19.2c1.6-3.2 4-4.8 6.5-4.8s4.9 1.6 6.5 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="header-profile-label">Profile</span>
@@ -62,7 +61,6 @@
       </button>
     </div>
   </header>
-  <!-- §17 Sticky top player — YouTube embeds / Stream Everywhere open links (no rehost) -->
   <div class="sticky-player" id="dbs-sticky-player" data-also="stickyPlayer" role="region" aria-label="PIKK Music Player">
     <div class="sp-row">
       <img class="sp-art" id="spArt" src="/pikk-app/brand/pikk-official-approved.jpg" alt="" width="44" height="44" />
@@ -85,9 +83,8 @@
       <span class="sp-source" id="spSource">YouTube</span>
     </div>
     <div class="sp-queue-panel" id="spQueuePanel" hidden></div>
-    <!-- Hidden YT host — continuous across routes; outside #app -->
     <div class="sp-yt-wrap" aria-hidden="true">
-      <div id="dbsStickyFrame"></div><!-- legacy alias: dbsYtHost → use dbsStickyFrame -->
+      <div id="dbsStickyFrame"></div>
     </div>
   </div>
 
@@ -109,7 +106,6 @@
     <p class="credit">Built by <a href="https://cox-creations-studio.pages.dev/" target="_blank" rel="noopener">Cox Creations Studio</a></p>
     <p class="credit"><a href="https://cursor.com/canvas/store-4b630a92-1dd3-4b0e-b141-42c424845f21/c81bf315-76c4-4599-bb5d-4bec1a35a001" target="_blank" rel="noopener">Open with Grok Bot team</a> · progress board</p>
   </footer>
-  <!-- bottom mini-player removed — §17 sticky top player -->
   <nav class="tabbar" id="tabbar" aria-label="Primary"></nav>
   <div class="toast" id="toast" role="status"></div>
 </body>
