@@ -14,13 +14,79 @@
   <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
   <link rel="stylesheet" href="%BASE_URL%pikk-desktop.css" />
-  <link rel="stylesheet" href="https://raw.githubusercontent.com/scrubdup/pikk-app/master/public/pikk-desktop.css" />
+  <style id="pikk-mockup-polish">
+/* PIKK mockup-style polish — same brand colors */
+@media (min-width: 900px) {
+  #app { max-width: 1100px !important; padding-left: 28px !important; padding-right: 28px !important; }
+  .foot { max-width: 1100px !important; }
+  .sp-row, .sp-queue-panel { max-width: 1180px !important; }
+}
+@media (min-width: 1280px) {
+  #app { max-width: 1280px !important; padding-left: 40px !important; padding-right: 40px !important; }
+  .foot { max-width: 1280px !important; }
+}
+@media (min-width: 1600px) {
+  #app, .foot { max-width: 1420px !important; }
+}
+body {
+  background:
+    radial-gradient(ellipse 100% 50% at 50% -5%, rgba(47,107,255,0.14), transparent 55%),
+    radial-gradient(ellipse 60% 35% at 100% 15%, rgba(255,43,43,0.08), transparent 45%),
+    #050508 !important;
+}
+.sticky-player {
+  backdrop-filter: blur(20px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+  background: linear-gradient(180deg, rgba(10,10,18,0.97), rgba(8,8,14,0.95)) !important;
+  border-bottom: 1px solid rgba(47,107,255,0.3) !important;
+}
+.sp-btn.sp-play {
+  background: linear-gradient(145deg, #ff2b2b, #ff2d6e) !important;
+  box-shadow: 0 0 18px rgba(255,43,43,0.45) !important;
+}
+.tabbar {
+  background: rgba(6,6,12,0.96) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  border-top: 1px solid rgba(255,255,255,0.08) !important;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.55) !important;
+}
+.tabbar a.on { color: #ff2b2b !important; text-shadow: 0 0 18px rgba(255,43,43,0.55); }
+.tabbar a[href="#/create"] .tab-ico,
+.tabbar a.tab-primary .tab-ico {
+  filter: drop-shadow(0 0 14px rgba(255,45,149,0.75));
+}
+.home-circle-ring, .cover-card {
+  box-shadow: 0 0 0 2px rgba(255,45,149,0.5), 0 0 12px rgba(255,45,149,0.25), 0 4px 16px rgba(0,0,0,0.4) !important;
+}
+.card, .preview-card, .vid, .home-song-card, .home-live-card, .la-row {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  background: linear-gradient(165deg, #1c1c2a 0%, #13131c 100%) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45) !important;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s !important;
+}
+.card:hover, .preview-card:hover, .vid:hover, .home-song-card:hover, .home-live-card:hover {
+  border-color: rgba(47,107,255,0.4) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.55) !important;
+}
+.chip.on, .mv-pick.on, .pill.on, .home-filterbar .chip.on {
+  background: linear-gradient(135deg, #ff2b2b, #ff2d95) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 4px 18px rgba(255,43,43,0.4) !important;
+}
+.btn.primary {
+  background: linear-gradient(135deg, #ff2b2b, #ff3d6e) !important;
+  box-shadow: 0 4px 20px rgba(255,43,43,0.35) !important;
+}
+  </style>
   <meta property="og:title" content="PIKK" />
   <meta property="og:description" content="PIKK — videos, music, live, dating, shopping, games, and creators." />
   <meta property="og:image" content="https://scrubdup.github.io/pikk-app/og-image.png" />
 </head>
 <body>
-  <!-- §19 Splash t178u: official logo 3s + tuning-fork chime (legacy PNG kept under /loading/) -->
   <div id="splash" class="splash" aria-live="polite" role="status">
     <img class="splash-logo" src="%BASE_URL%brand/pikk-official-approved.jpg" alt="PIKK" width="280" height="80" decoding="async" fetchpriority="high" />
     <p class="splash-loading" aria-hidden="true">LOADING</p>
@@ -30,9 +96,7 @@
       <source src="%BASE_URL%loading/dbs-tuning-fork.wav" type="audio/wav" />
     </audio>
   </div>
-  <!-- Keyboard-only shortcut: keep hash routing intact instead of linking to #app. -->
   <button type="button" id="pikkSkipContent" class="pikk-skip-content">Skip to main content</button>
-  <!-- TEST MODE remains enforced; disclosure stays in footer, not the top header. -->
   <header class="top" id="topBar">
     <a href="#/home" class="logo" aria-label="PIKK Home">
       <img class="logo-img" src="%BASE_URL%brand/pikk-official-approved.jpg" alt="PIKK" width="86" height="25" />
@@ -81,11 +145,8 @@
       <span class="sp-source" id="spSource">YouTube</span>
     </div>
     <div class="sp-queue-panel" id="spQueuePanel" hidden></div>
-    <div class="sp-yt-wrap" aria-hidden="true">
-      <div id="dbsStickyFrame"></div>
-    </div>
+    <div class="sp-yt-wrap" aria-hidden="true"><div id="dbsStickyFrame"></div></div>
   </div>
-
   <nav class="pikk-explore-rail" aria-label="Explore PIKK and discover content">
     <a class="pikk-explore-primary" href="#/explore">⌕ Explore</a>
     <a href="#/posts">Posts</a>
