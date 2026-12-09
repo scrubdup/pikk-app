@@ -1,4 +1,42 @@
-/* Desktop width only. Does NOT change tabbar, top icons, or button looks. */
+/* Desktop width + force chrome visible. No restyle of button looks. */
+
+/* Always show bottom tabbar */
+#tabbar.tabbar,
+.tabbar {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 50 !important;
+}
+
+#tabbar.tabbar.tabbar-fit7,
+.tabbar.tabbar-fit7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+}
+
+#tabbar.tabbar a,
+.tabbar a {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Always show top header actions */
+.top#topBar,
+.top#topBar .top-actions {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.top#topBar .top-actions > a,
+.top#topBar .top-actions > button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Desktop content width only */
 @media (min-width: 900px) {
   #app {
     max-width: 1100px !important;
@@ -13,13 +51,9 @@
 }
 @media (min-width: 1280px) {
   #app,
-  .foot {
-    max-width: 1260px !important;
-  }
+  .foot { max-width: 1260px !important; }
 }
 @media (min-width: 1600px) {
   #app,
-  .foot {
-    max-width: 1400px !important;
-  }
+  .foot { max-width: 1400px !important; }
 }
