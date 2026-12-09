@@ -6,7 +6,6 @@ const data = () => readShieldIntakes(window.localStorage);
 export function renderShield() {
   const entries = data();
   const history = entries.length ? entries.map(e=>{
-    // Local storage can be edited outside the form: validate links again before rendering.
     const source = safeShieldUrl(e.source);
     return `
     <article class="card shield-entry" data-shield-id="${esc(e.id)}" data-shield-search="${esc(`${e.title || ""} ${e.owner || ""}`.toLocaleLowerCase())}">
@@ -27,7 +26,7 @@ export function renderShield() {
       <header class="shield-hero">
         <div class="shield-kicker">PIKK CREATOR PROTECTION · EARLY ACCESS</div>
         <h2>Your music. Your rights. Your control.</h2>
-        <p>Record a draft ownership declaration for music you have rights to. Local drafts save information only on this device. Secure intake availability is checked separately.</p>
+        <p>Record a draft ownership declaration for music you have rights to. Local drafts save information only on this device. Secure intake availability is checked separately. <a href="#/creator-rights">Creator rights & authenticity policy</a>.</p>
         <p class="shield-notice"><strong>TEST MODE:</strong> No upload scanning, automated fingerprinting, copyright registration, takedown, or staff review is active. Local draft records are not sent to PIKK.</p>
       </header>
       ${renderMusicRightsNotice()}
@@ -78,7 +77,6 @@ export function bindShield(root) {
       saveShieldIntake(window.localStorage,item);
       toast('Local rights draft saved — not submitted');
       location.hash = '#/shield?updated=1';
-      // Re-render through an explicit hash update (even if the route was already open).
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     } catch(e){toast(e.message)}
   });
@@ -98,7 +96,6 @@ export function bindShield(root) {
     finally { importFile.value = ''; }
   });
   root.querySelector('#shieldExportDrafts')?.addEventListener('click', () => {
-    // Only a direct user click creates a local download; no data is sent to PIKK.
     const json = serializeShieldDrafts(window.localStorage);
     const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
     const link = document.createElement('a');
@@ -126,7 +123,6 @@ export function bindShield(root) {
     if (empty) empty.hidden = visible !== 0;
   });
   root.querySelectorAll('.shield-delete').forEach(b=>b.addEventListener('click',()=>{
-    // Drafts exist only in this browser: accidental deletion cannot be recovered from PIKK.
     const title = b.closest('.shield-entry')?.querySelector('strong')?.textContent || 'this rights draft';
     if (!window.confirm(`Delete local rights draft "${title}"? This cannot be undone.`)) return;
     removeShieldIntake(window.localStorage,b.dataset.id);
