@@ -52,3 +52,13 @@ test('home stories use square beveled frames while retaining their original rout
  assert.match(home,/href="#\/story" aria-label="Add a story"/);
  assert.match(css,/pikk-home-circle-strip \{justify-content:flex-start/);
  });
+
+test('rectangular shape and keyboard/arrow story scroll preserve original controls',()=>{
+ const home=read('src/pages/home.js'),chips=read('src/pikk-chips.css');
+ assert.match(home,/data-story-prev aria-label="Scroll stories left"/);
+ assert.match(home,/data-story-next aria-label="Scroll stories right"/);
+ assert.match(home,/rail.scrollBy\(/);
+ assert.match(home,/ArrowLeft.*ArrowRight/);
+ assert.match(chips,/border-radius: 3px !important/);
+ assert.match(chips,/\.sp-btn\.sp-play,html body #dbs-sticky-player #spArt \{border-radius:3px!important/);
+});
