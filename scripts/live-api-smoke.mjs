@@ -1,5 +1,5 @@
 // Run against an explicitly provided deployment, never localhost by default.
-// Usage: PIKK_API_URL=https://your-api.example node scripts/live-api-smoke.mjs
+// Usage: PIKK_API_URL=https://your-api.example PIKK_APP_ORIGIN=https://your-app.example node scripts/live-api-smoke.mjs
 // Read-only checks: no accounts, uploads, or billing are created.
 import assert from 'node:assert/strict';
 
@@ -19,13 +19,24 @@ if (base.protocol !== 'https:' || base.username || base.password || base.search 
   console.error('PIKK_API_URL must be an HTTPS origin ending in /, without credentials or query parameters.');
   process.exit(2);
 }
+// API mutations require the same origin as the real frontend. Never use a wildcard.
+const rawOrigin = process.env.PIKK_APP_ORIGIN || 'https://scrubdup.github.io';
+let appOrigin;
+try {
+  const u = new URL(rawOrigin);
+  if (u.protocol !== 'https:' || u.username || u.password || u.pathname !== '/' || u.search || u.hash) throw new Error('not an HTTPS origin');
+  appOrigin = u.origin;
+} catch {
+  console.error('PIKK_APP_ORIGIN must be an HTTPS origin, without a path or credentials; no request was sent.');
+  process.exit(2);
+}
 const timeout = 10000;
 async function check(label, path, expected, options = {}) {
   const response = await fetch(new URL(path, base), {
     ...options,
     redirect: 'manual',
     signal: AbortSignal.timeout(timeout),
-    headers: { Accept: 'application/json', ...options.headers },
+    headers: { Accept: 'application/json', Origin: appOrigin, ...options.headers },
   });
   const type = response.headers.get('content-type') || '';
   assert.match(type, /application\/json/i, label + ': expected JSON response');
@@ -85,7 +96,7 @@ try {
     method: 'POST',
     redirect: 'manual',
     signal: AbortSignal.timeout(timeout),
-    headers: { Accept: 'application/json' },
+    headers: { Accept: 'application/json', Origin: appOrigin },
   });
   assert.equal(logoutResponse.status, 200, 'anonymous logout must safely succeed');
   assert.equal((await logoutResponse.json()).ok, true);

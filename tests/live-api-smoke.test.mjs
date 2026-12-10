@@ -4,9 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../scripts/live-api-smoke.mjs', import.meta.url));
-const run = (url) => {
+const run = (url, origin) => {
   const env = { ...process.env };
   delete env.PIKK_API_URL;
+  delete env.PIKK_APP_ORIGIN;
+  if (origin !== undefined) env.PIKK_APP_ORIGIN = origin;
   if (url !== undefined) env.PIKK_API_URL = url;
   return spawnSync(process.execPath, [script], { env, encoding: 'utf8', timeout: 5000 });
 };
@@ -49,4 +51,10 @@ test('live API smoke refuses to report success when the target is unreachable', 
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /FAIL live API smoke/);
   assert.doesNotMatch(result.stdout, /PASS read-only live smoke checks/);
+});
+
+test('live smoke rejects invalid app origin before requests', () => {
+  const result = run('https://127.0.0.1:1/', 'https://example.com/path');
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /PIKK_APP_ORIGIN must be an HTTPS origin/);
 });

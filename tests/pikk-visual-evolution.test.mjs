@@ -12,3 +12,13 @@ test('visual evolution preserves approved navigation, home order and link destin
  assert.ok(main.indexOf('pikk-visual-evolution.css')<main.indexOf('pikk-chips.css'));
  assert.doesNotMatch(css,/#tabbar|#topBar|#dbs-sticky-player/);
 });
+
+test('desktop width expands without changing mobile shell or route order',()=>{
+ const css=read('src/pikk-visual-evolution.css');
+ assert.match(css,/@media \(min-width: 900px\)[\s\S]*?max-width:1180px/);
+ assert.match(css,/@media \(min-width: 1600px\)[\s\S]*?max-width:1480px/);
+ assert.match(css,/linear-gradient\(115deg,#ff3137,#707984 47%,#2f6bff\)/);
+ const review=read('scripts/visual-review-evolution.mjs');
+ assert.match(review,/desktop content is too narrow/);
+ assert.match(review,/ultrawide content is too narrow/);
+});

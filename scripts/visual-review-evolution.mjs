@@ -10,7 +10,7 @@ try {
  assert.ok(ready);await mkdir('visual-review',{recursive:true});
  const browser=await chromium.launch({headless:true});
  try{
-  for(const width of [320,390,1440]){
+  for(const width of [320,390,1024,1440,1920]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -20,6 +20,10 @@ try {
     await page.locator('#splash').waitFor({state:'hidden',timeout:20000});
     const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
     assert.ok(size.scroll<=width+3,route+' '+width+' overflow '+JSON.stringify(size));
+    const appWidth=await page.locator('#app').evaluate(el=>el.getBoundingClientRect().width);
+    if(width>=900) assert.ok(appWidth>=Math.min(width-48,1180)-2,route+' desktop content is too narrow: '+appWidth);
+    if(width>=1600) assert.ok(appWidth>=1450,route+' ultrawide content is too narrow: '+appWidth);
+    if(width<560) assert.ok(appWidth<=width,route+' mobile viewport overflow');
     assert.equal(await page.locator('#tabbar a').count(),7);
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
     if(route==='home')assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);

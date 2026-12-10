@@ -61,3 +61,52 @@ html body #app .pikk-explore-directory .pikk-explore-category {padding:15px;bord
   #app .pikk-home-media-card.is-featured .pikk-home-media-title {font-size:17px}
 }
 @media(hover:hover) {#app .pikk-premium-shortcuts a:hover,#app .pikk-explore-category .preview-card:hover {border-color:var(--pikk-blue);background:#1d2635}}
+
+/* Desktop fit and a richer PIKK finish — same markup, order, controls and mobile layout. */
+html body #app #pikkHomeVisual {
+  border:1px solid transparent;
+  background:
+    radial-gradient(ellipse at 0 0,rgba(30,107,255,.19),transparent 50%),
+    radial-gradient(ellipse at 100% 0,rgba(255,31,45,.15),transparent 44%),
+    linear-gradient(160deg,#151920,#090b10 68%) padding-box,
+    linear-gradient(115deg,#ff3137,#707984 47%,#2f6bff) border-box;
+  background-clip:padding-box,padding-box,padding-box,border-box;
+  box-shadow:0 12px 28px #0009,0 0 19px rgba(47,107,255,.15),inset 0 1px 0 #ffffff24;
+}
+#app .pikk-premium-shortcuts a:not([href="#/girl-talk"]) {
+  border-color:rgba(47,107,255,.72);
+  background:linear-gradient(145deg,#202735,#10141d);
+  box-shadow:inset 0 1px 0 #ffffff24,inset 0 -2px 0 rgba(255,49,55,.55),0 3px 12px #0006;
+}
+#app .pikk-premium-shortcuts a:not([href="#/girl-talk"]) small {color:#c9ced8}
+html body #app :is(.pikk-artist-shelf,.pikk-interests-premium,.explore-search) {
+  border-color:rgba(47,107,255,.72);
+  background:radial-gradient(ellipse at 100% 0,rgba(47,107,255,.13),transparent 60%),
+    radial-gradient(ellipse at 0 100%,rgba(255,49,55,.09),transparent 50%),linear-gradient(145deg,#171b23,#0b0d12);
+  box-shadow:inset 0 1px 0 #ffffff18,0 5px 20px #0007;
+}
+#app .pikk-artist-tile {border-color:rgba(47,107,255,.55);box-shadow:inset 0 -1px 0 rgba(255,49,55,.5),0 5px 12px #0006}
+#app .pikk-explore-category .preview-card {border-color:rgba(47,107,255,.55);box-shadow:inset 0 -1px 0 rgba(255,49,55,.5)}
+@media (min-width: 900px) {
+  /* Align the page with the persistent player; do not resize or reposition navigation. */
+  html body #app, html body .foot {
+    width:calc(100% - 48px);
+    max-width:1180px;
+    padding-inline:clamp(16px,2vw,28px);
+  }
+  html body .sticky-player .sp-row {max-width:1180px}
+  #app .pikk-premium-shortcuts a {padding:14px 16px}
+  #app .pikk-premium-shortcuts a strong {font-size:15px}
+  #app .pikk-premium-shortcuts a small {font-size:12px}
+  #app .pikk-home-circle-strip {justify-content:space-between;gap:16px}
+  #app .pikk-home-circle {flex-basis:clamp(82px,9vw,110px)}
+  #app .pikk-home-filterbar a {font-size:13px}
+  #app .pikk-home-media-grid {gap:14px}
+  #app .pikk-home-media-card.is-featured {aspect-ratio:16/9}
+  #app .pikk-home-media-title {font-size:14px}
+  #app .pikk-home-media-card.is-featured .pikk-home-media-title {font-size:clamp(16px,1.65vw,24px)}
+}
+@media (min-width: 1600px) {
+  html body #app, html body .foot {max-width:1480px}
+  html body .sticky-player .sp-row {max-width:1480px}
+}
