@@ -162,13 +162,13 @@ html body #app #creatorSupportForm label {display:grid;gap:5px}
    Paint-only corner treatment preserves full hit targets, keyboard focus and menus.
    Native controls, decorative thumbnails and avatars can use the actual polygon. */
 :root {
-  --pikk-cut-small:5px;
+  --pikk-cut-small:7px;
   --pikk-cut-large:12px;
   --pikk-cut-black:#020305;
   --pikk-cut-red:#ff3137;
   --pikk-cut-blue:#76d7ff;
 }
-html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-ring,.pikk-story-ring,.pikk-create-tile,.drawer-link,button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]) {
+html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-ring,.pikk-story-ring,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]) {
   --pikk-corner:var(--pikk-cut-small);
   position:relative;
   border-radius:0!important;
@@ -176,8 +176,8 @@ html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"
 html body :where(#app,#sideNav,[role="dialog"]) :where(.card,.post,.preview-card,.pikk-hs-card,.pikk-home-media-card,.pikk-artist-tile,.pikk-premium-shortcuts a,[class$="-card"],[class$="-panel"],[class$="-tile"]) {--pikk-corner:var(--pikk-cut-large)}
 /* Each corner is painted with a diagonal neon edge and dark outside triangle.
    No clip-path is applied to interactive hosts: expanded invisible tap areas still work. */
-html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]):not(.pikk-home-media-card):not(.pikk-premium-shortcuts a:not([href="#/girl-talk"])):not(.pikk-artist-tile):not(.pikk-interests-premium):not(.explore-search):not(.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"]))::after {
-  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]):not(.pikk-home-media-card):not(.pikk-premium-shortcuts a:not([href="#/girl-talk"])):not(.pikk-artist-tile):not(.pikk-interests-premium):not(.explore-search):not(.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"]))::after {
+  content:"";position:absolute;inset:-1px;z-index:3;pointer-events:none;
   background:
     linear-gradient(135deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-red) 45% 54%,transparent 55%) top left,
     linear-gradient(225deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-blue) 45% 54%,transparent 55%) top right,
@@ -185,7 +185,7 @@ html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"
     linear-gradient(315deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-blue) 45% 54%,transparent 55%) bottom right;
   background-size:var(--pikk-corner) var(--pikk-corner);background-repeat:no-repeat;
 }
-html body :where(#app,#topBar,#tabbar,#dbs-sticky-player) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]),select,textarea,.pikk-ring,.pikk-story-ring,.meta > .avatar,.shop-avatar-frame,.pikk-create-logo-icon) {
+html body :where(#app,#topBar,#tabbar,#dbs-sticky-player) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]),select,textarea,.pikk-ring,.pikk-story-ring,.meta > .avatar,.shop-avatar-frame,.pikk-create-logo-icon,.sp-art,.pikk-hs-media img,.catalog-cover,.post .media) {
   --pikk-corner:5px;
   clip-path:polygon(var(--pikk-corner) 0,calc(100% - var(--pikk-corner)) 0,100% var(--pikk-corner),100% calc(100% - var(--pikk-corner)),calc(100% - var(--pikk-corner)) 100%,var(--pikk-corner) 100%,0 calc(100% - var(--pikk-corner)),0 var(--pikk-corner));
 }
@@ -203,3 +203,6 @@ html body #app .pikk-home-circle-ring {--pikk-corner:12px}
  }
 }
 @media(forced-colors:active){html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"]) :where(.card,.btn,button,.chip,.pill,[class$="-card"],[class$="-tile"],[role="tab"])::after{display:none}}
+
+html body #tabbar .tab-ico {--pikk-corner:5px}
+html body #tabbar .tab-primary .tab-ico {--pikk-corner:9px}
