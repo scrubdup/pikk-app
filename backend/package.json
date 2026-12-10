@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply pikk-engine-db --local",
-    "db:migrate:prod": "wrangler d1 migrations apply pikk-engine-db --remote"
+    "dev": "wrangler dev --config ./wrangler.toml",
+    "deploy": "wrangler deploy --config ./wrangler.toml",
+    "db:migrate": "wrangler d1 migrations apply --config ./wrangler.toml pikk-engine-db --local",
+    "db:migrate:prod": "wrangler d1 migrations apply --config ./wrangler.toml pikk-engine-db --remote"
   },
   "dependencies": {
     "hono": "^4.6.12",
