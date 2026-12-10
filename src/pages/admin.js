@@ -1,3 +1,4 @@
+import { EXTRA_VIDEO_CATEGORIES } from '../data.js';
 import {
   getState,
   setClipperStatus,
@@ -75,6 +76,7 @@ function addContentFormHtml() {
         <input id="adminArtist" name="artist" maxlength="80" value="DatBoiSkeet" autocomplete="off" />
       </div>
 
+      <div class="admin-field"><label for="adminVideoCategory">Video category (for video entries)</label><select id="adminVideoCategory"><option value="Admin">Uncategorized</option>${EXTRA_VIDEO_CATEGORIES.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("")}</select></div>
       <div class="admin-field admin-field-cover">
         <label>Cover / image</label>
         <div class="admin-dropzone" data-zone="cover" tabindex="0">
@@ -691,6 +693,7 @@ export function bindAdmin(root) {
 
       const entry = addCatalogItem({
         type,
+        videoCategory: root.querySelector("#adminVideoCategory")?.value,
         title,
         artist,
         coverRef,

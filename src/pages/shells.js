@@ -1,3 +1,4 @@
+import { supportLink } from '../creator-support.js';
 import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import { getMembership, joinMembership, membershipStatus } from '../settings-store.js';
 import { isApiConfigured } from '../store.js';
@@ -6,7 +7,7 @@ import { membershipViewText, paintMembershipStatus } from '../membership-view.js
 import { renderStoriesAndPromotions } from '../featured-promos.js';
 import { getState, setState, setNotifPrefs, listCatalog, submitCreatorSellApp } from '../store.js';
 import { resolveMediaSrc } from '../media-db.js';
-import { VIDEOS, VIDEO_COMING_SOON, MEMBERSHIPS } from '../data.js';
+import { VIDEOS, VIDEO_COMING_SOON, MEMBERSHIPS, EXTRA_VIDEO_CATEGORIES } from '../data.js';
 import { esc, shellPage, toast, ytEmbedSrc } from '../ui.js';
 import { navigate } from '../router.js';
 import { notifyVideoPlaying, notifyVideoIdle, bindPageYoutubeEmbeds } from '../player.js';
@@ -29,6 +30,7 @@ function videoCard(v) {
       <p class="muted" style="margin:0 0 8px">${esc(v.artist || 'DatBoiSkeet')}</p>
       <div class="row wrap">
         <a class="btn" href="${esc(v.youtube)}" target="_blank" rel="noopener">Open on YouTube</a>
+        ${supportLink(v.artist||"DatBoiSkeet","video",v.id)}
         <button class="btn ghost video-share" data-url="${esc(v.youtube)}" data-title="${esc(v.title)}">Share link</button>
       </div>
     </article>`;
@@ -61,18 +63,18 @@ export function renderVideos() {
       const emb = c.embed || '';
       if (emb || yt) {
         const embedSrc = emb || '';
-        return `<article class="card catalog-admin-video" data-id="${esc(c.id)}">
+        return `<article class="card catalog-admin-video" data-admin-video-category="${esc(c.videoCategory||"Admin")}" data-id="${esc(c.id)}">
           ${embedSrc ? `<div class="hero-video" style="margin:0 0 10px"><iframe src="${esc(ytEmbedSrc(embedSrc))}" title="${esc(c.title)}" allowfullscreen loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>` : ''}
           <span class="chip">Admin</span>
           <h3 style="margin:8px 0 4px">${esc(c.title)}</h3>
-          <p class="muted">${esc(c.artist)}</p>
+          <p class="muted">${esc(c.artist)}</p>${supportLink(c.artist,"video",c.id)}
           ${yt ? `<a class="btn" href="${esc(yt)}" target="_blank" rel="noopener">Open on YouTube</a>` : ''}
         </article>`;
       }
-      return `<article class="card catalog-admin-video" data-id="${esc(c.id)}">
+      return `<article class="card catalog-admin-video" data-admin-video-category="${esc(c.videoCategory||"Admin")}" data-id="${esc(c.id)}">
         <span class="chip">Admin · uploaded</span>
         <h3 style="margin:8px 0 4px">${esc(c.title)}</h3>
-        <p class="muted">${esc(c.artist)}</p>
+        <p class="muted">${esc(c.artist)}</p>${supportLink(c.artist,"video",c.id)}
         ${c.coverRef ? `<img data-idb-src="${esc(c.coverRef.startsWith('idb:') ? c.coverRef : '')}" src="${esc(c.coverRef.startsWith('idb:') ? '' : c.coverRef)}" alt="" class="catalog-cover" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:8px 0" />` : ''}
         ${c.mediaRef ? `<video class="catalog-video" data-idb-src="${esc(c.mediaRef.startsWith('idb:') ? c.mediaRef : '')}" src="${esc(c.mediaRef.startsWith('idb:') ? '' : c.mediaRef)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000"></video>` : '<p class="muted">No media file</p>'}
       </article>`;
@@ -117,9 +119,10 @@ export function renderVideos() {
       <button type="button" data-videos-filter="Music Videos" aria-pressed="false">Music Videos</button>
       <button type="button" data-videos-filter="Mixes" aria-pressed="false">Mixes</button>
       <button type="button" data-videos-filter="Interviews" aria-pressed="false">Interviews</button>
+      ${EXTRA_VIDEO_CATEGORIES.map(t=>`<button type="button" data-videos-filter="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}
       ${adminVids.length ? '<button type="button" data-videos-filter="Admin" aria-pressed="false">Admin</button>' : ''}
     </nav>
-    <p class="card pikk-video-source-info pikk-video-filter-status muted" role="status" aria-live="polite" data-video-filter-status>Showing all video categories and upcoming titles.</p>
+    <p class="card pikk-video-source-info pikk-video-filter-status muted" role="status" aria-live="polite" data-video-filter-status>Showing all video categories and upcoming titles. Additional categories will show authorized uploads when available.</p>
     <div class="card pikk-video-source-info"><p class="muted" style="margin:0">Official DatBoiSkeet music videos, mixes, and interviews — YouTube embeds from the original source. No rehosted files.</p>
       <div class="row wrap" style="margin-top:8px;gap:8px">
         <a class="btn" href="https://www.youtube.com/channel/UCA2GGwQ-cOUW0ZqmWaGzEBA" target="_blank" rel="noopener">Official YouTube channel</a>
@@ -153,7 +156,9 @@ export function bindVideos(root) {
       candidate.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     videoSections.forEach((section) => {
-      const visible = category === 'All' || section.dataset.videoCategory === category;
+      const adminCards=[...section.querySelectorAll('[data-admin-video-category]')];
+      adminCards.forEach(card=>card.hidden=category!=='All' && category!=='Admin' && card.dataset.adminVideoCategory!==category);
+      const visible = category === 'All' || section.dataset.videoCategory === category || adminCards.some(card=>!card.hidden);
       section.hidden = !visible;
     });
     comingCards.forEach((card) => {
@@ -164,7 +169,7 @@ export function bindVideos(root) {
     if (filterStatus) {
       const publishedVisible = videoSections.some(section => !section.hidden);
       filterStatus.textContent = category === 'All'
-        ? 'Showing all video categories and upcoming titles.'
+        ? 'Showing all video categories and upcoming titles. Additional categories will show authorized uploads when available.'
         : publishedVisible
           ? `Showing ${category}${upcomingVisible ? ' and upcoming titles' : ''}.`
           : upcomingVisible

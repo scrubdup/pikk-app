@@ -56,20 +56,22 @@ try {
         // Keyboard category navigation: Right/Left wrap, Home/End jump, and update aria-pressed.
         await page.locator('[data-videos-filter="Interviews"]').focus();
         await page.keyboard.press('ArrowRight');
-        assert.equal(await page.locator('[data-videos-filter="All"]').getAttribute('aria-pressed'), 'true');
-        assert.equal(await page.locator('[data-videos-filter="All"]').evaluate(el => document.activeElement === el), true);
+        assert.equal(await page.locator('[data-videos-filter="Long-form"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-videos-filter="Long-form"]').evaluate(el => document.activeElement === el), true);
+        assert.equal(await page.locator('[data-video-filter-status]').textContent(), 'No published Long-form videos yet.');
         await page.keyboard.press('ArrowLeft');
         assert.equal(await page.locator('[data-videos-filter="Interviews"]').getAttribute('aria-pressed'), 'true');
         await page.keyboard.press('Home');
         assert.equal(await page.locator('[data-videos-filter="All"]').getAttribute('aria-pressed'), 'true');
         await page.keyboard.press('End');
-        assert.equal(await page.locator('[data-videos-filter="Interviews"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-videos-filter="Technology"]').getAttribute('aria-pressed'), 'true');
+        await page.locator('[data-videos-filter="Interviews"]').click();
         await check('keyboard-interviews');
         await page.locator('[data-videos-filter="Mixes"]').click();
         assert.equal(await page.locator('.pikk-video-coming-list').isHidden(), true, 'Mixes should not display unrelated upcoming titles');
         await page.locator('[data-videos-filter="All"]').click();
         assert.equal(await page.locator('.pikk-video-coming-card:not([hidden])').count(), 3, 'All restores every upcoming title');
-        assert.equal(await page.locator('[data-video-filter-status]').textContent(), 'Showing all video categories and upcoming titles.');
+        assert.equal(await page.locator('[data-video-filter-status]').textContent(), 'Showing all video categories and upcoming titles. Additional categories will show authorized uploads when available.');
       } finally {
         await context.close();
       }

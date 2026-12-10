@@ -1,3 +1,4 @@
+import { supportLink } from '../creator-support.js';
 import {
   getState,
   startLiveDemo,
@@ -182,10 +183,11 @@ function renderFollowingPanel(user) {
             <span class="live-hoodie-viewers">${esc(fmtCount(live.viewers))}</span><span class="chip pikk-example-tag" title="Example data · not real viewers">Example</span>
           </div>
           <div class="hot-live-body">
-            <div class="hot-live-host">@${esc(live.hostName)}</div>
+            <div class="hot-live-host"><a href="#/profile/${encodeURIComponent(live.hostId || live.hostName)}">@${esc(live.hostName)}</a></div>
             <div class="hot-live-title">${esc(live.title)}</div>
             <div class="hot-live-actions row wrap">
-              <button type="button" class="btn ghost hot-live-watch" data-id="${esc(live.id)}" data-host="${esc(live.hostName)}">Watch demo</button>
+              ${live.permissions?.gifts===false ? "" : supportLink(live.hostName,"live",live.id)}
+            <button type="button" class="btn ghost hot-live-watch" data-id="${esc(live.id)}" data-host="${esc(live.hostName)}">Watch demo</button>
             </div>
           </div>
         </article>`;
@@ -286,6 +288,23 @@ const LIVE_DISCOVERY_CATEGORIES = [
   ['News & Commentary', 'Current events and opinions', '📰'],
   ['Comedy & Entertainment', 'Comedy, variety and entertainment', '🎭'],
   ['Comedy & Roast Battles', '1v1, open mic and tournaments', '🎤'],
+  ['Tennis', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Golf', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Boxing & MMA', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Motorsports', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Track & Field', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Volleyball', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Wrestling', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Documentaries', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Reactions & Commentary', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Watch Parties', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Travel & Adventure', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Science & Technology', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Art & Design', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Parenting & Family', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Cars & Customs', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['Music Production', 'Browse and host topic streams · TEST MODE', '▣'],
+  ['DIY & Tutorials', 'Browse and host topic streams · TEST MODE', '▣'],
 ];
 
 function renderCategoriesPanel() {
@@ -328,7 +347,7 @@ function renderHotLivesRail(category = '') {
           <span class="live-hoodie-viewers" title="${esc(fmtCount(live.viewers))} watching · example">${esc(fmtCount(live.viewers))}</span><span class="chip pikk-example-tag" title="Example data · not real viewers">Example</span>
         </div>
         <div class="hot-live-body">
-          <div class="hot-live-host">@${esc(live.hostName)}</div>
+          <div class="hot-live-host"><a href="#/profile/${encodeURIComponent(live.hostId || live.hostName)}">@${esc(live.hostName)}</a></div>
           <div class="hot-live-title">${esc(live.title)}</div>
           <div class="hot-live-chips">
             <span class="chip">${esc(fmtCount(live.viewers))} watching · Example</span>
@@ -336,6 +355,7 @@ function renderHotLivesRail(category = '') {
             ${hot ? '<span class="chip live-chip"><span class="dot" aria-hidden="true"></span> HOT</span>' : ''}
           </div>
           <div class="hot-live-actions row wrap">
+            ${live.permissions?.gifts===false ? "" : supportLink(live.hostName,"live",live.id)}
             <button type="button" class="btn ghost hot-live-watch" data-id="${esc(live.id)}" data-host="${esc(live.hostName)}">Watch demo</button>
             <button type="button" class="btn hot-live-spike" data-id="${esc(live.id)}">Simulate spike</button>
           </div>
@@ -569,7 +589,7 @@ function renderStage(live) {
           <img src="/brand/pikk-logo-official.png" alt="PIKK" />
           <div>
             <div class="live-stage-title">${esc(live.title)}</div>
-            <div class="muted" style="font-size:12px">@${esc(live.hostName)} · Follow DatBoiSkeet</div>
+            <div class="muted" style="font-size:12px"><a href="#/profile/${encodeURIComponent(live.hostId || live.hostName)}">@${esc(live.hostName)}</a> ${live.permissions?.gifts===false ? "" : supportLink(live.hostName,"live",live.id)}</div>
           </div>
         </div>
         ${liveHoodie}

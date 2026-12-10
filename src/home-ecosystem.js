@@ -13,8 +13,8 @@ export function homeFeatureGroups(){
 }
 export function renderHomeEcosystem(){
  return `<section class="home-ecosystem" id="homeEcosystem" aria-labelledby="homeEcosystemTitle">
- <div class="pikk-hs-head"><div><p class="kicker">Discover your world</p><h2 id="homeEcosystemTitle">Explore everything on PIKK</h2></div><a href="#/directory" class="btn ghost">All sections</a></div>
+ <div class="pikk-hs-head"><div><p class="kicker">Discover your world</p><h2 id="homeEcosystemTitle">Explore everything on PIKK</h2></div><a href="#/directory" class="btn ghost">View more sections →</a></div>
  <p class="muted">Find every kind of community, entertainment and opportunity. Unavailable services are marked Planned or Coming Soon.</p>
- ${homeFeatureGroups().map(g=>`<section class="card home-ecosystem-group"><h3>${esc(g.title)}</h3><div class="home-ecosystem-grid">${g.items.map(i=>{const inner=`<strong>${esc(i.title)}</strong><small>${esc(i.detail)}</small>`;return i.href?`<a href="${esc(i.href)}" class="btn ghost home-ecosystem-tile">${inner}</a>`:`<span class="btn ghost home-ecosystem-tile home-ecosystem-planned" aria-disabled="true">${inner}</span>`;}).join('')}</div></section>`).join('')}
+ ${homeFeatureGroups().map(g=>`<section class="card home-ecosystem-group"><div class="pikk-section-heading"><h3>${esc(g.title)}</h3><a href="#/directory">View more →</a></div><div class="home-ecosystem-grid">${g.items.map(i=>{const inner=`<strong>${esc(i.title)}</strong><small>${esc(i.detail)}</small>`;return i.href?`<a href="${esc(i.href)}" class="btn ghost home-ecosystem-tile">${inner}</a>`:`<span class="btn ghost home-ecosystem-tile home-ecosystem-planned" aria-disabled="true">${inner}</span>`;}).join('')}</div></section>`).join('')}
  </section>`;
 }

@@ -1,3 +1,4 @@
+import { supportLink } from '../creator-support.js';
 // Server user profile (#/user?h=handle): data from GET /users/:handle; Message / Report / Block.
 import { getState } from '../store.js';
 import { esc, toast, shellPage } from '../ui.js';
@@ -15,6 +16,7 @@ export function renderServerUserCard(u, { selfHandle = '' } = {}) {
     <p class="muted" style="margin:4px 0">@${esc(handle)} <span class="chip">PIKK account</span></p>
     ${u.bio ? `<p>${esc(u.bio)}</p>` : ''}
     ${self ? '' : `<div class="row wrap" style="gap:6px;margin-top:8px">
+      ${supportLink(handle)}
       <button type="button" class="btn primary" data-user-message="${esc(handle)}">Message</button>
       <button type="button" class="btn ghost pikk-safety-tap" data-user-flag="block" data-peer-handle="${esc(handle)}">Block</button>
       ${renderReportCategorySelect('data-report-category')}

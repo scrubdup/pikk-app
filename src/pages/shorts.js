@@ -1,3 +1,4 @@
+import { supportLink } from '../creator-support.js';
 /**
  * t215u/t217u · Shorts under Posts (create via Picture/Short/Video picker — not separate tabs).
  * Vertical short-form feed shell · DEMO clips from VIDEOS catalog · TEST MODE.
@@ -41,7 +42,7 @@ function clipCard(c, index) {
           <p class="muted shorts-artist">@${esc(c.artist)}</p>
           <div class="row wrap shorts-actions">
             <a class="btn ghost" href="${esc(c.youtube)}" target="_blank" rel="noopener">Open on YouTube</a>
-            <a class="btn ghost" href="#/videos">Full Videos</a>
+            <a class="btn ghost" href="#/videos">Full Videos</a>${supportLink(c.artist,"short",c.id)}
             <a class="btn ghost" href="#/live">Live channels</a>
           </div>
         </div>

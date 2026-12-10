@@ -10,7 +10,7 @@ const thumb = (u) => { const id = ytId(u); return id ? `https://i.ytimg.com/vi/$
 const img = (src, alt = '') => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"/>` : '<span class="hs-ph" aria-hidden="true">◆</span>';
 const section = (id, title, seeAll, kicker, body, note = '') => `
   <section class="pikk-hs" id="hs-${id}" data-hs="${id}" aria-labelledby="hs-${id}-h">
-    <div class="pikk-hs-head"><div><p class="kicker">${esc(kicker)}</p><h2 id="hs-${id}-h">${esc(title)}</h2></div><a class="pikk-hs-all" href="${seeAll}" data-see-all>See all →</a></div>
+    <div class="pikk-hs-head"><div><p class="kicker">${esc(kicker)}</p><h2 id="hs-${id}-h">${esc(title)}</h2></div><a class="pikk-hs-all" href="${seeAll}" data-see-all>View more →</a></div>
     <div class="pikk-hs-row" role="list">${body}</div>${note ? `<p class="pikk-hs-note">${esc(note)}</p>` : ''}
   </section>`;
 const card = (href, media, title, sub, cls = '', badge = '') => `<a class="pikk-hs-card ${cls}" role="listitem" href="${href}"><span class="pikk-hs-media">${media}${badge ? `<span class="pikk-hs-badge">${esc(badge)}</span>` : ''}</span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`;
@@ -57,7 +57,7 @@ export function renderHomeShowcase() {
   const mv = VIDEOS.filter((v) => v.category === 'Music Videos');
   const posts = mv.slice(0, 6).map((v, i) => card(i % 3 === 1 ? '#/shorts' : '#/posts', img(thumb(v.youtube), v.title), v.title, i % 3 === 0 ? 'Picture · house' : i % 3 === 1 ? 'Short · house' : 'Video · house', i % 3 === 1 ? 'is-tall' : 'is-square', i % 3 === 0 ? 'Photo' : i % 3 === 1 ? 'Short' : 'Video')).join('');
   const videos = VIDEOS.slice(0, 8).map((v) => card('#/videos', img(thumb(v.youtube), v.title), v.title, `${v.artist || 'DatBoiSkeet'} · PIKK Official`, 'is-wide')).join('');
-  const live = [['#/live', 'Live Rooms', 'Directory preview · TEST MODE'], ['#/live?go=1', 'Go Live', 'Start a stream · TEST MODE'], ['#/viral-live', '24/7 Viral Live', 'Rotating clips · preview']]
+  const live = [['#/live', 'Live Rooms', 'Directory preview · TEST MODE'], ['#/live?go=1', 'Go Live', 'Start a stream · TEST MODE'], ['#/viral-live', '24/7 Viral Live', 'Rotating clips · preview'], ...['Just Chatting','Gaming','IRL','Tennis','Basketball','Football','Food & Cooking','Podcasts & Talk Shows','Documentaries','Reactions & Commentary','Fitness','Education','City Connect'].map(t => ['#/live?tab=channels&category='+encodeURIComponent(t), t, 'Browse topic · TEST MODE'])]
     .map(([h, t, s]) => card(h, '<span class="hs-ph hs-live" aria-hidden="true">●</span>', t, s, 'is-chip')).join('');
   const connect = [['#/girl-talk', 'Girl Talk', 'Protected women’s directory'], ['#/mens-room', 'Men’s Room', 'Protected men’s directory'], ['#/money-watch','Money Watch','Financial discussion hub'], ['#/directory','All PIKK sections','Organized feature directory'], ['#/explore', 'People', 'Discover creators'], ['#/communities', 'Communities', 'Topics & votes · TEST MODE'], ['#/community', 'PIKK Lounge', 'Channel rooms'], ['#/live', 'Live connections', 'Rooms · TEST MODE'], ['#/messages', 'Messages', 'Your inbox'], ['#/connect#connect-random-chat', 'Random Chat', '18+ · TEST MODE'], ['#/topics', 'Topic Discussions', 'Browse all discussions']]
     .map(([h, t, s]) => card(h, '<span class="hs-ph" aria-hidden="true">◎</span>', t, s, 'is-chip')).join('');

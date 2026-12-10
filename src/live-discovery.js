@@ -42,7 +42,7 @@ export const LIVE_DISCOVERY_GROUPS = Object.freeze([
   {
     id: 'sports', title: 'Sports', icon: '🏆',
     description: 'A separate place for every major sport',
-    names: ['Sports Central', 'Basketball', 'Football', 'Soccer', 'Baseball', 'Hockey'],
+    names: ['Sports Central', 'Basketball', 'Football', 'Soccer', 'Baseball', 'Hockey', 'Tennis', 'Golf', 'Boxing & MMA', 'Motorsports', 'Track & Field', 'Volleyball', 'Wrestling'],
   },
   {
     id: 'talent', title: 'Music & Talent', icon: '🎙️',
@@ -61,7 +61,7 @@ export const LIVE_DISCOVERY_GROUPS = Object.freeze([
       'Just Chatting', 'Gaming', 'Music', 'IRL', 'Sports', 'Creative',
       'Podcasts & Talk Shows', 'Food & Cooking', 'Fitness', 'Beauty & Fashion',
       'Business & Money Talk', 'Dating & Connections', 'Education',
-      'News & Commentary', 'Comedy & Entertainment', 'Comedy & Roast Battles', 'Creator Spotlight',
+      'News & Commentary', 'Comedy & Entertainment', 'Comedy & Roast Battles', 'Creator Spotlight', 'Documentaries', 'Reactions & Commentary', 'Watch Parties', 'Travel & Adventure', 'Science & Technology', 'Art & Design', 'Parenting & Family', 'Cars & Customs', 'Music Production', 'DIY & Tutorials',
     ],
   },
 ]);

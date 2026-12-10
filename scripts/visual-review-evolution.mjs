@@ -26,8 +26,13 @@ try {
     if(width<560) assert.ok(appWidth<=width,route+' mobile viewport overflow');
     assert.equal(await page.locator('#tabbar a').count(),7);
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
+    assert.ok(await page.locator('#tabbar .tab-primary .tab-ico').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
+     assert.equal(await page.locator('.pikk-home-media-card').count(),10);
+     assert.equal(await page.locator('#paymentsBtn').getAttribute('href'),'#/donate');
+     assert.equal(await page.locator('#dbs-sticky-player .sp-row').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
+     assert.equal(await page.locator('#tabbar .tab-primary .tab-ico').evaluate(e=>getComputedStyle(e).borderRadius),'0px');
      assert.ok(await page.locator('.pikk-home-circle-strip a').count()>=10);
      assert.ok(await page.locator('.pikk-story-divider').isVisible());
      assert.equal(await page.locator('.pikk-rail-tag.is-live-test').count(),0);
@@ -46,7 +51,9 @@ try {
      assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);
      const link=page.locator('.pikk-premium-shortcuts a').first();
      assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'neon outline intercepted a shortcut');
-     assert.equal(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').content),'none');
+     assert.ok(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient') && getComputedStyle(e,'::after').pointerEvents==='none'));
+     assert.ok(await page.locator('.pikk-home-filterbar a').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
+     if(width>=900)assert.ok(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')));
      const story=await page.locator('.pikk-home-circle-ring').first().evaluate(el=>{const s=getComputedStyle(el);return {radius:s.borderRadius,shape:s.clipPath,background:s.backgroundImage}});
      assert.equal(story.radius,'0px');assert.match(story.shape,/polygon/);assert.match(story.background,/linear-gradient/);
      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(2, 3, 5)');

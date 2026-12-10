@@ -1,4 +1,4 @@
-import { VIDEOS, YOUTUBE_CHANNEL_PLAYLISTS } from './data.js';
+import { VIDEOS, YOUTUBE_CHANNEL_PLAYLISTS, EXTRA_VIDEO_CATEGORIES } from './data.js';
 const KEY = 'dbs_v1';
 
 const defaultState = () => ({
@@ -909,6 +909,7 @@ export function addCatalogItem(item) {
   const entry = {
     id,
     type: item.type, // song | album | video | picture
+    videoCategory: item.type==='video' && EXTRA_VIDEO_CATEGORIES.includes(item.videoCategory) ? item.videoCategory : 'Admin',
     title: String(item.title || '').trim().slice(0, 120),
     artist: String(item.artist || 'DatBoiSkeet').trim().slice(0, 80),
     coverRef: item.coverRef || '',
@@ -7228,4 +7229,21 @@ export function getMostPlayedSongToday() {
     day,
     status: 'Coming Soon',
   };
+}
+
+// Browser-local test support ledger. Never credits real balances or initiates a payout.
+export function sendCreatorSupport({recipient,kind='profile',content='',coins:amount,message=''}={}) {
+  const sender=state.user;
+  if (!sender) return {error:'signin'};
+  const to=String(recipient||'').trim();
+  if (!to || to.length>120 || !['profile','post','picture','short','video','live'].includes(kind)) return {error:'invalid_target'};
+  if ([sender.id,sender.handle,sender.username].some(v=>v && String(v).toLowerCase()===to.toLowerCase())) return {error:'self'};
+  const n=Number(amount);
+  if (!Number.isSafeInteger(n)||n<1||n>100000) return {error:'invalid_amount'};
+  const balance=normalizeCoins(state.coins);
+  if (balance.balance<n) return {error:'insufficient'};
+  const record={id:'support_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),at:Date.now(),sender:sender.id,recipient:to,kind,content:String(content).slice(0,150),coins:n,message:String(message).trim().slice(0,180),mode:'test'};
+  state={...state,coins:{balance:balance.balance-n,history:[{at:record.at,amount:-n,note:'Creator support · TEST MODE',kind:'creator-support',supportId:record.id},...balance.history].slice(0,200)},creatorSupportLedger:[record,...(Array.isArray(state.creatorSupportLedger)?state.creatorSupportLedger:[])].slice(0,200)};
+  save(state);
+  return {ok:true,record,balance:state.coins.balance};
 }
