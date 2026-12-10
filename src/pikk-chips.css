@@ -132,3 +132,4 @@ html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary :is(.tab-ic
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a {border-radius:3px!important}
 html body #dbs-sticky-player :is(#spSeek,#spVol)::-webkit-slider-thumb {border-radius:2px!important}
 html body #dbs-sticky-player :is(#spSeek,#spVol)::-moz-range-thumb {border-radius:2px!important}
+html body #dbs-sticky-player .sp-row {border-radius:3px!important}

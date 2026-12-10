@@ -40,6 +40,7 @@ try {
        await page.waitForFunction(()=>document.querySelector('#pikkHomeStoryRail').scrollLeft<=1);
      }
      assert.ok(await page.locator('.pikk-home-filterbar a').first().evaluate(e=>parseFloat(getComputedStyle(e).borderRadius)<=4));
+     assert.equal(await page.locator('[data-story-next]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(9, 11, 16)');
      if(width>=1024) assert.ok(await page.locator('.pikk-home-circle-strip').evaluate(e=>getComputedStyle(e).justifyContent)==='flex-start');
      const frame=await page.locator('#pikkHomeVisual').evaluate(el=>{const s=getComputedStyle(el,'::after');return {shape:s.clipPath,events:s.pointerEvents,background:s.backgroundImage}});
      assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);
