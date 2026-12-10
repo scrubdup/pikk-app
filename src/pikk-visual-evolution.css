@@ -110,3 +110,67 @@ html body #app :is(.pikk-artist-shelf,.pikk-interests-premium,.explore-search) {
   html body #app, html body .foot {max-width:1480px}
   html body .sticky-player .sp-row {max-width:1480px}
 }
+
+/* Reference-inspired neon finish. Decoration only: no layout, content, control or hit-area changes. */
+html body {
+  background-color:#050609;
+  background-image:radial-gradient(ellipse at 5% 12%,rgba(255,31,45,.075),transparent 35%),radial-gradient(ellipse at 95% 8%,rgba(30,107,255,.095),transparent 38%);
+}
+html body .top.top {background:linear-gradient(100deg,#11070b,#050609 35%,#050609 65%,#07101c);border-bottom-color:#29314b;box-shadow:0 2px 14px #000a}
+html body .tabbar.tabbar-reshaped.tabbar-fit7 {
+  background:linear-gradient(105deg,#16070d,#07090e 40%,#07090e 60%,#06142a);
+  border-top-color:#3c5481;
+  box-shadow:0 -2px 15px #0009, inset 4px 2px 12px rgba(255,31,45,.12),inset -4px 2px 12px rgba(30,107,255,.16);
+}
+html body .sticky-player.sticky-player .sp-row {border-radius:7px;box-shadow:0 0 12px rgba(255,49,55,.35),0 0 18px rgba(47,107,255,.32)!important}
+/* Angular outline is a paint-only overlay; the element and its touch target remain rectangular. */
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-home-media-card,.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"])) {
+  --neon-cut:12px;--neon-edge:linear-gradient(125deg,#ff404a 0%,#ff4351 21%,#69758d 46%,#4f97ff 75%,#37a7ff 100%);
+  position:relative;border-radius:5px;
+}
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"])) {
+  background-color:#080b11;
+  background-image:radial-gradient(ellipse at 0 0,rgba(255,31,45,.15),transparent 48%),radial-gradient(ellipse at 100% 100%,rgba(30,107,255,.19),transparent 52%),linear-gradient(145deg,#11151e,#05070b);
+  box-shadow:0 4px 16px #000a,0 0 11px rgba(47,107,255,.21),0 0 8px rgba(255,49,55,.16),inset 0 1px 0 #ffffff14;
+}
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-home-media-card,.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"]))::after {
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--neon-edge);
+  /* One connected polygon traces the exterior and interior in opposite directions. */
+  clip-path:polygon(evenodd,var(--neon-cut) 0,calc(100% - var(--neon-cut)) 0,100% var(--neon-cut),100% calc(100% - var(--neon-cut)),calc(100% - var(--neon-cut)) 100%,var(--neon-cut) 100%,0 calc(100% - var(--neon-cut)),0 var(--neon-cut),var(--neon-cut) 0,var(--neon-cut) 2px,2px var(--neon-cut),2px calc(100% - var(--neon-cut)),var(--neon-cut) calc(100% - 2px),calc(100% - var(--neon-cut)) calc(100% - 2px),calc(100% - 2px) calc(100% - var(--neon-cut)),calc(100% - 2px) var(--neon-cut),calc(100% - var(--neon-cut)) 2px,var(--neon-cut) 2px);
+}
+html body #app #pikkHomeVisual {--neon-cut:19px;border-color:#35415c;box-shadow:0 0 20px #1e6bff36,0 0 15px #ff1f2d26,0 12px 28px #000a}
+html body #app .pikk-home-media-card {border-color:#243c74!important;box-shadow:0 0 12px #2f6bff44,0 4px 14px #000c!important}
+html body #app .pikk-home-circle-ring {box-shadow:0 0 0 2px #07090e,-3px 0 11px #ff31376b,3px 0 12px #2f6bff88}
+html body #app .pikk-premium-shortcuts a:not([href="#/girl-talk"])>span {text-shadow:0 0 10px currentColor}
+@media (forced-colors:active) {
+  html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a,.pikk-home-media-card,.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card)::after {display:none}
+}
+
+/* Reference correction: pure black, stronger electric neon and square story tiles. */
+html body {background-color:#020305;background-image:none}
+html body .top.top {background:linear-gradient(105deg,#080307,#030407 35%,#030407 65%,#030813);border-bottom-color:#151d2b}
+html body .tabbar.tabbar-reshaped.tabbar-fit7 {background:linear-gradient(105deg,#090307,#030407 38%,#030407 62%,#030a15);border-top-color:#234679}
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-home-media-card,.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"])) {
+  --neon-edge:linear-gradient(125deg,#ff404a 0%,#ff3137 21%,#474d59 40%,#263c68 58%,#278cff 78%,#76d7ff 100%);
+  border-color:transparent!important;
+  box-shadow:0 0 10px rgba(255,49,55,.22),0 0 15px rgba(31,137,255,.25),0 4px 18px #000b!important;
+}
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"])) {
+  background-image:radial-gradient(ellipse at 0 0,rgba(255,29,49,.095),transparent 44%),radial-gradient(ellipse at 100% 100%,rgba(23,123,255,.12),transparent 46%),linear-gradient(145deg,#08090e,#030509);
+}
+html body #app #pikkHomeVisual {box-shadow:0 0 18px #ff313732,0 0 24px #278cff3b,0 12px 28px #000c!important}
+/* The story cards keep their dimensions, labels, order, links and scrolling. Only their shape changes. */
+html body #app .pikk-home-circle-ring {
+  border-radius:0!important; padding:2px;
+  background:linear-gradient(135deg,#ff404a 0%,#ff3137 19%,#414751 44%,#278cff 76%,#76d7ff 100%);
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  box-shadow:none;
+}
+html body #app .pikk-home-circle-ring :is(img,.pikk-home-circle-avatar) {
+  border-radius:0!important;border:0;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+}
+html body #app .pikk-home-circle-avatar {background:#06080e;color:#e8ecf1}
+html body #app .pikk-home-circle-plus {border-radius:3px;box-shadow:0 0 9px #ff31379c}
+html body #app .pikk-home-circle {filter:drop-shadow(0 0 3px #ff313744) drop-shadow(0 0 4px #278cff44)}
+html body #app .pikk-story-ring {border-radius:4px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}

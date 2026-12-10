@@ -22,3 +22,24 @@ test('desktop width expands without changing mobile shell or route order',()=>{
  assert.match(review,/desktop content is too narrow/);
  assert.match(review,/ultrawide content is too narrow/);
 });
+
+test('reference neon finish keeps the original clickable surfaces and section accents',()=>{
+ const css=read('src/pikk-visual-evolution.css');
+ const neon=css.split('/* Reference-inspired neon finish.')[1];
+ assert.ok(neon);
+ assert.match(neon,/clip-path:polygon\(evenodd,/);
+ assert.match(neon,/pointer-events:none/);
+ assert.match(neon,/a:not\(\[href="#\/girl-talk"\]\)/);
+ assert.match(neon,/not\(\[href="#\/money-watch"\]\)/);
+ assert.doesNotMatch(neon,/grid-template|flex-direction|(?:^|[;{])\s*order:|margin:|visibility:|transform:/);
+});
+
+test('home stories use square beveled frames while retaining their original routes',()=>{
+ const css=read('src/pikk-visual-evolution.css');
+ const correction=css.split('/* Reference correction:')[1];
+ assert.match(correction,/background-color:#020305/);
+ assert.match(correction,/\.pikk-home-circle-ring \{\s*border-radius:0!important/);
+ assert.match(correction,/clip-path:polygon/);
+ assert.match(correction,/#76d7ff/);
+ assert.match(read('src/pages/home.js'),/pikk-home-circle-ring/);
+});

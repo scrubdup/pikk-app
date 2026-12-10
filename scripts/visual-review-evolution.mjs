@@ -26,7 +26,17 @@ try {
     if(width<560) assert.ok(appWidth<=width,route+' mobile viewport overflow');
     assert.equal(await page.locator('#tabbar a').count(),7);
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
-    if(route==='home')assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
+    if(route==='home'){
+     assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
+     const frame=await page.locator('#pikkHomeVisual').evaluate(el=>{const s=getComputedStyle(el,'::after');return {shape:s.clipPath,events:s.pointerEvents,background:s.backgroundImage}});
+     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);
+     const link=page.locator('.pikk-premium-shortcuts a').first();
+     assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'neon outline intercepted a shortcut');
+     assert.equal(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').content),'none');
+     const story=await page.locator('.pikk-home-circle-ring').first().evaluate(el=>{const s=getComputedStyle(el);return {radius:s.borderRadius,shape:s.clipPath,background:s.backgroundImage}});
+     assert.equal(story.radius,'0px');assert.match(story.shape,/polygon/);assert.match(story.background,/linear-gradient/);
+     assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(2, 3, 5)');
+    }
     if(route==='explore'){
      assert.ok(await page.locator('.pikk-search-intro').isVisible());
      await page.locator('#exploreQ').fill('Drake'); await page.locator('#exploreGo').click(); await page.locator('#exploreClear').click();
