@@ -174,3 +174,12 @@ html body #app .pikk-home-circle-avatar {background:#06080e;color:#e8ecf1}
 html body #app .pikk-home-circle-plus {border-radius:3px;box-shadow:0 0 9px #ff31379c}
 html body #app .pikk-home-circle {filter:drop-shadow(0 0 3px #ff313744) drop-shadow(0 0 4px #278cff44)}
 html body #app .pikk-story-ring {border-radius:4px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+
+/* A compact, clearly separated story rail with enough real editorial picks for wide screens. */
+html body #app .pikk-story-divider {display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid #35445f;padding:10px 0 7px;color:#f3f5fa;font-size:12px;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
+html body #app .pikk-story-divider a {color:#76d7ff;font-size:11px;text-transform:none;letter-spacing:0;padding:5px 0}
+html body #app .pikk-home-circle-strip {justify-content:flex-start;gap:clamp(8px,1vw,14px)}
+html body #app .pikk-home-circle {flex-basis:82px}
+html body #app .pikk-home-story-add .pikk-home-circle-avatar {font-size:32px}
+html body #app .pikk-rail-tag.is-live-test {color:#ff3137;text-shadow:0 0 7px rgba(255,49,55,.7)}
+@media(min-width:900px){html body #app .pikk-home-circle {flex-basis:96px}}
