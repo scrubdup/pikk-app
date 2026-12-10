@@ -71,7 +71,7 @@ try {
         assert.equal(await page.locator('.pikk-video-coming-list').isHidden(), true, 'Mixes should not display unrelated upcoming titles');
         await page.locator('[data-videos-filter="All"]').click();
         assert.equal(await page.locator('.pikk-video-coming-card:not([hidden])').count(), 3, 'All restores every upcoming title');
-        assert.equal(await page.locator('[data-video-filter-status]').textContent(), 'Showing all video categories and upcoming titles.');
+        assert.equal(await page.locator('[data-video-filter-status]').textContent(), 'Showing all video categories and upcoming titles. Additional categories will show authorized uploads when available.');
       } finally {
         await context.close();
       }
