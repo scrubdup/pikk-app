@@ -14,11 +14,11 @@ const names = [...block.matchAll(/^\s*\[\s*(?:'((?:\\'|[^'])*)'|"((?:\\"|[^"])*)
 const escapeHtml = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 test('Live room discovery keeps all 78 approved categories in exactly one folder', () => {
-  assert.equal(names.length, 78, 'all categories retained');
-  assert.equal(new Set(names).size, 78, 'category names are unique');
+  assert.equal(names.length, 95, 'all categories retained');
+  assert.equal(new Set(names).size, 95, 'category names are unique');
   const grouped = LIVE_DISCOVERY_GROUPS.flatMap(group => group.names);
-  assert.equal(grouped.length, 78, 'every category assigned');
-  assert.equal(new Set(grouped).size, 78, 'no duplicated category cards');
+  assert.equal(grouped.length, 95, 'every category assigned');
+  assert.equal(new Set(grouped).size, 95, 'no duplicated category cards');
   assert.deepEqual([...grouped].sort(), [...names].sort(), 'group map matches exact discovery categories');
   assert.equal(LIVE_DISCOVERY_GROUPS.find(g => g.id === 'women').names.length, 15);
   assert.equal(LIVE_DISCOVERY_GROUPS.find(g => g.id === 'men').names.length, 15);
@@ -40,12 +40,12 @@ test('directory renders accessible collapsible groups with real channel filters'
   const html = renderLiveDiscoveryDirectory(names.map(name => [name, 'Example description', '💬']), escapeHtml);
   assert.equal((html.match(/class="pikk-live-directory-group"/g) || []).length, 8);
   assert.match(html, /class="pikk-live-directory" role="region" aria-label="Live category groups"/, 'directory landmark has an accessible name');
-  assert.equal((html.match(/class="live-cat-card pikk-live-room-card"/g) || []).length, 78);
+  assert.equal((html.match(/class="live-cat-card pikk-live-room-card"/g) || []).length, 95);
   assert.equal((html.match(/class="pikk-live-directory-summary"/g) || []).length, 8);
   assert.match(html, /id="pikk-live-group-coed" open/);
   assert.match(html, /id="pikk-live-group-general" open/, 'IRL and Gaming section starts expanded');
   assert.ok(html.indexOf('id="pikk-live-group-general"') < html.indexOf('id="pikk-live-group-women"'), 'General Live is the first folder');
-  assert.match(html, /17 topics/, 'all 17 General Live topics retained');
+  assert.match(html, /27 topics/, 'all 17 General Live topics retained');
   assert.doesNotMatch(html, /class="pikk-live-directory-count">\d+ rooms/, 'discovery must not imply hosted rooms');
   assert.match(html, /15 topics/);
   assert.ok(html.includes('<span class="pikk-live-directory-icon" aria-hidden="true">🫱🏻‍🫲🏿</span>'), 'Men\'s Rooms shows mixed-tone handshake in rendered directory');
@@ -57,7 +57,7 @@ test('directory renders accessible collapsible groups with real channel filters'
     'roast link announces preview instead of a live channel');
   assert.ok(html.includes('<span class="pikk-live-room-action">Preview Roast Arena '),
     'roast CTA matches its preview destination');
-  assert.equal((html.match(/<span class="pikk-live-room-action">Browse channels /g) || []).length, 77,
+  assert.equal((html.match(/<span class="pikk-live-room-action">Browse channels /g) || []).length, 94,
     'the other 77 topics continue browsing channel filters');
   assert.ok(html.includes('aria-label="Gaming: browse channels"'),
     'regular topics retain their existing accessible channel action');
@@ -84,7 +84,7 @@ test('Live room search is accessible, matches topic text and preserves all origi
   assert.match(html, /id="liveRoomSearchStatus" role="status" aria-live="polite"/);
   assert.match(html, /id="liveRoomSearchClear"/);
   assert.match(live, /mountLiveDirectorySearch\(root\)/);
-  assert.equal((html.match(/class="live-cat-card pikk-live-room-card"/g) || []).length, 78);
+  assert.equal((html.match(/class="live-cat-card pikk-live-room-card"/g) || []).length, 95);
   assert.equal(matchesLiveRoomSearch('Couples Corner · Browse channels', '  COUPLES  '), true);
   assert.equal(matchesLiveRoomSearch('Business Connect & Wealth Academy', 'wealth'), true);
   assert.equal(matchesLiveRoomSearch('City Connect', 'couples'), false);

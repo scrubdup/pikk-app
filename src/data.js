@@ -1,3 +1,4 @@
+export const EXTRA_VIDEO_CATEGORIES = Object.freeze(['Long-form','Documentaries','Reactions','Tennis','Sports','Podcasts','Tutorials','Comedy','News & Commentary','Travel','Gaming','Food & Cooking','Technology']);
 /** Seed / static catalog for PIKK demo; DatBoiSkeet is the artist identity. */
 
 export const VIDEOS = [

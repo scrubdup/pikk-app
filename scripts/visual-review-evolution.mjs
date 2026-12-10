@@ -28,6 +28,10 @@ try {
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
+     assert.equal(await page.locator('.pikk-home-media-card').count(),10);
+     assert.equal(await page.locator('#paymentsBtn').getAttribute('href'),'#/donate');
+     assert.equal(await page.locator('#dbs-sticky-player .sp-row').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
+     assert.equal(await page.locator('#tabbar .tab-primary .tab-ico').evaluate(e=>getComputedStyle(e).borderRadius),'0px');
      assert.ok(await page.locator('.pikk-home-circle-strip a').count()>=10);
      assert.ok(await page.locator('.pikk-story-divider').isVisible());
      assert.equal(await page.locator('.pikk-rail-tag.is-live-test').count(),0);

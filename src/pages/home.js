@@ -117,6 +117,13 @@ function topLiveForBadge() {
   return candidates[0] || null;
 }
 
+const HOME_LIVE_TOPICS = ['Just Chatting','Gaming','IRL','Basketball','Football','Tennis','Podcasts & Talk Shows','Food & Cooking','Fitness','Business & Money Talk','Education','Documentaries','Reactions & Commentary','Music','Comedy & Roast Battles','City Connect'];
+function renderTopLiveChoices() {
+  const session = getState().live;
+  return `${session && !session.endedAt ? liveCard(session) : '<p class="muted">No verified active broadcasts available. Explore a live topic or start a test stream.</p>'}
+    <div class="pikk-home-live-topics">${HOME_LIVE_TOPICS.map(name => `<a class="btn ghost" href="#/live?tab=channels&category=${encodeURIComponent(name)}">${esc(name)}</a>`).join('')}</div>`;
+}
+
 function liveCard(l, { rising = false } = {}) {
   const tag = l.house ? 'House' : rising ? 'Rising' : 'Hot';
   const viewers = Number(l.viewers) || 0;
@@ -324,7 +331,7 @@ export function renderHome() {
 
   const musicVideos = VIDEOS.filter((v) => (v.category || 'Music Videos') === 'Music Videos');
   const homeMVs = musicVideos.filter((v) => v.featured);
-  const carouselMVs = homeMVs.length ? homeMVs : musicVideos.slice(0, 6);
+  const carouselMVs = [...homeMVs, ...musicVideos.filter(v => !homeMVs.includes(v))].slice(0, 10);
   const featured = carouselMVs[0] || musicVideos[0] || VIDEOS[0];
   const mix = YOUTUBE_MIXES[0];
   const vids = carouselMVs
@@ -449,14 +456,11 @@ export function renderHome() {
     </a>`
   ).join('');
 
-  const topLive = topLiveForBadge();
-  const topLiveInner = topLive
-    ? liveCard(topLive)
-    : `<p class="muted">No live streams right now — go Live or check Hot Feed.</p>`;
+  const topLiveInner = renderTopLiveChoices();
 
   const toplivePanel = `
     <div class="home-stage-panel${activeTab === 'toplive' ? ' on' : ''}" data-panel="toplive" role="tabpanel" id="homeTopLivePanel" ${activeTab === 'toplive' ? '' : 'hidden'}>
-      <p class="muted home-stage-lead">Top live · highest viewers right now. Red LIVE hoodie on the card · updates as rankings change.</p>
+      <p class="muted home-stage-lead">Live broadcasts and topics · real broadcasts require a connected streaming provider.</p>
       <div class="home-live-grid" id="homeTopLiveGrid">${topLiveInner}</div>
       <a class="btn ghost block" href="#/live" style="margin-top:10px">Open Live</a>
     </div>`;
@@ -518,7 +522,7 @@ export function renderHome() {
           <p class="kicker" style="margin:0">Featured stage</p>
           <h2 class="home-stage-title">Top live · Videos · Rising · Hot · Songs</h2>
         </div>
-        <span class="chip chip-audit">TEST MODE · auto-cycle</span>
+        <a class="btn ghost" href="#/live?tab=categories">View more Live →</a><span class="chip chip-audit">TEST MODE · auto-cycle</span>
       </div>
       <div class="home-stage-tabs" role="tablist" aria-label="Featured stage">${stageTabs}</div>
       <div class="home-stage-panels">
@@ -585,7 +589,7 @@ export function renderHome() {
 
   // Editorial content uses only existing verified artist videos and cover artwork.
   // No invented creators, view counts, live audiences or substitute model photos.
-  const mediaFeatureItems = carouselMVs.slice(0, 6).map((v, index) => {
+  const mediaFeatureItems = carouselMVs.slice(0, 10).map((v, index) => {
     const youtubeId = new URL(v.youtube).searchParams.get('v') || '';
     const image = youtubeId ? `https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg` : '';
     return `<a class="pikk-home-media-card ${index < 2 ? 'is-featured' : ''}" href="${esc(v.youtube)}" target="_blank" rel="noopener noreferrer"
@@ -651,7 +655,7 @@ export function renderHome() {
       </div>
       <div class="pikk-home-media-footer">
         <p class="muted">Real official releases · Video thumbnails from YouTube · No fabricated views or live counts</p>
-        <a href="#/videos">View all videos →</a>
+        <a href="#/videos">View more videos →</a>
       </div>
     </section>`;
 
@@ -659,8 +663,8 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
-    <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><h2>What's happening</h2><div class="grid-2">
-      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
+    <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><div class="pikk-section-heading"><h2>What's happening</h2><a class="btn ghost" href="#/directory">View more →</a></div><div class="grid-2">
+      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
     ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
@@ -885,10 +889,7 @@ export function bindHome(root) {
   function refreshTopLivePanel() {
     const grid = root.querySelector('#homeTopLiveGrid');
     if (!grid || !document.body.contains(grid)) return false;
-    const top = topLiveForBadge();
-    grid.innerHTML = top
-      ? liveCard(top)
-      : `<p class="muted">No live streams right now — go Live or check Hot Feed.</p>`;
+    grid.innerHTML = renderTopLiveChoices();
     return true;
   }
   let topLiveTimer = setInterval(() => {

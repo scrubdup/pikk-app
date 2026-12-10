@@ -1,3 +1,4 @@
+import { supportLink } from '../creator-support.js';
 import {
   getState,
   getProfile,
@@ -104,7 +105,7 @@ export function renderProfile(route) {
                   )}" data-on="${isFollowing ? '1' : '0'}">${isFollowing ? 'Unfollow' : 'Follow'}</button>`
                 : `<a class="btn primary" href="#/profile">Sign in to follow</a>`
           }
-          <a class="btn ghost" href="#/posts">Posts feed</a>
+          <a class="btn ghost" href="#/posts">Posts feed</a>${isOwnPreview ? "" : supportLink(profile.username||profile.id)}
           ${isOwnPreview ? '' : '<a class="btn ghost" href="#/profile">My profile</a>'}
         </div>
       </section>

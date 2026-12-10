@@ -5,8 +5,8 @@ const { PAYMENTS_HUB, renderPayments } = await import('../src/pages/payments.js'
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const idx = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const routeExists = (h) => main.includes(`'/${h.replace(/^#\/?/, '').split(/[?#]/)[0]}': {`);
-test('$ header button follows Profile and precedes Search, routing to #/payments', () => {
-  assert.match(idx, /id="headerProfile"[\s\S]*?<\/a>\s*<a class="pill header-explore-search header-pay" id="paymentsBtn" href="#\/payments"[\s\S]*?<\/a>\s*<a class="pill header-explore-search" id="exploreSearchBtn"/);
+test('$ header button follows Profile and precedes Search, routing to #/donate with payments access', () => {
+  assert.match(idx, /id="headerProfile"[\s\S]*?<\/a>\s*<a class="pill header-explore-search header-pay" id="paymentsBtn" href="#\/donate"[\s\S]*?<\/a>\s*<a class="pill header-explore-search" id="exploreSearchBtn"/);
   assert.ok(routeExists('#/payments'));
 });
 test('every Payments hub item resolves to a route or an honest Coming soon', () => {

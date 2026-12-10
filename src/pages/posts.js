@@ -1,3 +1,4 @@
+import { supportLink } from '../creator-support.js';
 import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import {
   getState,
@@ -91,6 +92,7 @@ export function renderPersistentPosts(posts=[], { focusId='', currentHandle='' }
       <p class="body-text">${esc(p.body)}</p>
       <div class="post-actions">
         <button class="btn ghost persistent-like" type="button" data-id="${esc(p.id)}" data-liked="${Number(p.liked_by_me)?'1':'0'}">${Number(p.liked_by_me)?'♥':'♡'} ${Number(p.like_count)||0}</button>
+        ${supportLink(handle,p.kind==='image'||p.kind==='picture'?'picture':p.kind==='short'?'short':p.kind==='video'?'video':'post',p.id)}
         <button class="btn ghost persistent-comments-toggle" type="button" data-id="${esc(p.id)}">💬 ${Number(p.comment_count)||0}</button>
       </div>
       <div class="comments persistent-comments" data-comments-for="${esc(p.id)}" hidden>
@@ -240,6 +242,7 @@ export function renderPosts(route) {
             ♥ ${likeList.length}
           </button>
           <button class="btn ghost comment-toggle" data-id="${esc(p.id)}">💬 ${cList.length}</button>
+          ${supportLink(p.username||p.userId,p.mediaType==='image'?'picture':p.mediaType==='short'?'short':p.mediaType==='video'?'video':'post',p.id)}
           <button class="btn ghost share-btn" data-id="${esc(p.id)}" title="Share (demo count)">↗ ${shares}</button>
         </div>
         <div class="comments" id="c-${esc(p.id)}" hidden>

@@ -4,6 +4,7 @@ import { LIVE_DISCOVERY_GROUPS } from './live-discovery.js';
 import { renderGiftForAllControls, renderWinnersStrip, nameHtml, hasWinnerBadge, loadRecords } from './live-gift-battle.js';
 
 export const GENERAL_LIVE = LIVE_DISCOVERY_GROUPS.find((g) => g.id === 'general').names;
+export const GO_LIVE_TOPICS = [...GENERAL_LIVE, ...LIVE_DISCOVERY_GROUPS.find(g=>g.id==='sports').names];
 export const ROOM_GROUPS = LIVE_DISCOVERY_GROUPS.filter((g) => g.id !== 'general');
 export const ROOM_MODES = Object.freeze(['Video', 'Voice', 'Text']);
 export const PIN_DURATIONS = Object.freeze([[2, '2 min'], [5, '5 min'], [15, '15 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours']]);
@@ -12,10 +13,10 @@ const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 
 /** Go Live: exactly one of the 17 General categories + title + permissions. */
 export function renderGoLiveCategoryFields() {
-  const chips = GENERAL_LIVE.map((n) => `<button type="button" class="chip pikk-chip pikk-golive-cat" role="radio" aria-checked="false" aria-pressed="false" data-golive-cat="${e(n)}">${e(n)}</button>`).join('');
+  const chips = GO_LIVE_TOPICS.map((n) => `<button type="button" class="chip pikk-chip pikk-golive-cat" role="radio" aria-checked="false" aria-pressed="false" data-golive-cat="${e(n)}">${e(n)}</button>`).join('');
   return `
       <fieldset class="field pikk-golive-cats" id="liveCategoryPick">
-        <legend>Category <span class="muted">(pick exactly one · ${GENERAL_LIVE.length} General Live)</span></legend>
+        <legend>Category <span class="muted">(pick exactly one · ${GO_LIVE_TOPICS.length} topics)</span></legend>
         <div class="row wrap" role="radiogroup" aria-label="Go Live category" style="gap:6px">${chips}</div>
         <input type="hidden" id="liveCategory" value="" />
       </fieldset>
@@ -37,7 +38,7 @@ export function bindGoLiveCategoryFields(root) {
 export function readGoLiveFields(root) {
   const category = root.querySelector('#liveCategory')?.value || '';
   return {
-    category: GENERAL_LIVE.includes(category) ? category : '',
+    category: GO_LIVE_TOPICS.includes(category) ? category : '',
     permissions: {
       chat: root.querySelector('#livePermChat')?.value || 'everyone',
       guests: root.querySelector('#livePermGuests')?.value || 'approve',
