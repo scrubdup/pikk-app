@@ -22,3 +22,14 @@ test('desktop width expands without changing mobile shell or route order',()=>{
  assert.match(review,/desktop content is too narrow/);
  assert.match(review,/ultrawide content is too narrow/);
 });
+
+test('reference neon finish keeps the original clickable surfaces and section accents',()=>{
+ const css=read('src/pikk-visual-evolution.css');
+ const neon=css.split('/* Reference-inspired neon finish.')[1];
+ assert.ok(neon);
+ assert.match(neon,/clip-path:polygon\(evenodd,/);
+ assert.match(neon,/pointer-events:none/);
+ assert.match(neon,/a:not\(\[href="#\/girl-talk"\]\)/);
+ assert.match(neon,/not\(\[href="#\/money-watch"\]\)/);
+ assert.doesNotMatch(neon,/grid-template|flex-direction|order:|margin:|visibility:|transform:/);
+});
