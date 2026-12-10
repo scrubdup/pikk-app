@@ -42,6 +42,9 @@ export const api = {
     const q = new URLSearchParams(params).toString()
     return request(`/admin/users${q ? '?' + q : ''}`)
   },
+  interestCatalog: (signal) => request('/interests/catalog', { signal }),
+  myInterests: (signal) => request('/interests/me', { signal }),
+  saveInterests: (interests, signal) => request('/interests/me', { method: 'PUT', body: JSON.stringify({ interests }), signal }),
   health: () => request('/health'),
   vaultUploadUrl: (body) => request('/vault/upload-url', { method: 'POST', body: JSON.stringify(body) }),
 }

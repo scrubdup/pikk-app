@@ -19,6 +19,7 @@ import social from './routes/social'
 import rooms from './routes/rooms'
 import merch from './routes/merch'
 import ads from './routes/ads'
+import interests from './routes/interests'
 import { agents, owner, service } from './routes/agents'
 
 type Bindings = {
@@ -64,6 +65,7 @@ app.route('/notifications', notifications)
 app.route('/creator', creator)
 app.route('/live', live)
 app.route('/social', social)
+app.route('/interests', interests)
 app.route('/rooms', rooms)
 app.route('/merch', merch)
 app.route('/ads', ads)
@@ -95,6 +97,7 @@ app.get('/', (c) => {
       live: '/live/*',
       rooms: '/rooms/*',
       social: '/social/*',
+      interests: '/interests/*',
       broadcast: '/broadcast/*',
       creator: '/creator/*',
       vault: '/vault/*',
