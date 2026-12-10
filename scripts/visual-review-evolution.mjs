@@ -28,6 +28,10 @@ try {
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
+     assert.ok(await page.locator('.pikk-home-circle-strip a').count()>=10);
+     assert.ok(await page.locator('.pikk-story-divider').isVisible());
+     assert.equal(await page.locator('.pikk-rail-tag.is-live-test').count(),0);
+     if(width>=1024) assert.ok(await page.locator('.pikk-home-circle-strip').evaluate(e=>getComputedStyle(e).justifyContent)==='flex-start');
      const frame=await page.locator('#pikkHomeVisual').evaluate(el=>{const s=getComputedStyle(el,'::after');return {shape:s.clipPath,events:s.pointerEvents,background:s.backgroundImage}});
      assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);
      const link=page.locator('.pikk-premium-shortcuts a').first();

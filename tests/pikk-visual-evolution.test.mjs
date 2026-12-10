@@ -25,7 +25,7 @@ test('desktop width expands without changing mobile shell or route order',()=>{
 
 test('reference neon finish keeps the original clickable surfaces and section accents',()=>{
  const css=read('src/pikk-visual-evolution.css');
- const neon=css.split('/* Reference-inspired neon finish.')[1];
+ const neon=css.split('/* Reference-inspired neon finish.')[1].split('/* A compact, clearly separated')[0];
  assert.ok(neon);
  assert.match(neon,/clip-path:polygon\(evenodd,/);
  assert.match(neon,/pointer-events:none/);
@@ -43,3 +43,12 @@ test('home stories use square beveled frames while retaining their original rout
  assert.match(correction,/#76d7ff/);
  assert.match(read('src/pages/home.js'),/pikk-home-circle-ring/);
 });
+
+ test('story shelf uses verified editorial videos and never seeded online indicators',()=>{
+ const home=read('src/pages/home.js'), css=read('src/pikk-visual-evolution.css');
+ assert.match(home,/officialStoryPicks = carouselMVs.slice\(0, 6\)/);
+ assert.match(home,/activeOwnDemo.*live.hostId === getState\(\).user.id/);
+ assert.match(home,/LIVE · TEST/);
+ assert.match(home,/href="#\/story" aria-label="Add a story"/);
+ assert.match(css,/pikk-home-circle-strip \{justify-content:flex-start/);
+ });

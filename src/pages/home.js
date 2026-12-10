@@ -605,10 +605,19 @@ export function renderHome() {
     { label: 'Nearby', href: '#/connect' },
     { label: 'Live', href: '#/live' },
   ];
-  const realCoverCircles = STORY_RAIL.map((c, i) => `
-    <a class="pikk-home-circle" href="${c.href}" aria-label="Open ${esc(c.label)}">
-      <span class="pikk-home-circle-ring">${storyArt[i] ? `<img src="${esc(storyArt[i])}" alt="" loading="lazy" decoding="async"/>` : '<span aria-hidden="true">●</span>'}</span>
-      <small class="pikk-rail-tag">${esc(placementTag(c))}</small>
+  // The rail can grow with verified releases; activity status must never come from seeded demo viewers.
+  const live = getState().live;
+  const activeOwnDemo = !!(getState().user && live && !live.endedAt && live.hostId === getState().user.id);
+  const liveRailTag = activeOwnDemo ? 'LIVE · TEST' : 'Live rooms';
+  const officialStoryPicks = carouselMVs.slice(0, 6).map(v => {
+    const id = new URL(v.youtube).searchParams.get('v');
+    return {label:v.title, href:v.youtube, cover:id ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : '', external:true};
+  });
+  const extendedRail = [...STORY_RAIL, ...officialStoryPicks];
+  const realCoverCircles = extendedRail.map((c, i) => `
+    <a class="pikk-home-circle" href="${esc(c.href)}" ${c.external ? 'target="_blank" rel="noopener noreferrer"' : ''} aria-label="Open ${esc(c.label)}">
+      <span class="pikk-home-circle-ring">${c.cover || storyArt[i] ? `<img src="${esc(c.cover || storyArt[i])}" alt="" loading="lazy" decoding="async"/>` : '<span aria-hidden="true">●</span>'}</span>
+      ${c.label === 'Live' ? `<small class="pikk-rail-tag${activeOwnDemo ? ' is-live-test' : ''}">${esc(liveRailTag)}</small>` : `<small class="pikk-rail-tag">${esc(placementTag(c))}</small>`}
       <span>${esc(c.label)}</span>
     </a>`).join('');
   const visualFeed = `
@@ -618,11 +627,13 @@ export function renderHome() {
         <a href="#/explore" class="pikk-home-visual-more">Explore ↗</a>
       </div>
       <nav class="pikk-premium-shortcuts" aria-label="Popular destinations"><a href="#/interests"><span aria-hidden="true">✦</span><strong>My interests</strong><small>Make PIKK yours</small></a><a href="#/posts?tab=artists"><span aria-hidden="true">♫</span><strong>Artists</strong><small>Discover new voices</small></a><a href="#/live"><span aria-hidden="true">◉</span><strong>Live</strong><small>Find a room</small></a><a href="#/girl-talk"><span aria-hidden="true">✿</span><strong>Girl Talk</strong><small>Join the discussion</small></a></nav>
-      <nav class="pikk-home-circle-strip" aria-label="Browse PIKK features">
+      <div class="pikk-story-divider"><strong>Stories &amp; picks</strong><a href="#/story">View stories ›</a></div>
+      <nav class="pikk-home-circle-strip" aria-label="Browse PIKK features and house picks">
         <a class="pikk-home-circle pikk-home-circle-me" href="#/posts?compose=1" aria-label="Create a post on PIKK">
           <span class="pikk-home-circle-ring">${getState().user?.avatar ? `<img src="${esc(getState().user.avatar)}" alt="" loading="lazy" decoding="async"/>` : '<span class="pikk-home-circle-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c1.4-4.2 4.6-6.3 8-6.3s6.6 2.1 8 6.3" fill="currentColor"/></svg></span>'}</span>
           <span class="pikk-home-circle-plus" aria-hidden="true">+</span><span>Create</span>
         </a>
+        <a class="pikk-home-circle pikk-home-story-add" href="#/story" aria-label="Add a story"><span class="pikk-home-circle-ring"><span class="pikk-home-circle-avatar" aria-hidden="true">＋</span></span><span>Add Story</span></a>
         ${realCoverCircles}
       </nav>
       <nav class="pikk-home-filterbar" aria-label="Discover categories">
