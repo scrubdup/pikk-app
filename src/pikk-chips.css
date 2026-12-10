@@ -157,3 +157,49 @@ html body #topBar #paymentsBtn svg {width:14px;height:14px}
 html body #topBar .pikk-global-donate-label {font-size:8px;line-height:1.07;color:#fff}
 html body #app #creatorSupportForm {display:grid;gap:12px;max-width:640px}
 html body #app #creatorSupportForm label {display:grid;gap:5px}
+
+/* Owner reference: chamfered (cut-corner) neon frames on every box surface.
+   Paint-only corner treatment preserves full hit targets, keyboard focus and menus.
+   Native controls, decorative thumbnails and avatars can use the actual polygon. */
+:root {
+  --pikk-cut-small:5px;
+  --pikk-cut-large:12px;
+  --pikk-cut-black:#020305;
+  --pikk-cut-red:#ff3137;
+  --pikk-cut-blue:#76d7ff;
+}
+html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-ring,.pikk-story-ring,.pikk-create-tile,.drawer-link,button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]) {
+  --pikk-corner:var(--pikk-cut-small);
+  position:relative;
+  border-radius:0!important;
+}
+html body :where(#app,#sideNav,[role="dialog"]) :where(.card,.post,.preview-card,.pikk-hs-card,.pikk-home-media-card,.pikk-artist-tile,.pikk-premium-shortcuts a,[class$="-card"],[class$="-panel"],[class$="-tile"]) {--pikk-corner:var(--pikk-cut-large)}
+/* Each corner is painted with a diagonal neon edge and dark outside triangle.
+   No clip-path is applied to interactive hosts: expanded invisible tap areas still work. */
+html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]):not(.pikk-home-media-card):not(.pikk-premium-shortcuts a:not([href="#/girl-talk"])):not(.pikk-artist-tile):not(.pikk-interests-premium):not(.explore-search):not(.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"]))::after {
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:
+    linear-gradient(135deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-red) 45% 54%,transparent 55%) top left,
+    linear-gradient(225deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-blue) 45% 54%,transparent 55%) top right,
+    linear-gradient(45deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-red) 45% 54%,transparent 55%) bottom left,
+    linear-gradient(315deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-blue) 45% 54%,transparent 55%) bottom right;
+  background-size:var(--pikk-corner) var(--pikk-corner);background-repeat:no-repeat;
+}
+html body :where(#app,#topBar,#tabbar,#dbs-sticky-player) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]),select,textarea,.pikk-ring,.pikk-story-ring,.meta > .avatar,.shop-avatar-frame,.pikk-create-logo-icon) {
+  --pikk-corner:5px;
+  clip-path:polygon(var(--pikk-corner) 0,calc(100% - var(--pikk-corner)) 0,100% var(--pikk-corner),100% calc(100% - var(--pikk-corner)),calc(100% - var(--pikk-corner)) 100%,var(--pikk-corner) 100%,0 calc(100% - var(--pikk-corner)),0 var(--pikk-corner));
+}
+html body #tabbar .tab-primary .tab-ico {--pikk-corner:9px}
+html body #app .pikk-home-circle-ring {--pikk-corner:12px}
+@media(min-width:900px){
+ html body {
+  background-color:#020305;
+  background-image:
+    repeating-linear-gradient(90deg,transparent 0 69px,#2f6bff30 70px 71px,transparent 72px 140px),
+    repeating-linear-gradient(0deg,transparent 0 69px,#ff31372a 70px 71px,transparent 72px 140px),
+    radial-gradient(ellipse at 0% 30%,#103e91 0%,#071a39 14%,transparent 44%),
+    radial-gradient(ellipse at 100% 66%,#7b0f18 0%,#28080b 15%,transparent 44%);
+  background-attachment:fixed;
+ }
+}
+@media(forced-colors:active){html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"]) :where(.card,.btn,button,.chip,.pill,[class$="-card"],[class$="-tile"],[role="tab"])::after{display:none}}

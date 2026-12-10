@@ -27,7 +27,7 @@ try {
     assert.equal(await page.locator('#pikk-live-group-coed').getAttribute('open'), '', 'coed open by default');
     assert.equal(await page.locator('.pikk-live-directory-group').first().getAttribute('id'), 'pikk-live-group-general', 'General Live is first');
     assert.equal(await page.locator('#pikk-live-group-general').getAttribute('open'), '', 'General Live opens by default');
-    assert.equal(await page.locator('#pikk-live-group-general .pikk-live-room-card:visible').count(), 17, 'all General Live categories visible');
+    assert.equal(await page.locator('#pikk-live-group-general .pikk-live-room-card:visible').count(), 27, 'all expanded General Live categories visible');
     assert.equal(await page.locator('#pikk-live-group-general').getByText('IRL', { exact: true }).isVisible(), true, 'IRL discoverable');
     assert.equal(await page.locator('#pikk-live-group-general').getByText('Gaming', { exact: true }).isVisible(), true, 'Gaming discoverable');
     await page.locator('#pikk-live-group-general').screenshot({ path: 'visual-review/pikk-live-' + device + '-general.png' });
