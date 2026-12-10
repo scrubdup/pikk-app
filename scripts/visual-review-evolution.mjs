@@ -33,6 +33,9 @@ try {
      const link=page.locator('.pikk-premium-shortcuts a').first();
      assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'neon outline intercepted a shortcut');
      assert.equal(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').content),'none');
+     const story=await page.locator('.pikk-home-circle-ring').first().evaluate(el=>{const s=getComputedStyle(el);return {radius:s.borderRadius,shape:s.clipPath,background:s.backgroundImage}});
+     assert.equal(story.radius,'0px');assert.match(story.shape,/polygon/);assert.match(story.background,/linear-gradient/);
+     assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(2, 3, 5)');
     }
     if(route==='explore'){
      assert.ok(await page.locator('.pikk-search-intro').isVisible());

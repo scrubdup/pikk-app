@@ -145,3 +145,32 @@ html body #app .pikk-premium-shortcuts a:not([href="#/girl-talk"])>span {text-sh
 @media (forced-colors:active) {
   html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a,.pikk-home-media-card,.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card)::after {display:none}
 }
+
+/* Reference correction: pure black, stronger electric neon and square story tiles. */
+html body {background-color:#020305;background-image:none}
+html body .top.top {background:linear-gradient(105deg,#080307,#030407 35%,#030407 65%,#030813);border-bottom-color:#151d2b}
+html body .tabbar.tabbar-reshaped.tabbar-fit7 {background:linear-gradient(105deg,#090307,#030407 38%,#030407 62%,#030a15);border-top-color:#234679}
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-home-media-card,.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"])) {
+  --neon-edge:linear-gradient(125deg,#ff404a 0%,#ff3137 21%,#474d59 40%,#263c68 58%,#278cff 78%,#76d7ff 100%);
+  border-color:transparent!important;
+  box-shadow:0 0 10px rgba(255,49,55,.22),0 0 15px rgba(31,137,255,.25),0 4px 18px #000b!important;
+}
+html body #app :is(#pikkHomeVisual,.home-goal-slim,.pikk-premium-shortcuts a:not([href="#/girl-talk"]),.pikk-artist-shelf,.pikk-artist-tile,.pikk-interests-premium,.explore-search,.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"])) {
+  background-image:radial-gradient(ellipse at 0 0,rgba(255,29,49,.095),transparent 44%),radial-gradient(ellipse at 100% 100%,rgba(23,123,255,.12),transparent 46%),linear-gradient(145deg,#08090e,#030509);
+}
+html body #app #pikkHomeVisual {box-shadow:0 0 18px #ff313732,0 0 24px #278cff3b,0 12px 28px #000c!important}
+/* The story cards keep their dimensions, labels, order, links and scrolling. Only their shape changes. */
+html body #app .pikk-home-circle-ring {
+  border-radius:0!important; padding:2px;
+  background:linear-gradient(135deg,#ff404a 0%,#ff3137 19%,#414751 44%,#278cff 76%,#76d7ff 100%);
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  box-shadow:none;
+}
+html body #app .pikk-home-circle-ring :is(img,.pikk-home-circle-avatar) {
+  border-radius:0!important;border:0;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+}
+html body #app .pikk-home-circle-avatar {background:#06080e;color:#e8ecf1}
+html body #app .pikk-home-circle-plus {border-radius:3px;box-shadow:0 0 9px #ff31379c}
+html body #app .pikk-home-circle {filter:drop-shadow(0 0 3px #ff313744) drop-shadow(0 0 4px #278cff44)}
+html body #app .pikk-story-ring {border-radius:4px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
