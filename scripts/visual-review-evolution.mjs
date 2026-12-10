@@ -59,12 +59,14 @@ try {
      assert.ok(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient') && getComputedStyle(e,'::after').pointerEvents==='none'));
      assert.ok(await page.locator('.pikk-home-filterbar a').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
      if(width>=900)assert.ok(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')));
-     for(const selector of ['#pikkHomeVisual','.pikk-premium-shortcuts a','.pikk-home-filterbar a','#homeFeaturedStage','.home-discovery-strip .preview-card','[aria-label="Official artist discovery"] .preview-card','#tabbar .tab-primary .tab-ico','#topBar #paymentsBtn']){
+     for(const selector of ['#pikkHomeVisual','.pikk-premium-shortcuts a','#homeFeaturedStage','.home-discovery-strip .preview-card','[aria-label="Official artist discovery"] .preview-card','#tabbar .tab-primary .tab-ico','#topBar #paymentsBtn']){
       const frame=await page.locator(selector).first().evaluate(e=>({mask:getComputedStyle(e).maskImage,composite:getComputedStyle(e).maskComposite,edge:getComputedStyle(e,'::after').clipPath}));
       assert.match(frame.mask,/linear-gradient/,selector+' missing silhouette');
       assert.match(frame.composite,/intersect/,selector+' missing corner intersection');
       assert.match(frame.edge,/polygon\(evenodd/,selector+' missing continuous outline');
      }
+     const chip=await page.locator('.pikk-home-filterbar a').first().evaluate(e=>({mask:getComputedStyle(e).maskImage,edge:getComputedStyle(e,'::after').clipPath}));
+     assert.equal(chip.mask,'none');assert.match(chip.edge,/polygon\(evenodd/);
      if(width>=1024){
        const layout=await page.locator('#homeTopLiveGrid').evaluate(e=>({width:e.getBoundingClientRect().width,available:e.parentElement.getBoundingClientRect().width}));
        assert.ok(layout.width>=layout.available-5,'Top Live grid must fill desktop section');

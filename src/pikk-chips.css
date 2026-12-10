@@ -244,3 +244,22 @@ html body #app :is(.vault-card,.cover-card,.home-song-card,.pikk-arcade-card) {p
 
 html body #app .pikk-ad-slot::before {display:none}
 html body #app .pikk-video-hero-label {background:linear-gradient(transparent,#060711d9);padding:12px 6px 4px}
+
+/* Expanded chip hit regions must remain outside the painted 34px chip. Chromium
+   clips those regions when an ancestor's mask is on the control itself.
+   Paint the entire chamfer outline and cover the four square corner pixels
+   instead; the transparent ::before target remains untouched. */
+@media(forced-colors:none){
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button) {mask-image:none!important;--frame-cut:7px;--chip-corner-fill:#090b10}
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button)::after {
+  inset:-1px!important;
+  background:
+   linear-gradient(135deg,var(--chip-corner-fill) 0 46%,transparent 47%) top left/7px 7px no-repeat,
+   linear-gradient(225deg,var(--chip-corner-fill) 0 46%,transparent 47%) top right/7px 7px no-repeat,
+   linear-gradient(45deg,var(--chip-corner-fill) 0 46%,transparent 47%) bottom left/7px 7px no-repeat,
+   linear-gradient(315deg,var(--chip-corner-fill) 0 46%,transparent 47%) bottom right/7px 7px no-repeat,
+   var(--frame-color)!important;
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,7px 2px,2px 7px,2px calc(100% - 7px),7px calc(100% - 2px),calc(100% - 7px) calc(100% - 2px),calc(100% - 2px) calc(100% - 7px),calc(100% - 2px) 7px,calc(100% - 7px) 2px,7px 2px)!important;
+ }
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button):focus-visible {--frame-color:linear-gradient(#fff,#fff)}
+}
