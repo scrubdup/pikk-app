@@ -181,19 +181,21 @@ html body :where(#app,#sideNav,[role="dialog"]) :where(.card,.post,.preview-card
 html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary) {
   --frame-cut:var(--pikk-corner,7px);
   --frame-diagonal:calc(var(--frame-cut) * .70710678);
-  --frame-color:linear-gradient(120deg,#ff404a 0%,#ff3137 19%,#69758d 38%,#3f65b7 62%,#278cff 82%,#76d7ff 100%);
+  --frame-color:linear-gradient(90deg,#ff2633 0%,#ff3137 28%,#fff 36%,#fff 64%,#249dff 72%,#2f6bff 100%);
   mask-image:linear-gradient(135deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
     linear-gradient(225deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
     linear-gradient(45deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
     linear-gradient(315deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px));
   mask-composite:intersect;
+  /* Suppress the legacy rectangular border without changing its layout dimensions. */
+  border-image:linear-gradient(transparent,transparent) 1!important;
   border-radius:0!important;
 }
 html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary)::after {
   content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   width:auto!important;height:auto!important;margin:0!important;border:0!important;transform:none!important;
   background:var(--frame-color)!important;
-  clip-path:polygon(evenodd,var(--frame-cut) 0,calc(100% - var(--frame-cut)) 0,100% var(--frame-cut),100% calc(100% - var(--frame-cut)),calc(100% - var(--frame-cut)) 100%,var(--frame-cut) 100%,0 calc(100% - var(--frame-cut)),0 var(--frame-cut),var(--frame-cut) 0,var(--frame-cut) 2px,2px var(--frame-cut),2px calc(100% - var(--frame-cut)),var(--frame-cut) calc(100% - 2px),calc(100% - var(--frame-cut)) calc(100% - 2px),calc(100% - 2px) calc(100% - var(--frame-cut)),calc(100% - 2px) var(--frame-cut),calc(100% - var(--frame-cut)) 2px,var(--frame-cut) 2px)!important;
+  clip-path:polygon(evenodd,var(--frame-cut) 0,calc(100% - var(--frame-cut)) 0,100% var(--frame-cut),100% calc(100% - var(--frame-cut)),calc(100% - var(--frame-cut)) 100%,var(--frame-cut) 100%,0 calc(100% - var(--frame-cut)),0 var(--frame-cut),var(--frame-cut) 0,var(--frame-cut) 3px,3px var(--frame-cut),3px calc(100% - var(--frame-cut)),var(--frame-cut) calc(100% - 3px),calc(100% - var(--frame-cut)) calc(100% - 3px),calc(100% - 3px) calc(100% - var(--frame-cut)),calc(100% - 3px) var(--frame-cut),calc(100% - var(--frame-cut)) 3px,var(--frame-cut) 3px)!important;
 }
 html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary):focus-visible::after {background:#fff!important}
 }
@@ -207,10 +209,10 @@ html body #app .pikk-home-circle-ring {--pikk-corner:12px}
  html body {
   background-color:#020305;
   background-image:
-    repeating-linear-gradient(90deg,transparent 0 69px,#2f6bff30 70px 71px,transparent 72px 140px),
-    repeating-linear-gradient(0deg,transparent 0 69px,#ff31372a 70px 71px,transparent 72px 140px),
-    radial-gradient(ellipse at 0% 30%,#103e91 0%,#071a39 14%,transparent 44%),
-    radial-gradient(ellipse at 100% 66%,#7b0f18 0%,#28080b 15%,transparent 44%);
+    repeating-linear-gradient(90deg,transparent 0 69px,#ffffff39 70px 71px,transparent 72px 140px),
+    repeating-linear-gradient(0deg,transparent 0 69px,#ffffff29 70px 71px,transparent 72px 140px),
+    radial-gradient(ellipse at 0% 35%,#e8edf3 0%,#69717c 10%,#20252c 23%,transparent 45%),
+    radial-gradient(ellipse at 100% 65%,#e8edf3 0%,#69717c 10%,#20252c 23%,transparent 45%);
   background-attachment:fixed;
  }
 }
@@ -250,16 +252,26 @@ html body #app .pikk-video-hero-label {background:linear-gradient(transparent,#0
    Paint the entire chamfer outline and cover the four square corner pixels
    instead; the transparent ::before target remains untouched. */
 @media(forced-colors:none){
- html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button) {mask-image:none!important;--frame-cut:7px;--chip-corner-fill:#090b10}
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button) {mask-image:none!important;--frame-cut:7px;--chip-corner-fill:#090b10;border-image:linear-gradient(transparent,transparent) 1!important;box-shadow:inset 0 -1px #ff3137,inset 0 1px #2f6bff!important}
  html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button)::after {
   inset:-1px!important;
   background:
-   linear-gradient(135deg,var(--chip-corner-fill) 0 46%,transparent 47%) top left/7px 7px no-repeat,
-   linear-gradient(225deg,var(--chip-corner-fill) 0 46%,transparent 47%) top right/7px 7px no-repeat,
-   linear-gradient(45deg,var(--chip-corner-fill) 0 46%,transparent 47%) bottom left/7px 7px no-repeat,
-   linear-gradient(315deg,var(--chip-corner-fill) 0 46%,transparent 47%) bottom right/7px 7px no-repeat,
+   linear-gradient(135deg,var(--chip-corner-fill) 0 49%,transparent 50%) top left/7px 7px no-repeat,
+   linear-gradient(225deg,var(--chip-corner-fill) 0 49%,transparent 50%) top right/7px 7px no-repeat,
+   linear-gradient(45deg,var(--chip-corner-fill) 0 49%,transparent 50%) bottom left/7px 7px no-repeat,
+   linear-gradient(315deg,var(--chip-corner-fill) 0 49%,transparent 50%) bottom right/7px 7px no-repeat,
    var(--frame-color)!important;
   clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,7px 2px,2px 7px,2px calc(100% - 7px),7px calc(100% - 2px),calc(100% - 7px) calc(100% - 2px),calc(100% - 2px) calc(100% - 7px),calc(100% - 2px) 7px,calc(100% - 7px) 2px,7px 2px)!important;
  }
  html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button):focus-visible {--frame-color:linear-gradient(#fff,#fff)}
+}
+
+
+/* The story silhouette uses the same bright triad as all other frame edges. */
+html body #app .pikk-home-circle-ring {
+ background:linear-gradient(90deg,#ff2633 0%,#ff3137 28%,#fff 36%,#fff 64%,#249dff 72%,#2f6bff 100%)!important;
+ padding:3px;
+}
+html body #app .pikk-home-circle {
+ filter:drop-shadow(-2px 0 4px #ff313799) drop-shadow(0 0 4px #ffffff80) drop-shadow(2px 0 4px #2f6bff99);
 }

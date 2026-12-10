@@ -53,20 +53,20 @@ try {
      assert.equal(await page.locator('[data-story-next]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(9, 11, 16)');
      if(width>=1024) assert.ok(await page.locator('.pikk-home-circle-strip').evaluate(e=>getComputedStyle(e).justifyContent)==='flex-start');
      const frame=await page.locator('#pikkHomeVisual').evaluate(el=>{const s=getComputedStyle(el,'::after');return {shape:s.clipPath,events:s.pointerEvents,background:s.backgroundImage}});
-     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);
+     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);assert.match(frame.background,/rgb\(255, 255, 255\)/);
      const link=page.locator('.pikk-premium-shortcuts a').first();
      assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'neon outline intercepted a shortcut');
      assert.ok(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient') && getComputedStyle(e,'::after').pointerEvents==='none'));
      assert.ok(await page.locator('.pikk-home-filterbar a').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
-     if(width>=900)assert.ok(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')));
+     if(width>=900){const side=await page.evaluate(()=>getComputedStyle(document.body).backgroundImage);assert.match(side,/radial-gradient/);assert.match(side,/rgb\(232, 237, 243\)/);assert.doesNotMatch(side,/rgb\(16, 62, 145\)|rgb\(123, 15, 24\)/);}
      for(const selector of ['#pikkHomeVisual','.pikk-premium-shortcuts a','#homeFeaturedStage','.home-discovery-strip .preview-card','[aria-label="Official artist discovery"] .preview-card','#tabbar .tab-primary .tab-ico','#topBar #paymentsBtn']){
       const frame=await page.locator(selector).first().evaluate(e=>({mask:getComputedStyle(e).maskImage,composite:getComputedStyle(e).maskComposite,edge:getComputedStyle(e,'::after').clipPath}));
       assert.match(frame.mask,/linear-gradient/,selector+' missing silhouette');
       assert.match(frame.composite,/intersect/,selector+' missing corner intersection');
       assert.match(frame.edge,/polygon\(evenodd/,selector+' missing continuous outline');
      }
-     const chip=await page.locator('.pikk-home-filterbar a').first().evaluate(e=>({mask:getComputedStyle(e).maskImage,edge:getComputedStyle(e,'::after').clipPath}));
-     assert.equal(chip.mask,'none');assert.match(chip.edge,/polygon\(evenodd/);
+     const chip=await page.locator('.pikk-home-filterbar a').first().evaluate(e=>({mask:getComputedStyle(e).maskImage,edge:getComputedStyle(e,'::after').clipPath,border:getComputedStyle(e).borderImageSource,shadow:getComputedStyle(e).boxShadow}));
+     assert.match(chip.border,/rgba\(0, 0, 0, 0\)/);assert.ok(chip.shadow.split('inset').length>=3);assert.equal(chip.mask,'none');assert.match(chip.edge,/polygon\(evenodd/);
      if(width>=1024){
        const layout=await page.locator('#homeTopLiveGrid').evaluate(e=>({width:e.getBoundingClientRect().width,available:e.parentElement.getBoundingClientRect().width}));
        assert.ok(layout.width>=layout.available-5,'Top Live grid must fill desktop section');
