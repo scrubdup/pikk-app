@@ -71,7 +71,7 @@ html body .stream-plat-spotify { color: #fff !important; border-color: var(--pik
 html body .stream-meta > .chip { width: fit-content; align-self: flex-start; }
 
 /* t222u — every page's tab / filter / sub-tab groups use Home's chip geometry (measured on Home .pikk-home-filterbar a @390:
-   11px / 750 / normal tracking / 8px 10px / pill radius / 34px tall). Colours already come from the shared rules above. */
+   11px / 750 / normal tracking / 8px 10px / rectangular radius / 34px tall). Colours already come from the shared rules above. */
 :root {
   --pikk-chip-fs: 11px;
   --pikk-chip-fw: 750;
@@ -90,7 +90,7 @@ html body :is(.pikk-home-filterbar, .home-stage-tabs, .live-disc-tabs, .live-cat
   min-height: var(--pikk-chip-h);
   height: var(--pikk-chip-h);
   box-sizing: border-box;
-  border-radius: 999px !important;
+  border-radius: 3px !important;
   line-height: 1.2;
   position: relative;
 }
@@ -120,3 +120,15 @@ html body :is(.meta > .avatar, .shop-avatar-frame, .pikk-ring) {
   background: var(--pikk-ring-bg) !important; box-shadow: var(--pikk-ring-shadow) !important; background-clip: border-box;
 }
 html body .meta > img.avatar { object-fit: cover; }
+
+/* Owner 2026-12-10: square/rectangular control surfaces across PIKK. Existing colors, sizes,
+   selection tokens, focus outlines, tap targets, and icon artwork are preserved. */
+html body :is(button,.btn,.pill,.chip,[class*="-chip"],[class*="-pill"],[role="tab"],.drawer-link,.pikk-create-tile,.pikk-home-filterbar a,.pikk-premium-shortcuts a,.pikk-story-divider a,.pikk-explore-rail a,.pikk-ic-subnav a,.icon-btn,input:not([type="radio"]):not([type="range"]),select,textarea) {border-radius:3px!important}
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href]:is([href="#/girl-talk"],[href="#/money-watch"]),html body #app #pikkGirlTalk :is(.girl-action,.girl-category summary),html body #app #pikkMoneyWatch .money-action {border-radius:3px!important}
+html body :is(#app) :is(.card,.preview-card,.merch-card,.pikk-artist-tile,.pikk-story-ring,.pikk-ic-ring-demo,.meta > .avatar,.shop-avatar-frame,.pikk-home-story-add .pikk-home-circle-avatar) {border-radius:3px!important}
+html body :is(.meta > .avatar,.shop-avatar-frame) img {border-radius:2px!important}
+html body #dbs-sticky-player .sp-btn,html body #dbs-sticky-player .sp-btn.sp-play,html body #dbs-sticky-player #spArt {border-radius:3px!important}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary :is(.tab-ico,.tab-ico svg) {border-radius:4px!important}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a {border-radius:3px!important}
+html body #dbs-sticky-player :is(#spSeek,#spVol)::-webkit-slider-thumb {border-radius:2px!important}
+html body #dbs-sticky-player :is(#spSeek,#spVol)::-moz-range-thumb {border-radius:2px!important}

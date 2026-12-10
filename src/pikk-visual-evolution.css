@@ -183,3 +183,13 @@ html body #app .pikk-home-circle {flex-basis:82px}
 html body #app .pikk-home-story-add .pikk-home-circle-avatar {font-size:32px}
 html body #app .pikk-rail-tag.is-live-test {color:#ff3137;text-shadow:0 0 7px rgba(255,49,55,.7)}
 @media(min-width:900px){html body #app .pikk-home-circle {flex-basis:96px}}
+
+/* Discoverable horizontal stories: arrows work with mouse, touch and keyboard. */
+html body #app .pikk-story-scroll-actions {display:flex;align-items:center;gap:6px}
+html body #app .pikk-story-scroll-actions button {display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;font-size:22px;line-height:1;border-radius:3px}
+html body #app .pikk-story-scroll-actions button:disabled {opacity:.4;cursor:default}
+html body #app .pikk-home-circle-strip {gap:6px;scrollbar-width:thin;scrollbar-color:#2f6bff #090b10;scroll-padding-inline:2px}
+html body #app .pikk-home-circle-strip::-webkit-scrollbar {display:block;height:5px}
+html body #app .pikk-home-circle-strip::-webkit-scrollbar-track {background:#090b10}
+html body #app .pikk-home-circle-strip::-webkit-scrollbar-thumb {background:#2f6bff;border-radius:0}
+@media(min-width:900px){html body #app .pikk-home-circle {flex-basis:92px}}

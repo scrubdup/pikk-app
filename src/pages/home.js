@@ -627,8 +627,8 @@ export function renderHome() {
         <a href="#/explore" class="pikk-home-visual-more">Explore ↗</a>
       </div>
       <nav class="pikk-premium-shortcuts" aria-label="Popular destinations"><a href="#/interests"><span aria-hidden="true">✦</span><strong>My interests</strong><small>Make PIKK yours</small></a><a href="#/posts?tab=artists"><span aria-hidden="true">♫</span><strong>Artists</strong><small>Discover new voices</small></a><a href="#/live"><span aria-hidden="true">◉</span><strong>Live</strong><small>Find a room</small></a><a href="#/girl-talk"><span aria-hidden="true">✿</span><strong>Girl Talk</strong><small>Join the discussion</small></a></nav>
-      <div class="pikk-story-divider"><strong>Stories &amp; picks</strong><a href="#/story">View stories ›</a></div>
-      <nav class="pikk-home-circle-strip" aria-label="Browse PIKK features and house picks">
+      <div class="pikk-story-divider"><strong>Stories &amp; picks</strong><div class="pikk-story-scroll-actions"><a href="#/story">View stories ›</a><button type="button" data-story-prev aria-label="Scroll stories left" aria-controls="pikkHomeStoryRail">‹</button><button type="button" data-story-next aria-label="Scroll stories right" aria-controls="pikkHomeStoryRail">›</button></div></div>
+      <nav id="pikkHomeStoryRail" class="pikk-home-circle-strip" tabindex="0" aria-label="Browse PIKK stories and house picks; swipe or use the scroll arrows">
         <a class="pikk-home-circle pikk-home-circle-me" href="#/posts?compose=1" aria-label="Create a post on PIKK">
           <span class="pikk-home-circle-ring">${getState().user?.avatar ? `<img src="${esc(getState().user.avatar)}" alt="" loading="lazy" decoding="async"/>` : '<span class="pikk-home-circle-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c1.4-4.2 4.6-6.3 8-6.3s6.6 2.1 8 6.3" fill="currentColor"/></svg></span>'}</span>
           <span class="pikk-home-circle-plus" aria-hidden="true">+</span><span>Create</span>
@@ -745,6 +745,21 @@ export function renderHome() {
 }
 
 export function bindHome(root) {
+  const rail = root.querySelector('#pikkHomeStoryRail');
+  if (rail) {
+    const prev = root.querySelector('[data-story-prev]'), next = root.querySelector('[data-story-next]');
+    const update = () => { prev.disabled = rail.scrollLeft <= 1; next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2; };
+    const scroll = direction => rail.scrollBy({left:direction * Math.max(90, rail.clientWidth * .75), behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth'});
+    prev.addEventListener('click', () => scroll(-1)); next.addEventListener('click', () => scroll(1));
+    rail.addEventListener('scroll', update, {passive:true});
+    rail.addEventListener('keydown', e => { if (e.target === rail && ['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); scroll(e.key === 'ArrowLeft' ? -1 : 1); } });
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(update); observer.observe(rail);
+      const cleanup = new MutationObserver(() => { if (!rail.isConnected) { observer.disconnect(); cleanup.disconnect(); } }); cleanup.observe(document.body,{childList:true,subtree:true});
+    }
+    update();
+  }
+
   // 15-game Home carousel: independent from Featured Stage, respects reduced motion.
   const arcade = root.querySelector('#homeArcade');
   if (arcade) {

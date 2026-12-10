@@ -1,4 +1,4 @@
-// t222u guard: tab / filter chips on sample routes must match Home's chips (text colour, size, weight, pill radius,
+// t222u guard: tab / filter chips on sample routes must match Home's chips (text colour, size, weight, rectangular radius,
 // blue outline when unselected, glossy shared token when selected). Story/avatar circles must wear the red·chrome·blue ring.
 import { chromium } from 'playwright';
 const base = process.env.PIKK_BASE_URL || 'http://127.0.0.1:5173/';
@@ -9,7 +9,7 @@ const sig = (page) => page.evaluate((G) => [...document.querySelectorAll(`:is(${
   const c = getComputedStyle(e); const r = e.getBoundingClientRect();
   const sel = /(^|\s)(on|active|is-active|is-current|selected)(\s|$)/.test(e.className) || ['true', 'page'].includes(e.getAttribute('aria-selected') || e.getAttribute('aria-current') || e.getAttribute('aria-pressed'));
   const before = getComputedStyle(e, '::before'); const tapH = before.content !== 'none' && before.position === 'absolute' ? r.height - 2 * (parseFloat(before.top) + parseFloat(c.borderTopWidth)) : r.height;
-  return { h: Math.round(r.height), pad: c.padding, tapH: Math.round(tapH), txt: e.textContent.trim().slice(0, 16), sel, color: c.color, fs: c.fontSize, fw: c.fontWeight, pill: parseFloat(c.borderRadius) >= r.height / 2 - 1,
+  return { h: Math.round(r.height), pad: c.padding, tapH: Math.round(tapH), txt: e.textContent.trim().slice(0, 16), sel, color: c.color, fs: c.fontSize, fw: c.fontWeight, rectangular: parseFloat(c.borderRadius) <= 4,
     blue: /(30|47), 107, 255/.test(c.borderTopColor), glossy: c.backgroundImage.includes('rgba(255, 255, 255, 0.42)'), flat: c.backgroundImage === 'none' };
 }), GROUPS);
 const settle = async (p) => { await p.waitForSelector('#splash', { state: 'detached', timeout: 20000 }); await p.waitForSelector('#app > *', { timeout: 20000 }); await p.waitForTimeout(400); };
@@ -27,7 +27,7 @@ for (const r of ROUTES) {
     if (c.color !== ref.color) errs.push('color ' + c.color);
     if (c.fs !== ref.fs) errs.push('font-size ' + c.fs);
     if (c.fw !== ref.fw) errs.push('weight ' + c.fw);
-    if (!c.pill) errs.push('not pill');
+    if (!c.rectangular) errs.push('not rectangular');
     if (c.h !== ref.h) errs.push('height ' + c.h);
     if (c.pad !== ref.pad) errs.push('padding ' + c.pad);
     if (c.tapH < 44) errs.push('tap ' + c.tapH);
