@@ -174,16 +174,28 @@ html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"
   border-radius:0!important;
 }
 html body :where(#app,#sideNav,[role="dialog"]) :where(.card,.post,.preview-card,.pikk-hs-card,.pikk-home-media-card,.pikk-artist-tile,.pikk-premium-shortcuts a,[class$="-card"],[class$="-panel"],[class$="-tile"]) {--pikk-corner:var(--pikk-cut-large)}
-/* Each corner is painted with a diagonal neon edge and dark outside triangle.
-   No clip-path is applied to interactive hosts: expanded invisible tap areas still work. */
-html body :where(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu) :where(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"]):not(.pikk-home-media-card):not(.pikk-premium-shortcuts a:not([href="#/girl-talk"])):not(.pikk-artist-tile):not(.pikk-interests-premium):not(.explore-search):not(.pikk-explore-category .preview-card:not([href="#/girl-talk"]):not([href="#/money-watch"]))::after {
-  content:"";position:absolute;inset:-1px;z-index:3;pointer-events:none;
-  background:
-    linear-gradient(135deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-red) 45% 54%,transparent 55%) top left,
-    linear-gradient(225deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-blue) 45% 54%,transparent 55%) top right,
-    linear-gradient(45deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-red) 45% 54%,transparent 55%) bottom left,
-    linear-gradient(315deg,var(--pikk-cut-black) 0 44%,var(--pikk-cut-blue) 45% 54%,transparent 55%) bottom right;
-  background-size:var(--pikk-corner) var(--pikk-corner);background-repeat:no-repeat;
+/* A single actual chamfer silhouette, not a square with corner decorations.
+   CSS masking clips paint, not pointer hit-testing, preserving the extended chip targets.
+   The continuous border sits inside the mask and replaces competing square outlines. */
+@media (forced-colors:none) {
+html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary) {
+  --frame-cut:var(--pikk-corner,7px);
+  --frame-diagonal:calc(var(--frame-cut) * .70710678);
+  --frame-color:linear-gradient(120deg,#ff404a 0%,#ff3137 19%,#69758d 38%,#3f65b7 62%,#278cff 82%,#76d7ff 100%);
+  mask-image:linear-gradient(135deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
+    linear-gradient(225deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
+    linear-gradient(45deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
+    linear-gradient(315deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px));
+  mask-composite:intersect;
+  border-radius:0!important;
+}
+html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary)::after {
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  width:auto!important;height:auto!important;margin:0!important;border:0!important;transform:none!important;
+  background:var(--frame-color)!important;
+  clip-path:polygon(evenodd,var(--frame-cut) 0,calc(100% - var(--frame-cut)) 0,100% var(--frame-cut),100% calc(100% - var(--frame-cut)),calc(100% - var(--frame-cut)) 100%,var(--frame-cut) 100%,0 calc(100% - var(--frame-cut)),0 var(--frame-cut),var(--frame-cut) 0,var(--frame-cut) 2px,2px var(--frame-cut),2px calc(100% - var(--frame-cut)),var(--frame-cut) calc(100% - 2px),calc(100% - var(--frame-cut)) calc(100% - 2px),calc(100% - 2px) calc(100% - var(--frame-cut)),calc(100% - 2px) var(--frame-cut),calc(100% - var(--frame-cut)) 2px,var(--frame-cut) 2px)!important;
+}
+html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary):focus-visible::after {background:#fff!important}
 }
 html body :where(#app,#topBar,#tabbar,#dbs-sticky-player) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]),select,textarea,.pikk-ring,.pikk-story-ring,.meta > .avatar,.shop-avatar-frame,.pikk-create-logo-icon,.sp-art,.pikk-hs-media img,.catalog-cover,.post .media) {
   --pikk-corner:5px;
@@ -206,3 +218,48 @@ html body #app .pikk-home-circle-ring {--pikk-corner:12px}
 
 html body #tabbar .tab-ico {--pikk-corner:5px}
 html body #tabbar .tab-primary .tab-ico {--pikk-corner:9px}
+
+
+/* Desktop: distribute the existing home topics and official channels across the full section. */
+html body #app #homeTopLiveGrid {max-width:none;grid-template-columns:minmax(0,1fr)}
+html body #app #homeTopLiveGrid > .muted {margin:0;grid-column:1/-1}
+html body #app .pikk-home-live-topics {grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+html body #app [aria-label="Official artist discovery"] > .grid-2 {grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px}
+html body #app [aria-label="Official artist discovery"] > .grid-2 > .preview-card {width:100%;min-width:0;max-width:none;justify-self:stretch}
+html body #app .home-discovery-strip .grid-2 {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+@media(min-width:1000px){
+ html body #app .home-discovery-strip .grid-2 {grid-template-columns:repeat(4,minmax(0,1fr))}
+ html body #app .pikk-home-live-topics {grid-template-columns:repeat(4,minmax(0,1fr))}
+ html body #app [aria-label="Official artist discovery"] > .grid-2 {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+html body #app [aria-label="Official artist discovery"] .pikk-home-discover-links {scrollbar-color:#278cff #080b11;scrollbar-width:thin}
+
+html body #app #pikkHomeVisual {--frame-cut:19px}
+html body #app .pikk-premium-shortcuts a {--frame-cut:12px}
+
+/* External navigation rail and sponsored/video surfaces also use the same geometry. */
+html body :is(.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview) {position:relative;--pikk-corner:7px}
+html body :is(.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-video-hero-preview) {--pikk-corner:12px}
+html body #app :is(.vault-card,.cover-card,.home-song-card,.pikk-arcade-card) {position:relative;--pikk-corner:12px}
+
+html body #app .pikk-ad-slot::before {display:none}
+html body #app .pikk-video-hero-label {background:linear-gradient(transparent,#060711d9);padding:12px 6px 4px}
+
+/* Expanded chip hit regions must remain outside the painted 34px chip. Chromium
+   clips those regions when an ancestor's mask is on the control itself.
+   Paint the entire chamfer outline and cover the four square corner pixels
+   instead; the transparent ::before target remains untouched. */
+@media(forced-colors:none){
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button) {mask-image:none!important;--frame-cut:7px;--chip-corner-fill:#090b10}
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button)::after {
+  inset:-1px!important;
+  background:
+   linear-gradient(135deg,var(--chip-corner-fill) 0 46%,transparent 47%) top left/7px 7px no-repeat,
+   linear-gradient(225deg,var(--chip-corner-fill) 0 46%,transparent 47%) top right/7px 7px no-repeat,
+   linear-gradient(45deg,var(--chip-corner-fill) 0 46%,transparent 47%) bottom left/7px 7px no-repeat,
+   linear-gradient(315deg,var(--chip-corner-fill) 0 46%,transparent 47%) bottom right/7px 7px no-repeat,
+   var(--frame-color)!important;
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,7px 2px,2px 7px,2px calc(100% - 7px),7px calc(100% - 2px),calc(100% - 7px) calc(100% - 2px),calc(100% - 2px) calc(100% - 7px),calc(100% - 2px) 7px,calc(100% - 7px) 2px,7px 2px)!important;
+ }
+ html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button):focus-visible {--frame-color:linear-gradient(#fff,#fff)}
+}

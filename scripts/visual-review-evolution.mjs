@@ -27,6 +27,11 @@ try {
     assert.equal(await page.locator('#tabbar a').count(),7);
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
     assert.ok(await page.locator('#tabbar .tab-primary .tab-ico').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
+    if(route!=='home') assert.match(await page.locator('.pikk-explore-rail a').first().evaluate(e=>getComputedStyle(e).maskImage),/linear-gradient/);
+    if(route==='videos') for(const selector of ['.pikk-ad-slot','.pikk-featured-inventory','.pikk-video-hero-preview']){
+     const f=await page.locator(selector).first().evaluate(e=>({mask:getComputedStyle(e).maskImage,edgeWidth:parseFloat(getComputedStyle(e,'::after').width),width:e.clientWidth}));
+     assert.match(f.mask,/linear-gradient/);assert.ok(Math.abs(f.edgeWidth-f.width)<=2,selector+' outline must span the full card');
+    }
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
      assert.equal(await page.locator('.pikk-home-media-card').count(),10);
@@ -54,6 +59,18 @@ try {
      assert.ok(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient') && getComputedStyle(e,'::after').pointerEvents==='none'));
      assert.ok(await page.locator('.pikk-home-filterbar a').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
      if(width>=900)assert.ok(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')));
+     for(const selector of ['#pikkHomeVisual','.pikk-premium-shortcuts a','#homeFeaturedStage','.home-discovery-strip .preview-card','[aria-label="Official artist discovery"] .preview-card','#tabbar .tab-primary .tab-ico','#topBar #paymentsBtn']){
+      const frame=await page.locator(selector).first().evaluate(e=>({mask:getComputedStyle(e).maskImage,composite:getComputedStyle(e).maskComposite,edge:getComputedStyle(e,'::after').clipPath}));
+      assert.match(frame.mask,/linear-gradient/,selector+' missing silhouette');
+      assert.match(frame.composite,/intersect/,selector+' missing corner intersection');
+      assert.match(frame.edge,/polygon\(evenodd/,selector+' missing continuous outline');
+     }
+     const chip=await page.locator('.pikk-home-filterbar a').first().evaluate(e=>({mask:getComputedStyle(e).maskImage,edge:getComputedStyle(e,'::after').clipPath}));
+     assert.equal(chip.mask,'none');assert.match(chip.edge,/polygon\(evenodd/);
+     if(width>=1024){
+       const layout=await page.locator('#homeTopLiveGrid').evaluate(e=>({width:e.getBoundingClientRect().width,available:e.parentElement.getBoundingClientRect().width}));
+       assert.ok(layout.width>=layout.available-5,'Top Live grid must fill desktop section');
+     }
      const story=await page.locator('.pikk-home-circle-ring').first().evaluate(el=>{const s=getComputedStyle(el);return {radius:s.borderRadius,shape:s.clipPath,background:s.backgroundImage}});
      assert.equal(story.radius,'0px');assert.match(story.shape,/polygon/);assert.match(story.background,/linear-gradient/);
      assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(2, 3, 5)');
