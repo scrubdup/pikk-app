@@ -28,7 +28,10 @@ try {
     assert.ok(await page.locator('#dbs-sticky-player').isVisible());
     assert.ok(await page.locator('#tabbar .tab-primary .tab-ico').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
     if(route!=='home') assert.match(await page.locator('.pikk-explore-rail a').first().evaluate(e=>getComputedStyle(e).maskImage),/linear-gradient/);
-    if(route==='videos') for(const selector of ['.pikk-ad-slot','.pikk-featured-inventory','.pikk-video-hero-preview']) assert.match(await page.locator(selector).first().evaluate(e=>getComputedStyle(e).maskImage),/linear-gradient/);
+    if(route==='videos') for(const selector of ['.pikk-ad-slot','.pikk-featured-inventory','.pikk-video-hero-preview']){
+     const f=await page.locator(selector).first().evaluate(e=>({mask:getComputedStyle(e).maskImage,edgeWidth:parseFloat(getComputedStyle(e,'::after').width),width:e.clientWidth}));
+     assert.match(f.mask,/linear-gradient/);assert.ok(Math.abs(f.edgeWidth-f.width)<=2,selector+' outline must span the full card');
+    }
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
      assert.equal(await page.locator('.pikk-home-media-card').count(),10);
