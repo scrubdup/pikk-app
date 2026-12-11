@@ -78,7 +78,7 @@ html body .stream-meta > .chip { width: fit-content; align-self: flex-start; }
   --pikk-chip-pad: 8px 10px;
   --pikk-chip-h: 34px;
   --pikk-chip-tap: 44px;
-  --pikk-ring-bg: linear-gradient(135deg, var(--pikk-red, #ff1f2d), #c0c6cf, var(--pikk-blue, #1e6bff));
+  --pikk-ring-bg: linear-gradient(var(--frame-angle,135deg), var(--pikk-red, #ff1f2d) 49.5%, #171b24 50%, var(--pikk-blue, #1e6bff) 50.5%);
   --pikk-ring-shadow: 0 0 0 2px #0a0a0a, -3px 0 12px var(--pikk-red-glow, rgba(255, 31, 45, .5)), 3px 0 12px var(--pikk-blue-glow, rgba(30, 107, 255, .5));
 }
 html body :is(.pikk-home-filterbar, .home-stage-tabs, .live-disc-tabs, .live-cat-chips, .admin-type-tabs, .pikk-viral-tabs, .shop-chips, .pikk-video-filters, .pikk-music-categories) > :is(a, button) {
@@ -284,3 +284,16 @@ html body #app .home-daily-icon {color:#76d7ff;font-size:24px}
 :where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n+2) { --frame-angle: 238deg; }
 :where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n+3) { --frame-angle: 68deg; }
 :where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n) { --frame-angle: 307deg; }
+
+/* Named room accents and the three desktop official-video tiers. */
+html body :is(#app,#sideNav,#pikkConnectMenu) a[href="#/mens-room"],
+html body #app #pikkMensRoom :is(.btn,.mens-category summary) {
+  background:#104eab!important;color:#fff!important;border-color:#499dff!important;
+}
+html body #app #pikkMensRoom .mens-category summary { border-radius:0; }
+@media(min-width:768px){
+ html body #app .pikk-home-media-grid {grid-template-columns:repeat(12,minmax(0,1fr))}
+ html body #app .pikk-home-media-grid > .pikk-home-media-card {grid-column:span 2;aspect-ratio:16/9}
+ html body #app .pikk-home-media-grid > :nth-child(-n+6) {grid-column:span 3}
+ html body #app .pikk-home-media-grid > .is-featured {grid-column:span 6}
+}

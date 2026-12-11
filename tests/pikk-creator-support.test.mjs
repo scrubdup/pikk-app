@@ -5,8 +5,8 @@ globalThis.window=globalThis;globalThis.sessionStorage=globalThis.localStorage;
 const {sendCreatorSupport,signInLocal,buyCoins,getCoinBalance,getState,signOut}=await import('../src/store.js');
 const {supportHref}=await import('../src/creator-support.js');
 const {renderHome}=await import('../src/pages/home.js');
-test('Home includes eight additional videos beneath the two featured videos, plus category navigation',()=>{
- const home=renderHome();assert.equal((home.match(/class="pikk-home-media-card /g)||[]).length,10);
+test('Home includes ten additional videos beneath the two featured videos, plus category navigation',()=>{
+ const home=renderHome();assert.equal((home.match(/class="pikk-home-media-card /g)||[]).length,12);
  assert.match(home,/category=Tennis/);assert.match(home,/Documentaries/);assert.match(home,/Reactions/);
  assert.match(home,/No verified active broadcasts available/);
 });
