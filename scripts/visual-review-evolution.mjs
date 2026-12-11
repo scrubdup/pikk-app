@@ -34,7 +34,8 @@ try {
     }
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
-     assert.equal(await page.locator('.pikk-home-media-card').count(),10);
+     assert.equal(await page.locator('.pikk-home-media-card').count(),12);
+     if(width>=768){const rows=await page.locator('.pikk-home-media-card').evaluateAll(cards=>Object.values(cards.reduce((counts,card)=>{const y=Math.round(card.getBoundingClientRect().top);counts[y]=(counts[y]||0)+1;return counts},{})));assert.deepEqual(rows,[2,4,6]);}
      assert.equal(await page.locator('#homeDaily .home-daily-card').count(),8);
      assert.equal(await page.locator('#homeEcosystem').count(),1);
      assert.ok(await page.locator('#homeDaily a[href="#/topics?topic=fitness-workouts"]').isVisible());
