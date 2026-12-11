@@ -9,6 +9,7 @@ import { renderStoriesAndPromotions } from '../featured-promos.js';
 import { placementTag } from '../promote-data.js';
 import { renderHomeShowcase } from '../home-showcase.js';
 import { renderHomeEcosystem } from '../home-ecosystem.js';
+import { renderHomeDaily } from '../home-daily.js';
 import { bindHomeMatchUp } from '../home-matchup.js';
 import { renderHomeMediaSlideshow, renderHomeCommunityHub, HOME_HUB_ORDER } from '../home-hub.js';
 export { HOME_HUB_ORDER };
@@ -630,7 +631,7 @@ export function renderHome() {
         <div><p class="kicker">PIKK DISCOVER · ONE APP</p><h2 id="pikkHomeVisualTitle">Your music. <span>Your world.</span></h2><p class="pikk-premium-home-lead">Discover music, meet people and find what’s happening.</p></div>
         <a href="#/explore" class="pikk-home-visual-more">Explore ↗</a>
       </div>
-      <nav class="pikk-premium-shortcuts" aria-label="Popular destinations"><a href="#/interests"><span aria-hidden="true">✦</span><strong>My interests</strong><small>Make PIKK yours</small></a><a href="#/posts?tab=artists"><span aria-hidden="true">♫</span><strong>Artists</strong><small>Discover new voices</small></a><a href="#/live"><span aria-hidden="true">◉</span><strong>Live</strong><small>Find a room</small></a><a href="#/girl-talk"><span aria-hidden="true">✿</span><strong>Girl Talk</strong><small>Join the discussion</small></a></nav>
+      <nav class="pikk-premium-shortcuts" aria-label="Popular destinations"><a href="#/interests"><span aria-hidden="true">✦</span><strong>My interests</strong><small>Make PIKK yours</small></a><a href="#/posts?tab=artists"><span aria-hidden="true">♫</span><strong>Artists</strong><small>Discover new voices</small></a><a href="#/live"><span aria-hidden="true">◉</span><strong>Find live room</strong><small>Browse live categories</small></a><a href="#/explore"><span aria-hidden="true">⌕</span><strong>Explore</strong><small>Discover all of PIKK</small></a></nav>
       <div class="pikk-story-divider"><strong>Stories &amp; picks</strong><div class="pikk-story-scroll-actions"><a href="#/story">View stories ›</a><button type="button" data-story-prev aria-label="Scroll stories left" aria-controls="pikkHomeStoryRail">‹</button><button type="button" data-story-next aria-label="Scroll stories right" aria-controls="pikkHomeStoryRail">›</button></div></div>
       <nav id="pikkHomeStoryRail" class="pikk-home-circle-strip" tabindex="0" aria-label="Browse PIKK stories and house picks; swipe or use the scroll arrows">
         <a class="pikk-home-circle pikk-home-circle-me" href="#/posts?compose=1" aria-label="Create a post on PIKK">
@@ -663,11 +664,13 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
+    ${renderHomeDaily()}
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><div class="pikk-section-heading"><h2>What's happening</h2><a class="btn ghost" href="#/directory">View more →</a></div><div class="grid-2">
       ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
     ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
+    ${renderHomeEcosystem()}
     <section class="pikk-home-discover" aria-label="PIKK quick discovery">
       <div class="pikk-home-discover-heading">
         <div><p class="kicker">Your world on PIKK</p><h2>Discover what’s happening</h2></div>
@@ -722,7 +725,6 @@ export function renderHome() {
     <h2 style="margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em">Explore PIKK</h2>
     <div class="section-swipe" style="margin-bottom:18px">${previews}</div>
 
-    ${renderHomeEcosystem()}
     ${renderHomeCommunityHub()}
 
     <div class="card live-activity" id="home-live-activity">

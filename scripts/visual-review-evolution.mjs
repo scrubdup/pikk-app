@@ -35,6 +35,9 @@ try {
     if(route==='home'){
      assert.equal(await page.locator('.pikk-premium-shortcuts a').count(),4);
      assert.equal(await page.locator('.pikk-home-media-card').count(),10);
+     assert.equal(await page.locator('#homeDaily .home-daily-card').count(),6);
+     assert.equal(await page.locator('#homeEcosystem').count(),1);
+     assert.ok(await page.locator('#homeDaily a[href="#/topics?topic=fitness-workouts"]').isVisible());
      assert.equal(await page.locator('#paymentsBtn').getAttribute('href'),'#/donate');
      assert.equal(await page.locator('#dbs-sticky-player .sp-row').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
      assert.equal(await page.locator('#tabbar .tab-primary .tab-ico').evaluate(e=>getComputedStyle(e).borderRadius),'0px');
@@ -53,12 +56,14 @@ try {
      assert.equal(await page.locator('[data-story-next]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(9, 11, 16)');
      if(width>=1024) assert.ok(await page.locator('.pikk-home-circle-strip').evaluate(e=>getComputedStyle(e).justifyContent)==='flex-start');
      const frame=await page.locator('#pikkHomeVisual').evaluate(el=>{const s=getComputedStyle(el,'::after');return {shape:s.clipPath,events:s.pointerEvents,background:s.backgroundImage}});
-     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);assert.match(frame.background,/rgb\(255, 255, 255\)/);
+     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);assert.match(frame.background,/rgb\(255, 255, 255\) 49%/);assert.match(frame.background,/rgb\(255, 255, 255\) 51%/);
      const link=page.locator('.pikk-premium-shortcuts a').first();
      assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'neon outline intercepted a shortcut');
-     assert.ok(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient') && getComputedStyle(e,'::after').pointerEvents==='none'));
+     assert.equal(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').count(),0);
+     assert.ok(await page.locator('.home-discovery-strip a[href="#/girl-talk"]').isVisible());
+     assert.ok(await page.locator('.pikk-premium-shortcuts a[href="#/explore"]').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient') && getComputedStyle(e,'::after').pointerEvents==='none'));
      assert.ok(await page.locator('.pikk-home-filterbar a').first().evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('linear-gradient')));
-     if(width>=900){const side=await page.evaluate(()=>getComputedStyle(document.body).backgroundImage);assert.match(side,/radial-gradient/);assert.match(side,/rgb\(232, 237, 243\)/);assert.doesNotMatch(side,/rgb\(16, 62, 145\)|rgb\(123, 15, 24\)/);}
+     if(width>=900){const side=await page.evaluate(()=>getComputedStyle(document.body).backgroundImage);assert.match(side,/radial-gradient/);assert.match(side,/rgb\(232, 237, 243\)/);assert.doesNotMatch(side,/repeating-linear-gradient|rgb\(16, 62, 145\)|rgb\(123, 15, 24\)/);}
      for(const selector of ['#pikkHomeVisual','.pikk-premium-shortcuts a','#homeFeaturedStage','.home-discovery-strip .preview-card','[aria-label="Official artist discovery"] .preview-card','#tabbar .tab-primary .tab-ico','#topBar #paymentsBtn']){
       const frame=await page.locator(selector).first().evaluate(e=>({mask:getComputedStyle(e).maskImage,composite:getComputedStyle(e).maskComposite,edge:getComputedStyle(e,'::after').clipPath}));
       assert.match(frame.mask,/linear-gradient/,selector+' missing silhouette');
