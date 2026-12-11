@@ -27,6 +27,22 @@ export const DAILY_SHELVES = Object.freeze([
   ['Balance practice','Stand near a stable support and practice shifting weight from one foot to the other. Keep support within reach and stop if unsteady.'],
   ['Movement with music','Put on a favorite song and move gently in ways that feel comfortable. Take breaks instead of pushing through fatigue.'],
   ['Recovery day','Take time for rest, easy movement if you feel up to it, and regular meals and water. Choose a pace appropriate for you.'] ]},
+ {name:'Sports spotlight',icon:'★',href:'#/topics?topic=sports',items:[
+  ['Read the rally','Watch one tennis rally. Which shot moved the opponent out of position?'],
+  ['Look off the ball','Follow one player without the ball. What space did their movement open?'],
+  ['Break down a comeback','Pick a comeback you remember and discuss the decision that turned it around.'],
+  ['Compare playing styles','Choose two competitors in the same sport. What makes each instantly recognizable?'],
+  ['Call the next play','Pause a replay before a restart. What would you call and why?'],
+  ['Spot the assist','Give credit to the setup play that made a highlight possible.'],
+  ['Local sports roll call','Which local team or athlete deserves more attention this week?'] ]},
+ {name:'Tech discussion',icon:'⌘',href:'#/topics?topic=technology',items:[
+  ['One shortcut worth sharing','Which keyboard or phone shortcut saves you time every day?'],
+  ['Design a better search','Think of the last thing you struggled to find in an app. Which filter would have helped?'],
+  ['A tool for creators','Share a tool you use to record, edit or publish and one thing you learned using it.'],
+  ['Try captions','Watch a clip with the sound off. Which details need captions to come across?'],
+  ['Compare camera setups','Describe a shot you like. How would you recreate its framing with a phone?'],
+  ['Build a useful reminder','Name one recurring task and the exact moment a reminder would help.'],
+  ['Pitch an accessibility improvement','Pick an everyday screen. What would make it easier to read or navigate?'] ]},
  {name:'Creator tip',icon:'♫',href:'#/topics?topic=talent',items:[
   ['Plan your next release','Write a short release description, choose a cover image you own or have permission to use, and make a checklist for your official links.'],
   ['Improve a video opening','Make the first moments clear. Show what the video is about, then remove unnecessary pauses before sharing.'],
@@ -58,5 +74,5 @@ export function dailyEdition(date=new Date()){
 }
 export function renderHomeDaily(date=new Date()){
  const edition=new Intl.DateTimeFormat(undefined,{dateStyle:'long'}).format(date);
- return `<section class="card home-daily" id="homeDaily" aria-label="PIKK daily editorial picks"><div class="pikk-section-heading"><div><p class="kicker">PIKK DAILY · ${esc(edition)}</p><h2>Daily posts & inspiration</h2></div><a class="btn ghost" href="#/topics?feed=personalized">My interest feed →</a></div><p class="muted">Original editorial picks rotate each day from the PIKK library. Join the community to share your own posts.</p><div class="home-daily-grid">${dailyEdition(date).map(s=>`<article class="preview-card home-daily-card"><span class="home-daily-icon" aria-hidden="true">${esc(s.icon)}</span><p class="kicker">${esc(s.name)}</p><h3>${esc(s.pick[0])}</h3><p>${esc(s.pick[1])}</p><a class="btn ghost" href="${esc(s.href)}">More ${esc(s.name==='Recipe of the day'?'recipes':s.name==='Daily movement'?'workouts & fitness':'discussions')} →</a></article>`).join('')}</div><div class="row wrap"><a class="btn ghost" href="#/talk?topic=news">News & articles →</a><a class="btn ghost" href="#/topics?topic=sports">Sports →</a><a class="btn ghost" href="#/topics?topic=technology">Technology →</a><a class="btn ghost" href="#/topics?topic=opportunities">Opportunities →</a><a class="btn ghost" href="#/posts?compose=1">Create your post →</a></div></section>`;
+ return `<section class="card home-daily" id="homeDaily" aria-label="PIKK daily editorial picks"><div class="pikk-section-heading"><div><p class="kicker">PIKK DAILY · ${esc(edition)}</p><h2>Daily posts & inspiration</h2></div><a class="btn ghost" href="#/topics?feed=personalized">My interest feed →</a></div><p class="muted">Original editorial picks rotate each day from the PIKK library. Join the community to share your own posts.</p><div class="home-daily-grid">${dailyEdition(date).map(s=>`<article class="preview-card home-daily-card"><span class="home-daily-icon" aria-hidden="true">${esc(s.icon)}</span><p class="kicker">${esc(s.name)}</p><h3>${esc(s.pick[0])}</h3><p>${esc(s.pick[1])}</p><a class="btn ghost" href="${esc(s.href)}">More ${esc(s.name==='Recipe of the day'?'recipes':s.name==='Daily movement'?'workouts & fitness':'discussions')} →</a></article>`).join('')}</div><div class="row wrap"><a class="btn ghost" href="#/talk?topic=news">News & articles →</a><a class="btn ghost" href="#/topics?topic=sports">Sports →</a><a class="btn ghost" href="#/topics?topic=technology">Technology →</a><a class="btn ghost" href="#/topics?topic=opportunities">Opportunities →</a><a class="btn ghost" href="#/posts?compose=1">Create your post →</a></div><nav class="row wrap" aria-label="Community conversations"><a class="btn ghost" href="#/posts">Message Board →</a><a class="btn ghost" href="#/community">PIKK Lounge · servers &amp; channels →</a><a class="btn ghost" href="#/communities">Topic forums →</a><a class="btn ghost" href="#/messages">Direct messages →</a></nav></section>`;
 }
