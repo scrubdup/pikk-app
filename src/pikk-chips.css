@@ -178,7 +178,7 @@ html body :where(#app,#sideNav,[role="dialog"]) :where(.card,.post,.preview-card
 html body :is(#app,#sideNav,#topBar,#tabbar,#dbs-sticky-player,[role="dialog"],.pikk-menu,.pikk-explore-rail) :is(.card,.post,.preview-card,.merch-card,.pikk-hs-card,.pikk-hs-media,.pikk-home-media-card,.pikk-artist-tile,.pikk-home-live-topics a,.pikk-premium-shortcuts a,.pikk-home-filterbar a,.pikk-story-divider button,.pikk-psv-slide,.pikk-create-tile,.drawer-link,.sp-btn,.pikk-home-circle-plus,[class$="-btn"],[class*="-btn "],button,.btn,.chip,.pill,.tab-ico,[role="tab"],[class$="-card"],[class$="-panel"],[class$="-tile"],[class$="-badge"],[class$="-chip"],[class$="-pill"],#pikkHomeVisual,.home-goal-slim,.pikk-artist-shelf,.pikk-interests-premium,.explore-search,.pikk-explore-rail a,.pikk-ad-slot,.pikk-featured-inventory,.pikk-stories-strip,.pikk-featured-state,.pikk-featured-sponsored,.pikk-video-hero-preview,[class*="-card "],[class*="-tile "],[class*="-badge "]):not(.home-stage-panel):not([role="tabpanel"]):not(.tab-primary) {
   --frame-cut:var(--pikk-corner,7px);
   --frame-diagonal:calc(var(--frame-cut) * .70710678);
-  --frame-color:linear-gradient(90deg,#ff2633 0%,#ff3137 44%,#fff 49%,#fff 51%,#249dff 56%,#2f6bff 100%);
+  --frame-color:linear-gradient(var(--frame-angle,132deg),#ff2633 0%,#ff3137 44%,#fff 49%,#fff 51%,#249dff 56%,#2f6bff 100%);
   mask-image:linear-gradient(135deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
     linear-gradient(225deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
     linear-gradient(45deg,transparent var(--frame-diagonal),#000 calc(var(--frame-diagonal) + .45px)),
@@ -264,7 +264,7 @@ html body #app .pikk-video-hero-label {background:linear-gradient(transparent,#0
 
 /* The story silhouette uses the same bright triad as all other frame edges. */
 html body #app .pikk-home-circle-ring {
- background:linear-gradient(90deg,#ff2633 0%,#ff3137 44%,#fff 49%,#fff 51%,#249dff 56%,#2f6bff 100%)!important;
+ background:linear-gradient(var(--frame-angle,132deg),#ff2633 0%,#ff3137 44%,#fff 49%,#fff 51%,#249dff 56%,#2f6bff 100%)!important;
  padding:3px;
 }
 html body #app .pikk-home-circle {
@@ -279,3 +279,8 @@ html body #app .home-daily-card p:not(.kicker) {font-size:13px;line-height:1.55;
 html body #app .home-daily-card .btn {margin-top:auto;min-height:44px;white-space:normal}
 html body #app .home-daily-icon {color:#76d7ff;font-size:24px}
 @media(min-width:1000px){html body #app #homeEcosystem .home-ecosystem-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Rotate the neon seam around adjacent frames. Story rings inherit their tile's angle. */
+:where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n+2) { --frame-angle: 238deg; }
+:where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n+3) { --frame-angle: 68deg; }
+:where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n) { --frame-angle: 307deg; }
