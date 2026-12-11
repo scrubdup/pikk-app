@@ -332,7 +332,8 @@ export function renderHome() {
 
   const musicVideos = VIDEOS.filter((v) => (v.category || 'Music Videos') === 'Music Videos');
   const homeMVs = musicVideos.filter((v) => v.featured);
-  const carouselMVs = [...homeMVs, ...musicVideos.filter(v => !homeMVs.includes(v))].slice(0, 10);
+  const orderedVideos = [...homeMVs, ...musicVideos.filter(v => !homeMVs.includes(v))];
+  const carouselMVs = orderedVideos.slice(0, 10);
   const featured = carouselMVs[0] || musicVideos[0] || VIDEOS[0];
   const mix = YOUTUBE_MIXES[0];
   const vids = carouselMVs
@@ -590,7 +591,7 @@ export function renderHome() {
 
   // Editorial content uses only existing verified artist videos and cover artwork.
   // No invented creators, view counts, live audiences or substitute model photos.
-  const mediaFeatureItems = carouselMVs.slice(0, 10).map((v, index) => {
+  const mediaFeatureItems = orderedVideos.slice(0, 12).map((v, index) => {
     const youtubeId = new URL(v.youtube).searchParams.get('v') || '';
     const image = youtubeId ? `https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg` : '';
     return `<a class="pikk-home-media-card ${index < 2 ? 'is-featured' : ''}" href="${esc(v.youtube)}" target="_blank" rel="noopener noreferrer"
