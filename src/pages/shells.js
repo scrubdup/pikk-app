@@ -1,3 +1,4 @@
+import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import { getMembership, joinMembership, membershipStatus } from '../settings-store.js';
@@ -558,6 +559,7 @@ function loungeChannelPane(ch) {
       </div>
       <span class="chip">${esc(ch.chip)}</span>
     </header>
+    ${ch.id!=='backstage'?`<a class="btn primary" href="#/test-rooms?channel=${encodeURIComponent(ch.id)}">Open shared channel messages →</a>`:''}
     <div class="lounge-honesty">
       <span class="chip">Phase 2</span>
       <span class="chip">TEST MODE</span>
@@ -609,11 +611,12 @@ export function renderCommunity() {
       <p class="kicker">Artist-owned network</p>
       <h2 style="margin:0 0 8px">Channel-style Lounge</h2>
       <p>PIKK Lounge is DatBoiSkeet’s premium community — Discord-type channel UX (sidebar + room panes) under silver/dark PIKK branding. Announcements, listening parties, and fan conversations in one place.</p>
-      <p class="muted" style="margin:8px 0 0">Not affiliated with Discord. Channels below are the same rooms as before; live chat unlocks in Phase 2.</p>
+      <p class="muted" style="margin:8px 0 0">Not affiliated with Discord. Choose a public channel to open shared text messages. Voice and presence are previews.</p>
       <a class="btn ghost" href="#/communities">Open PIKK Communities · local discussion preview</a>
     </div>
 
-    <div class="lounge-discord" id="loungeDiscord">
+    ${roomShelf('Lounge')}
+      <div class="lounge-discord" id="loungeDiscord">
       <aside class="lounge-channels" aria-label="Lounge channels">
         <div class="lounge-server">
           <div class="lounge-server-mark" aria-hidden="true">PIKK</div>
@@ -639,6 +642,7 @@ export function renderCommunity() {
 }
 
 export function bindCommunity(root = document) {
+  bindRoomShelf(root);
   const shell = root.querySelector('#loungeDiscord') || root;
   const buttons = [...shell.querySelectorAll('.lounge-channel')];
   const panes = [...shell.querySelectorAll('.lounge-pane')];

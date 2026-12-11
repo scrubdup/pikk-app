@@ -15,7 +15,7 @@ export function isPikkApiConfigured() {
   return !!runtimeApiBase();
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+export async function request(path, { method = 'GET', body } = {}) {
   const base = runtimeApiBase();
   if (!base) {
     const err = new Error('PIKK API is not configured');

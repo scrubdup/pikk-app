@@ -20,6 +20,7 @@ export default defineConfig(async () => {
           SECURITY_PATROL_ENABLED: 'false', // local baseline: tests explicitly enable the patrol
           AGENT_SECURITY_ENABLED: 'true', // local tests only
           RIGHTS_INTAKE_ENABLED: 'true', // local tests only
+          TEST_ROOMS_ENABLED: "true",
           PIKK_POLLS_ENABLED: 'true', // local tests only
           TEST_MIGRATIONS: migrations,
           TEST_PENDING_MIGRATIONS: pendingMigrations,

@@ -32,6 +32,7 @@
     "EXPOSE_VERIFY_TOKEN": "false",
     "PUBLIC_APP_URL": "https://scrubdup.github.io/pikk-app/",
     // Owner approved aggregate read-only patrol; no agent execution or payment access.
+    "TEST_ROOMS_ENABLED": "true",
     "SECURITY_PATROL_ENABLED": "true",
     "AGENT_SECURITY_ENABLED": "false"
     // MASTERMIND_JOBS_ENABLED: plain var (not a secret), intentionally UNSET = off pending owner approval.
