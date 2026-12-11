@@ -280,10 +280,12 @@ html body #app .home-daily-card .btn {margin-top:auto;min-height:44px;white-spac
 html body #app .home-daily-icon {color:#76d7ff;font-size:24px}
 @media(min-width:1000px){html body #app #homeEcosystem .home-ecosystem-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* Rotate the neon seam around adjacent frames. Story rings inherit their tile's angle. */
-:where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n+2) { --frame-angle: 238deg; }
-:where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n+3) { --frame-angle: 68deg; }
-:where(a,button,article,section,[class*="card"],[class*="panel"],[class*="tile"],[class*="chip"],[class*="badge"],.pikk-home-circle):nth-child(4n) { --frame-angle: 307deg; }
+/* All frames share one light direction, including story and avatar rings. */
+:root { --frame-angle:132deg; }
+html body .top#topBar #menuBtn { opacity:1; }
+html body #app .pikk-premium-shortcuts { grid-auto-rows:1fr; }
+html body #app .pikk-home-filterbar > a { flex:1 0 auto; text-align:center; }
+html body #app .home-daily-grid { align-items:stretch; }
 
 /* Named room accents and the three desktop official-video tiers. */
 html body :is(#app,#sideNav,#pikkConnectMenu) a[href="#/mens-room"],
