@@ -641,6 +641,7 @@ export function renderHome() {
         <a class="pikk-home-circle pikk-home-story-add" href="#/story" aria-label="Add a story"><span class="pikk-home-circle-ring"><span class="pikk-home-circle-avatar" aria-hidden="true">＋</span></span><span>Add Story</span></a>
         ${realCoverCircles}
       </nav>
+      ${renderHomeDaily()}
       <nav class="pikk-home-filterbar" aria-label="Discover categories">
         <a class="is-current" href="#/explore">All</a>
         <a href="#/videos">Videos</a>
@@ -664,7 +665,6 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
-    ${renderHomeDaily()}
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><div class="pikk-section-heading"><h2>What's happening</h2><a class="btn ghost" href="#/directory">View more →</a></div><div class="grid-2">
       ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
