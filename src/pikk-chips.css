@@ -252,8 +252,8 @@ html body #app .pikk-video-hero-label {background:linear-gradient(transparent,#0
    Paint the entire chamfer outline and cover the four square corner pixels
    instead; the transparent ::before target remains untouched. */
 @media(forced-colors:none){
- html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button) {mask-image:none!important;--frame-cut:7px;--chip-corner-fill:#090b10;border-image:linear-gradient(transparent,transparent) 1!important;box-shadow:inset 0 -1px #ff3137,inset 0 1px #2f6bff!important}
- html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button)::after {
+ html body #app#app#app#app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button) {mask-image:none!important;--frame-cut:7px;--chip-corner-fill:#090b10;border-image:linear-gradient(transparent,transparent) 1!important;box-shadow:inset 0 -1px #ff3137,inset 0 1px #2f6bff!important}
+ html body #app#app#app#app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button)::after {
   inset:-1px!important;
   background:
    linear-gradient(135deg,var(--chip-corner-fill) 0 49%,transparent 50%) top left/7px 7px no-repeat,
@@ -263,7 +263,7 @@ html body #app .pikk-video-hero-label {background:linear-gradient(transparent,#0
    var(--frame-color)!important;
   clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,7px 2px,2px 7px,2px calc(100% - 7px),7px calc(100% - 2px),calc(100% - 7px) calc(100% - 2px),calc(100% - 2px) calc(100% - 7px),calc(100% - 2px) 7px,calc(100% - 7px) 2px,7px 2px)!important;
  }
- html body #app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button):focus-visible {--frame-color:linear-gradient(#fff,#fff)}
+ html body #app#app#app#app :is(.pikk-home-filterbar,.home-stage-tabs,.live-disc-tabs,.live-cat-chips,.admin-type-tabs,.pikk-viral-tabs,.shop-chips,.pikk-video-filters,.pikk-music-categories) > :is(a,button):focus-visible {--frame-color:linear-gradient(#fff,#fff)}
 }
 
 
