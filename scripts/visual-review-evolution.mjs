@@ -57,7 +57,8 @@ try {
      assert.equal(await page.locator('[data-story-next]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(9, 11, 16)');
      if(width>=1024) assert.ok(await page.locator('.pikk-home-circle-strip').evaluate(e=>getComputedStyle(e).justifyContent)==='flex-start');
      const frame=await page.locator('#pikkHomeVisual').evaluate(el=>{const s=getComputedStyle(el,'::after');return {shape:s.clipPath,events:s.pointerEvents,background:s.backgroundImage}});
-     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);assert.doesNotMatch(frame.background,/rgb\(255, 255, 255\)/);
+     assert.match(frame.shape,/polygon\(evenodd/);assert.equal(frame.events,'none');assert.match(frame.background,/linear-gradient/);assert.match(frame.background,/rgb\(255, 49, 55\)/);
+     const innerEdge=await page.locator('.pikk-home-media-card').first().evaluate(el=>getComputedStyle(el,'::after').backgroundImage);assert.match(innerEdge,/rgb\(39, 138, 255\)/);assert.doesNotMatch(innerEdge,/rgb\(255, 49, 55\)/);assert.doesNotMatch(frame.background,/rgb\(255, 255, 255\)/);
      const link=page.locator('.pikk-premium-shortcuts a').first();
      assert.ok(await link.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'neon outline intercepted a shortcut');
      assert.equal(await page.locator('.pikk-premium-shortcuts a[href="#/girl-talk"]').count(),0);
