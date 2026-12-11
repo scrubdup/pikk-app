@@ -78,7 +78,7 @@ html body .stream-meta > .chip { width: fit-content; align-self: flex-start; }
   --pikk-chip-pad: 8px 10px;
   --pikk-chip-h: 34px;
   --pikk-chip-tap: 44px;
-  --pikk-ring-bg: linear-gradient(135deg, var(--pikk-red, #ff1f2d), #c0c6cf, var(--pikk-blue, #1e6bff));
+  --pikk-ring-bg: linear-gradient(var(--frame-angle,135deg), var(--pikk-red, #ff1f2d) 49.5%, #171b24 50%, var(--pikk-blue, #1e6bff) 50.5%);
   --pikk-ring-shadow: 0 0 0 2px #0a0a0a, -3px 0 12px var(--pikk-red-glow, rgba(255, 31, 45, .5)), 3px 0 12px var(--pikk-blue-glow, rgba(30, 107, 255, .5));
 }
 html body :is(.pikk-home-filterbar, .home-stage-tabs, .live-disc-tabs, .live-cat-chips, .admin-type-tabs, .pikk-viral-tabs, .shop-chips, .pikk-video-filters, .pikk-music-categories) > :is(a, button) {
