@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 test('Home daily cards rotate on the local calendar day without claiming external news',()=>{
  const a=new Date(2026,11,10,8),b=new Date(2026,11,11,8);
  const first=dailyEdition(a),second=dailyEdition(b);
- assert.equal(first.length,6);assert.equal(DAILY_SHELVES.length,6);
+ assert.equal(first.length,8);assert.equal(DAILY_SHELVES.length,8);
  assert.ok(first.every((s,i)=>s.pick[0]!==second[i].pick[0]));
  assert.deepEqual(dailyEdition(new Date(2026,11,10,23)).map(s=>s.pick),first.map(s=>s.pick));
  assert.match(renderHomeDaily(a),/Original editorial picks rotate each day/);
