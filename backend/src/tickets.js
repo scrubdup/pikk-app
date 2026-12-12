@@ -1,3 +1,4 @@
+import { suggestTicketGuide } from './help-assistant.js';
 import { ApiError, clientIp, readJson } from './http.js';
 import { requirePermission, can } from './permissions.js';
 import { requireString } from './validate.js';
@@ -16,6 +17,11 @@ function categoryOf(body) {
 export async function supportRoute(env, req, ctx, method, path) {
   if (!path.startsWith('/support/')) return null;
   const session = ctx.session;
+  const guide = path.match(/^\/support\/tickets\/([\w-]{1,80})\/guide$/);
+  if(method==='POST' && guide){
+    const s=requirePermission(ctx,'tickets.create');
+    return {status:200,body:await suggestTicketGuide(env,s.user.id,guide[1])};
+  }
 
   if (method === 'POST' && path === '/support/tickets') {
     const s = requirePermission(ctx, 'tickets.create');

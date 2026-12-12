@@ -54,3 +54,11 @@ html body main#app a.pikk-hs-card.is-chip[href="#/money-watch"] {
 /* Keep long values and tile descriptions inside their mobile columns. */
 #consentHash { overflow-wrap:anywhere; white-space:normal; }
 #app .pikk-create-tile small { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+
+.publisher-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
+.publisher-grid .preview-card {min-width:0;padding:1rem;overflow-wrap:anywhere}
+.publisher-grid h3 {margin:.5rem 0;font-size:1.08rem;line-height:1.35}
+.publisher-grid small,.publisher-grid time {font-size:.8rem}
+.publisher-grid .publisher-feature {display:flex;align-items:center;gap:.85rem}
+.publisher-feature img {width:5rem;height:5rem;object-fit:cover}
+.publisher-feature span {display:grid;gap:.3rem}

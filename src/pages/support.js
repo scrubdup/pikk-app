@@ -17,7 +17,7 @@ export function renderRemoteTicketDetail(detail){
  const t=detail?.ticket,messages=detail?.messages||[];
  if(!t)return '';
  const thread=messages.map(m=>`<article class="support-thread-message ${m.is_staff?'is-staff':'is-user'}"><strong>${m.is_staff?'PIKK Support':'@'+esc(m.handle||'you')}</strong><p>${esc(m.body)}</p><small class="muted">${new Date(m.created_at).toLocaleString()}</small></article>`).join('');
- return `<div class="card support-ticket-detail" data-ticket-detail="${esc(t.id)}"><div class="row wrap"><h3 style="margin:0">${esc(t.subject)}</h3><span class="chip">${esc(t.status)}</span></div><div class="support-thread">${thread||'<p class="muted">No messages yet.</p>'}</div>${t.status==='closed'?'<p class="muted">This ticket is closed.</p>':`<form id="pikkSupportReplyForm" data-ticket-id="${esc(t.id)}"><div class="field"><label for="pikkSupportReply">Reply</label><textarea id="pikkSupportReply" name="message" minlength="1" maxlength="5000" required></textarea></div><button class="btn primary" type="submit">Send reply</button></form>`}</div>`;
+ return `<div class="card support-ticket-detail" data-ticket-detail="${esc(t.id)}"><div class="row wrap"><h3 style="margin:0">${esc(t.subject)}</h3><span class="chip">${esc(t.status)}</span></div><button class="btn ghost" type="button" data-ticket-guide="${esc(t.id)}">Match my ticket subject to a help guide with AI</button><div data-guide-result role="status"></div><div class="support-thread">${thread||'<p class="muted">No messages yet.</p>'}</div>${t.status==='closed'?'<p class="muted">This ticket is closed.</p>':`<form id="pikkSupportReplyForm" data-ticket-id="${esc(t.id)}"><div class="field"><label for="pikkSupportReply">Reply</label><textarea id="pikkSupportReply" name="message" minlength="1" maxlength="5000" required></textarea></div><button class="btn primary" type="submit">Send reply</button></form>`}</div>`;
 }
 
 export function renderSupport(){
@@ -63,6 +63,17 @@ export function bindSupport(root){
  const status=root.querySelector('#pikkSupportSearchStatus');
  const remoteHistory=root.querySelector('#pikkSupportRemoteHistory');
  const remoteDetail=root.querySelector('#pikkSupportRemoteDetail');
+ remoteDetail?.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-ticket-guide]');
+  if(!button)return;
+  const result=button.nextElementSibling;
+  button.disabled=true;
+  try {
+   const guide=await supportApi.guide(button.dataset.ticketGuide);
+   result.innerHTML='<p>'+esc(guide.method)+' · '+esc(guide.answer)+'</p><a href="'+esc(guide.href)+'">'+esc(guide.title)+' →</a>';
+  } catch(error){result.textContent=error.message;}
+  finally{button.disabled=false;}
+ });
  const updateSearch=(query)=>{
   const results=searchSupportGuides(query);
   res.innerHTML=results.length?renderSupportGuideLinks(results):(remote?'<p class="muted">No matching help yet. <a href="#/support?s=contact">Submit a support ticket</a> below.</p>':'<p class="muted">No matching help yet. <a href="#/support?s=contact">Prepare a local support draft</a> below.</p>');

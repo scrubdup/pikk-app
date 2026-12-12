@@ -1,3 +1,4 @@
+import { publisherFeed, refreshPublishers } from './daily-publishers.js';
 import {testRoomsRoute} from './test-rooms.js';
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
 import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, sessionOverview, revokeOtherSessions, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
@@ -76,6 +77,7 @@ async function route(req, env, ctx) {
   if (p.startsWith('/agent/capabilities/') || p.startsWith('/agent/jobs')) return agentSecurityRoute(env, req, ctx, m, p);
   await rejectAgentOnHumanRoute(env, req);
   if (p.startsWith('/admin/agents')) return agentSecurityRoute(env, req, ctx, m, p);
+  if (m==='GET' && p==='/daily-publishers') return json(200,await publisherFeed(env));
   if (p==='/test-rooms' || p.startsWith('/test-rooms/')) return testRoomsRoute(env,req,ctx,m,url);
   if (p.startsWith('/rights/intakes') || p.startsWith('/admin/rights-intakes')) return rightsIntakeRoute(env,req,ctx,m,p);
   if (p.startsWith('/polls')) return pollsRoute(env,req,ctx,m,p);
@@ -482,6 +484,7 @@ const worker = {
   // The dedicated five-minute Security Patrol trigger never runs Master Mind jobs.
   async scheduled(event, env, ctx) {
     const now = Date.now();
+    if (event?.cron === '*/15 * * * *' && env.DAILY_PUBLISHERS_ENABLED === 'true') ctx.waitUntil(refreshPublishers(env, now));
     ctx.waitUntil(Promise.allSettled([
       event?.cron === SECURITY_PATROL_CRON
         ? runSecurityPatrolScheduled(env, event, now)
