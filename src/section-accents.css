@@ -50,3 +50,7 @@ html body main#app a.pikk-hs-card.is-chip[href="#/money-watch"] {
   box-shadow:0 0 0 1px var(--pikk-special-edge)!important;outline-color:var(--pikk-special-edge)!important;
   filter:none!important;text-shadow:none!important;
 }
+
+/* Keep long values and tile descriptions inside their mobile columns. */
+#consentHash { overflow-wrap:anywhere; white-space:normal; }
+#app .pikk-create-tile small { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
