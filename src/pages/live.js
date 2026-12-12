@@ -740,7 +740,7 @@ function renderGoLiveForm(user) {
     return `
       <div class="card" id="live-go">
         <h3>Go live</h3>
-        <p class="muted">Sign in to start a demo livestream (no real camera).</p>
+        <p class="muted">Sign in to open shared rooms or try the broadcast simulator.</p>
         <a class="btn primary" href="#/profile">Sign in</a>
         <p class="chip" style="margin-top:10px">TEST MODE</p>
       </div>`;
@@ -748,7 +748,8 @@ function renderGoLiveForm(user) {
   return `
     <div class="card" id="live-go">
       <h3>Go live · TEST MODE</h3>
-      <p class="muted">Fake stream UI with title, viewer stub, chat, tips, gifts (coins), and paid song requests. Persisted in localStorage (<code>dbs_v1.live</code> + <code>coins</code> + <code>liveGiftLedger</code> + <code>liveSongRequests</code>).</p>
+      <p class="muted">Try the broadcast controls, chat, and gifts on this device. Use shared rooms to test with another account.</p>
+      <a class="btn ghost" href="#/test-rooms">Open shared rooms &amp; topics</a>
       <div class="field"><label for="liveTitle">Stream title</label>
         <input id="liveTitle" maxlength="80" placeholder="e.g. Listening session · Long Story Short" value="PIKK Live · ${esc(user.username)}" />
       </div>
@@ -759,7 +760,7 @@ function renderGoLiveForm(user) {
       <div class="field"><label for="liveGoalAmtGo">Goal amount ($) <span class="muted">(optional)</span></label>
         <input id="liveGoalAmtGo" type="number" min="1" step="1" placeholder="50" />
       </div>
-      <button class="btn primary block" id="liveStart">Start stream</button>
+      <button class="btn primary block" id="liveStart">Start broadcast simulation</button>
       <p class="chip" style="margin-top:10px">No real media · tips/song reqs use demo wallet · gifts use demo coins · optional 24h goal</p>
     </div>`;
 }
