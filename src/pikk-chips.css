@@ -300,3 +300,32 @@ html body #app #pikkMensRoom .mens-category summary { border-radius:0; }
  html body #app .pikk-home-media-grid > :nth-child(-n+6) {grid-column:span 3}
  html body #app .pikk-home-media-grid > .is-featured {grid-column:span 6}
 }
+
+/* Square controls for the persistent header, music player and bottom bar. */
+html body #topBar .top-actions > :is(.pill,.icon-btn),
+html body #dbs-sticky-player.sticky-player :is(.sp-btn,.sp-play-next),
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a .tab-ico {
+  border-radius:0!important;
+  mask-image:none!important;
+  clip-path:none!important;
+  border:1px solid #ff465a!important;
+  border-image:none!important;
+  background:linear-gradient(145deg,#1644a0,#091d4a)!important;
+  box-shadow:inset 0 0 0 1px #328cff,0 0 7px #287fff80!important;
+  color:#ff6674!important;
+}
+html body #topBar .top-actions > :is(.pill,.icon-btn)::after,
+html body #dbs-sticky-player.sticky-player :is(.sp-btn,.sp-play-next)::after,
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a .tab-ico::after {
+  content:none!important;
+}
+html body #topBar .top-actions > :is(.pill,.icon-btn) svg,
+html body #dbs-sticky-player.sticky-player .sp-btn svg,
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg {
+  filter:drop-shadow(0 0 3px #ff465ab0);
+}
+html body #topBar .top-actions #menuBtn {opacity:1!important;}
+html body #topBar .top-actions #menuBtn svg path {fill:none;stroke:#ff6674!important;}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.on .tab-ico {
+  background:#214fb5!important;
+}
