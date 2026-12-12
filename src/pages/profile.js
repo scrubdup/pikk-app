@@ -1,3 +1,4 @@
+import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 import {
   getState,
@@ -186,6 +187,7 @@ export function renderProfile(route) {
   const following = listFollowing(user.id);
   const m = user.memberships || {};
   let body = `
+    ${user?.handle?roomShelf('',user.handle):''}
     <section class="pikk-profile-cover" aria-label="Your PIKK profile">
       <div class="pikk-profile-cover-inner">
         <span class="pikk-profile-cover-kicker">PIKK · MY PROFILE</span>
@@ -274,6 +276,7 @@ export function renderProfile(route) {
 }
 
 export function bindProfile(root) {
+  bindRoomShelf(root);
   const backendPublic = root.querySelector('#backendPublicProfile');
   if (backendPublic && isPikkApiConfigured()) {
     const handle = backendPublic.dataset.handle || '';

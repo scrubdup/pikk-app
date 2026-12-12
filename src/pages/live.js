@@ -1,3 +1,4 @@
+import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 import {
   getState,
@@ -960,6 +961,7 @@ export function renderLive() {
   const channelsPanel = `
     <div class="live-disc-panel" data-panel="channels">
       ${category ? `<div class="card"><strong>Category: ${esc(category)}</strong> <a class="btn ghost" href="#/live?tab=categories">All categories</a> <a class="btn ghost" href="#/live?tab=channels">All channels</a><p class="muted small">Only channels tagged with this category are shown below.</p></div>` : ''}
+      ${roomShelf(category)}
       ${renderHotLivesRail(category)}
       ${category ? '' : renderDailyGbWinners()}
       ${!active ? renderGoLiveForm(user) : ''}
@@ -1192,6 +1194,7 @@ function bindGbChallengePop(root) {
 }
 
 export function bindLive(root) {
+  bindRoomShelf(root);
   bindGbChallengePop(root);
   mountLiveDirectorySearch(root);
   root.querySelectorAll('.hot-live-watch').forEach((btn) => {

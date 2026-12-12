@@ -1,3 +1,4 @@
+import {testRoomsRoute} from './test-rooms.js';
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
 import { signup, login, logout, verifyEmail, resendVerification, requestPasswordReset, resetPassword, sessionOverview, revokeOtherSessions, loadSession, requireAuth, requireVerified, requireActive } from './auth.js';
 import { requirePermission, GRANTABLE_ROLES, OWNER_ROLE } from './permissions.js';
@@ -75,6 +76,7 @@ async function route(req, env, ctx) {
   if (p.startsWith('/agent/capabilities/') || p.startsWith('/agent/jobs')) return agentSecurityRoute(env, req, ctx, m, p);
   await rejectAgentOnHumanRoute(env, req);
   if (p.startsWith('/admin/agents')) return agentSecurityRoute(env, req, ctx, m, p);
+  if (p==='/test-rooms' || p.startsWith('/test-rooms/')) return testRoomsRoute(env,req,ctx,m,url);
   if (p.startsWith('/rights/intakes') || p.startsWith('/admin/rights-intakes')) return rightsIntakeRoute(env,req,ctx,m,p);
   if (p.startsWith('/polls')) return pollsRoute(env,req,ctx,m,p);
   if (m === 'GET' && p === '/interests/topics') return json(200,{topics:TOPICS});

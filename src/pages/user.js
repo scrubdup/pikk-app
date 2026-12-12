@@ -1,3 +1,4 @@
+import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 // Server user profile (#/user?h=handle): data from GET /users/:handle; Message / Report / Block.
 import { getState } from '../store.js';
@@ -14,6 +15,7 @@ export function renderServerUserCard(u, { selfHandle = '' } = {}) {
   return `<section class="card pikk-server-user" data-server-user="${esc(handle)}">
     <h2 style="margin:0">${esc(u.display_name || handle)}</h2>
     <p class="muted" style="margin:4px 0">@${esc(handle)} <span class="chip">PIKK account</span></p>
+    ${roomShelf('',handle)}
     ${u.bio ? `<p>${esc(u.bio)}</p>` : ''}
     ${self ? '' : `<div class="row wrap" style="gap:6px;margin-top:8px">
       ${supportLink(handle)}
@@ -35,6 +37,7 @@ export function renderUser(route) {
 
 /** Bind Message / Report / Block on a rendered server user card. */
 export function bindServerUserActions(host) {
+  bindRoomShelf(host);
   host.querySelectorAll('[data-user-flag]').forEach((btn) => btn.addEventListener('click', () =>
     runPeerSafetyAction(btn.dataset.userFlag === 'block' ? 'block' : 'report', btn.dataset.peerHandle, { details: 'Reported from profile', category: host.querySelector('[data-report-category]')?.value || '' })));
   host.querySelectorAll('[data-user-message]').forEach((btn) => btn.addEventListener('click', async () => {

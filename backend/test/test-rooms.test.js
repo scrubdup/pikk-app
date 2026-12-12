@@ -1,0 +1,46 @@
+import {expect,it} from 'vitest';
+import {newUser,call} from './helpers.js';
+
+it('discovers paid tennis rooms, charges once, retains private chat and protects other rooms from overspend',async()=>{
+  const seller=await newUser(), buyer=await newUser(), guest=await newUser();
+  const request=(user,method,path,body)=>call(method,'/test-rooms'+path,{cookie:user.cookie,body});
+  const listing={category:'Tennis',title:'Match discussion',kind:'room',price:60};
+  const {json:{id}}=await request(seller,'POST','',listing);
+  expect((await request(buyer,'GET','?category=tennis')).json.rooms.map(r=>r.id)).toContain(id);
+  expect((await request(buyer,'GET','?owner='+seller.handle)).json.rooms.map(r=>r.id)).toContain(id);
+  const path='/'+id;
+  await Promise.all([request(buyer,'POST',path+'/join'),request(buyer,'POST',path+'/join')]);
+  const account=(await request(buyer,'GET','')).json;
+  expect(account.wallet.balance).toBe(40);expect(account.receipts).toHaveLength(1);
+  expect((await request(seller,'GET','')).json.wallet.earnings).toBe(60);
+  expect((await request(buyer,'POST',path+'/messages',{body:'First serve'})).status).toBe(201);
+  expect((await request(seller,'POST',path+'/messages',{body:'Ready'})).status).toBe(201);
+  expect((await request(buyer,'GET',path)).json.messages.map(m=>m.body)).toEqual(['First serve','Ready']);
+  expect((await request(guest,'GET',path)).json).toMatchObject({admitted:false,messages:[]});
+  expect((await request(guest,'POST',path+'/messages',{body:'No access'})).status).toBe(403);
+  const second=await request(seller,'POST','',{...listing,kind:'topic'});
+  expect((await request(buyer,'POST','/'+second.json.id+'/join')).status).toBe(409);
+});
+it('shares channel messages and replies across sessions while isolating channels',async()=>{
+ const a=await newUser(),b=await newUser(),path='/test-rooms/lounge/conversation';
+ await call('POST',path,{cookie:a.cookie,body:{body:'Community question'}});
+ const original=(await call('GET',path,{cookie:b.cookie})).json.messages.at(-1);
+ expect(original.handle).toBe(a.handle);
+ expect((await call('POST',path,{cookie:b.cookie,body:{body:'Answer',reply_to:original.id}})).status).toBe(201);
+ expect((await call('GET',path,{cookie:a.cookie})).json.messages.at(-1)).toMatchObject({handle:b.handle,reply_to:original.id});
+ expect((await call('POST','/test-rooms/lounge/listening',{cookie:b.cookie,body:{body:'Wrong channel',reply_to:original.id}})).status).toBe(422);
+ expect((await call('GET','/test-rooms/lounge/backstage',{cookie:b.cookie})).status).toBe(404);
+});
+it('shows all shared media types and scheduled rooms in the chosen category and creator profile',async()=>{
+ const a=await newUser(),b=await newUser();
+ for(const kind of ['post','video','short','photo']){
+  expect((await call('POST','/test-rooms/posts',{cookie:a.cookie,body:{kind,title:kind+' about tennis',category:'Tennis',url:'https://example.org/media'}})).status).toBe(201);
+ }
+ await call('POST','/test-rooms',{cookie:a.cookie,body:{kind:'room',title:'Watch along',category:'Tennis',price:0,starts_at:'2027-01-01T14:00:00Z'}});
+ for(const q of ['category=tennis','owner='+a.handle]){
+  const {json}=await call('GET','/test-rooms?'+q,{cookie:b.cookie});
+  expect(json.posts.map(p=>p.kind).sort()).toEqual(['photo','post','short','video']);
+  expect(json.rooms[0].starts_at).toBe('2027-01-01T14:00:00.000Z');
+ }
+ expect((await call('GET','/test-rooms?category=Gaming',{cookie:b.cookie})).json.posts).toHaveLength(0);
+});

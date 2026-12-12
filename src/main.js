@@ -1,3 +1,4 @@
+import {renderTestRooms,bindTestRooms} from './pages/test-rooms.js';
 import { renderTerms, bindTerms, renderPrivacy } from './pages/legal.js';
 import { renderSettings, bindSettings } from './pages/settings.js';
 import { getSettings, applyAppearance } from './settings-store.js';
@@ -188,6 +189,7 @@ const ROUTES = {
   '/settings': { render: renderSettings, bind: bindSettings },
   '/contest': { render: renderTwerkContest, bind: bindTwerkContest }, // only contest today: #/contest/twerk
   '/contest/twerk': { render: renderTwerkContest, bind: bindTwerkContest },
+  '/test-rooms': { render: renderTestRooms, bind: bindTestRooms },
   '/community': { render: renderCommunity, bind: bindCommunity },
   '/communities': { render: renderCommunities, bind: bindCommunities },
   '/polls': { render: renderPolls, bind: bindPolls },
