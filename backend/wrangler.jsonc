@@ -25,7 +25,9 @@
   // Vault cron work is OFF unless the var VAULT_CRON_ENABLED is "true" (unset by default: the trigger fires, runVaultCron no-ops).
   // Slice 4: daily backup export at 03:30 UTC (must match BACKUP.cron).
   "triggers": { "crons": ["*/15 * * * *", "30 3 * * *", "1,6,11,16,21,26,31,36,41,46,51,56 * * * *"] },
+  "ai": { "binding": "AI" },
   "vars": {
+    "DAILY_PUBLISHERS_ENABLED": "true",
     "ALLOWED_ORIGIN": "https://scrubdup.github.io",
     "COOKIE_SAMESITE": "None",
     "SESSION_TTL_HOURS": "720",

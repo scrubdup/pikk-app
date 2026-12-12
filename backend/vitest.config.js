@@ -8,6 +8,7 @@ export default defineConfig(async () => {
   const pendingMigrations = await readD1Migrations(path.join(import.meta.dirname, 'migrations-pending'));
   return {
     plugins: [cloudflareTest({
+      remoteBindings: false,
       wrangler: { configPath: './wrangler.jsonc' },
       miniflare: {
         // Slice 4: isolated restore target (test-only; never in wrangler.jsonc).

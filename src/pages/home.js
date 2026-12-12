@@ -1,3 +1,5 @@
+import { publisherSection, bindPublisherFeed } from '../home-publisher-feed.js';
+import { roomShelf, bindRoomShelf } from './test-rooms.js';
 import {renderOfficialDiscovery} from '../official-discovery.js';
 import { VIDEOS, COMING_SOON, HOME_SECTIONS, YOUTUBE_MIXES, STREAMING_RELEASES } from '../data.js';
 import { notifyVideoPlaying, notifyVideoIdle, bindPageYoutubeEmbeds, bindYoutubeInterrupt, destroyPageYtPlayer } from '../player.js';
@@ -643,6 +645,7 @@ export function renderHome() {
         ${realCoverCircles}
       </nav>
       ${renderHomeDaily()}
+      <div class="publisher-grid" data-daily-highlights></div>
       <nav class="pikk-home-filterbar" aria-label="Discover categories">
         <a class="is-current" href="#/explore">All</a>
         <a href="#/videos">Videos</a>
@@ -668,7 +671,7 @@ export function renderHome() {
     ${stageBlock}
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><div class="pikk-section-heading"><h2>What's happening</h2><a class="btn ghost" href="#/directory">View more →</a></div><div class="grid-2">
       ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
-    </div><p class="muted">Community discussions · automated news feeds not connected.</p></section>
+    </div><p class="muted">Community discussions</p></section>
     ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
     ${renderHomeEcosystem()}
@@ -727,6 +730,7 @@ export function renderHome() {
     <div class="section-swipe" style="margin-bottom:18px">${previews}</div>
 
     ${renderHomeCommunityHub()}
+    ${roomShelf()}
 
     <div class="card live-activity" id="home-live-activity">
       <div class="live-activity-head">
@@ -743,6 +747,7 @@ export function renderHome() {
         <a class="btn ghost" href="#/posts">Posts · Hot</a>
       </div>
     </div>
+    ${publisherSection()}
   `;
 
   /* t227u / reject fix: never pass badge / badgeHtml / badgeHref — HOME title stays clean */
@@ -752,6 +757,8 @@ export function renderHome() {
 }
 
 export function bindHome(root) {
+  bindPublisherFeed(root);
+  bindRoomShelf(root);
   const rail = root.querySelector('#pikkHomeStoryRail');
   if (rail) {
     const prev = root.querySelector('[data-story-prev]'), next = root.querySelector('[data-story-next]');

@@ -56,6 +56,7 @@ export const supportApi = {
     method: 'POST',
     body: { category: supportCategoryForApi(category), subject, message },
   }),
+  guide: id => request('/support/tickets/'+encodeURIComponent(id)+'/guide',{method:'POST'}),
   listTickets: () => request('/support/tickets'),
   staffList: () => request('/support/staff/tickets'),
   getTicket: (id) => request('/support/tickets/' + encodeURIComponent(id)),
