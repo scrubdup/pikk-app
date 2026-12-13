@@ -13,7 +13,7 @@ export default defineConfig(async () => {
       miniflare: {
         // Slice 4: isolated restore target (test-only; never in wrangler.jsonc).
         d1Databases: ['RESTORE_DB'],
-        // Local-only R2 (Miniflare in-memory). Deliberately NOT in wrangler.jsonc; see comment there.
+        // Override deployed bucket names with isolated in-memory buckets.
         r2Buckets: { MEDIA: 'pikk-media-local-placeholder', MEDIA_BACKUP: 'pikk-media-backup-local-placeholder', RESTORE_MEDIA: 'RESTORE_MEDIA' },
         bindings: {
           // PIKK Vault (test-only key; kept at the top so it never touches lines other PRs append to).
