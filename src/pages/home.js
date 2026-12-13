@@ -624,7 +624,7 @@ export function renderHome() {
   const extendedRail = [...STORY_RAIL, ...officialStoryPicks];
   const realCoverCircles = extendedRail.map((c, i) => `
     <a class="pikk-home-circle" href="${esc(c.href)}" ${c.external ? 'target="_blank" rel="noopener noreferrer"' : ''} aria-label="Open ${esc(c.label)}">
-      <span class="pikk-home-circle-ring">${c.cover || storyArt[i] ? `<img src="${esc(c.cover || storyArt[i])}" alt="" loading="lazy" decoding="async"/>` : '<span aria-hidden="true">●</span>'}</span>
+      <span class="pikk-home-circle-ring"><span class="pikk-home-circle-avatar" aria-hidden="true">${esc(c.label.charAt(0))}</span>${c.cover || storyArt[i] ? `<img src="${esc(c.cover || storyArt[i])}" alt="" loading="lazy" decoding="async"/>` : ''}</span>
       ${c.label === 'Live' ? `<small class="pikk-rail-tag${activeOwnDemo ? ' is-live-test' : ''}">${esc(liveRailTag)}</small>` : `<small class="pikk-rail-tag">${esc(placementTag(c))}</small>`}
       <span>${esc(c.label)}</span>
     </a>`).join('');
@@ -638,8 +638,7 @@ export function renderHome() {
       <div class="pikk-story-divider"><strong>Stories &amp; picks</strong><div class="pikk-story-scroll-actions"><a href="#/story">View stories ›</a><button type="button" data-story-prev aria-label="Scroll stories left" aria-controls="pikkHomeStoryRail">‹</button><button type="button" data-story-next aria-label="Scroll stories right" aria-controls="pikkHomeStoryRail">›</button></div></div>
       <nav id="pikkHomeStoryRail" class="pikk-home-circle-strip" tabindex="0" aria-label="Browse PIKK stories and house picks; swipe or use the scroll arrows">
         <a class="pikk-home-circle pikk-home-circle-me" href="#/posts?compose=1" aria-label="Create a post on PIKK">
-          <span class="pikk-home-circle-ring">${getState().user?.avatar ? `<img src="${esc(getState().user.avatar)}" alt="" loading="lazy" decoding="async"/>` : '<span class="pikk-home-circle-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c1.4-4.2 4.6-6.3 8-6.3s6.6 2.1 8 6.3" fill="currentColor"/></svg></span>'}</span>
-          <span class="pikk-home-circle-plus" aria-hidden="true">+</span><span>Create</span>
+          <span class="pikk-home-circle-ring"><span class="pikk-home-circle-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c1.4-4.2 4.6-6.3 8-6.3s6.6 2.1 8 6.3" fill="currentColor"/></svg></span>${getState().user?.avatar ? `<img src="${esc(getState().user.avatar)}" alt="" loading="lazy" decoding="async"/>` : ''}<span class="pikk-home-circle-plus" aria-hidden="true">+</span></span><span>Create</span>
         </a>
         <a class="pikk-home-circle pikk-home-story-add" href="#/story" aria-label="Add a story"><span class="pikk-home-circle-ring"><span class="pikk-home-circle-avatar" aria-hidden="true">＋</span></span><span>Add Story</span></a>
         ${realCoverCircles}
@@ -761,6 +760,10 @@ export function bindHome(root) {
   bindRoomShelf(root);
   const rail = root.querySelector('#pikkHomeStoryRail');
   if (rail) {
+    for (const img of rail.querySelectorAll('.pikk-home-circle-ring img')) {
+      img.addEventListener('error', () => img.remove(), { once: true });
+      if (img.complete && !img.naturalWidth) img.remove();
+    }
     const prev = root.querySelector('[data-story-prev]'), next = root.querySelector('[data-story-next]');
     const update = () => { prev.disabled = rail.scrollLeft <= 1; next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2; };
     const scroll = direction => rail.scrollBy({left:direction * Math.max(90, rail.clientWidth * .75), behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth'});

@@ -329,3 +329,28 @@ html body #topBar .top-actions #menuBtn svg path {fill:none;stroke:#ff3137!impor
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.on .tab-ico {
   background:#214fb5!important;
 }
+
+html body #app .pikk-home-circle-ring {
+  position: relative;
+}
+html body #app .pikk-home-circle-ring > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html body #app .pikk-home-circle-ring > .pikk-home-circle-plus {
+  inset: auto 5px 5px auto;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  z-index: 1;
+}
+html body #app .pikk-story-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico {
+  box-shadow: inset 0 0 0 2px #328cff, 0 0 12px #287fff99 !important;
+}
