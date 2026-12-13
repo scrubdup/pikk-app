@@ -189,7 +189,7 @@ const groups = {
         {
           "title": "PIKK Polls",
           "href": "#/polls",
-          "detail": "Persistent polls · activation pending",
+          "detail": "Persistent polls · TEST MODE",
           "icon": "explore"
         },
         {
