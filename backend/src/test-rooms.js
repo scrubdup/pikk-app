@@ -1,3 +1,4 @@
+import { EXTERNAL_LIVE_CATEGORY, externalLiveLink } from './external-live.js';
 import {ApiError, json, readJson} from './http.js';
 import {requireActive, requireVerified} from './auth.js';
 import {requireString} from './validate.js';
@@ -35,7 +36,7 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     const wallet=await db.prepare('SELECT '+balance+' AS balance,(SELECT COALESCE(SUM(amount),0) FROM test_room_receipts WHERE seller=?1) AS earnings').bind(uid).first();
     const receipts=await db.prepare('SELECT r.id,r.title,t.amount,t.created FROM test_room_receipts t JOIN test_rooms r ON r.id=t.room WHERE buyer=? ORDER BY t.created DESC LIMIT 100').bind(uid).all();
     const posts=await db.prepare(`SELECT p.id,p.title,p.kind,p.url,p.category,u.handle FROM test_category_posts p JOIN users u ON u.id=p.author WHERE u.banned_at IS NULL AND ${NOT_BLOCKED_SQL('p.author')} AND (?2='' OR p.category=?2) AND (?3='' OR u.handle=?3) ORDER BY p.created DESC LIMIT 100`).bind(uid,category,owner).all();
-    return json(200,{rooms:rooms.results,posts:posts.results,wallet,receipts:receipts.results});
+    return json(200,{rooms:rooms.results,posts:posts.results.filter(post => post.category.toLowerCase() !== EXTERNAL_LIVE_CATEGORY.toLowerCase() || (post.kind === 'video' && externalLiveLink(post.url))),wallet,receipts:receipts.results});
   }
   if(path==='/test-rooms/posts' && method==='POST'){
     if(session.status.muted_until) throw new ApiError(403,'account_muted','Posting unavailable');
@@ -46,6 +47,10 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     if(b.kind!=='post'){
       try{const parsed=new URL(requireString(b,'url',{max:2000}));if(parsed.protocol!=='https:'||parsed.username||parsed.password)throw Error();link=parsed.href}
       catch{throw new ApiError(422,'invalid_link','Enter a public HTTPS media link')}
+    }
+    if (category.toLowerCase() === EXTERNAL_LIVE_CATEGORY.toLowerCase()) {
+      link = b.kind === 'video' ? externalLiveLink(link) : null;
+      if (!link) throw new ApiError(422, 'invalid_external_broadcast', 'Use a YouTube Live or Twitch channel link.');
     }
     const id=crypto.randomUUID();
     await db.prepare('INSERT INTO test_category_posts VALUES(?,?,?,?,?,?,?)').bind(id,category,uid,b.kind,title,link,now).run();
