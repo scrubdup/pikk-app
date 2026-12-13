@@ -8,7 +8,7 @@ const roomHref=id=>'#/test-rooms?id='+encodeURIComponent(id);
 const roomLink=r=>`<a class="preview-card" href="${roomHref(r.id)}"><strong>${esc(r.title)}</strong><small>${esc(r.category)} · ${esc(r.kind)}${r.starts_at?' · '+esc(new Date(r.starts_at).toLocaleString()):''} · ${r.price?r.price+' test coins':'Free'}</small></a>`;
 
 function feed(data){
-  const posts=data.posts.map(p=>`<article class="preview-card"><small>${esc(p.kind)} · @${esc(p.handle)}</small><strong>${esc(p.title)}</strong>${p.category==='External Live'?`<a href="${broadcastHref(p.id)}">Open broadcast room →</a>`:p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(p.kind)} →</a>`:''}</article>`);
+  const posts=data.posts.map(p=>`<article class="preview-card"><small>${esc(p.kind)} · @${esc(p.handle)}</small><strong>${esc(p.title)}</strong>${p.category==='External Live'?`<a href="${broadcastHref(p.id)}">Open broadcast room →</a> <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Watch on provider ↗</a>`:p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(p.kind)} →</a>`:''}</article>`);
   return [...data.rooms.map(roomLink),...posts].join('')||'<p>No shared content yet.</p>';
 }
 
