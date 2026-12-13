@@ -16,7 +16,7 @@ export function estimateLivePlan(hours, averageViewers, keepRecording) {
 
 export function renderLivePlan() {
   return `<section class="card" aria-labelledby="live-plan-heading">
-    <h3 id="live-plan-heading">Hosted streaming plan · TEST MODE</h3>
+    <h3 id="live-plan-heading">Hosted streaming cost estimate</h3>
     <p>Estimate a month of browser streaming. Actual delivery depends on how long viewers watch. Estimates use Cloudflare Stream rates before tax and any PIKK fees.</p>
     <form data-live-plan>
       <div class="field"><label for="live-plan-hours">Broadcast hours per month</label><input id="live-plan-hours" name="hours" type="number" min="0.1" max="${MAX_HOURS}" step="0.1" value="10" required></div>
@@ -26,7 +26,7 @@ export function renderLivePlan() {
       <p role="status" data-live-plan-result></p>
     </form>
     <p class="muted">Storage is purchased in account-wide blocks. This estimate assumes new recording capacity for all planned hours when selected. Existing recordings and replay viewing can add costs. Hosted checkout is unavailable in test mode.</p>
-    <p>Streaming with OBS or a provider app? Share the external link above and have that provider deliver the video.</p>
+    <p>External broadcasts use the provider for video delivery.</p>
   </section>`;
 }
 
