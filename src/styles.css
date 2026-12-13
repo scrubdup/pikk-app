@@ -3909,12 +3909,60 @@ input:focus, select:focus, textarea:focus {
 .pikk-ai-player-link {
   display: flex;
   justify-content: center;
-  padding: 6px 12px;
+  padding: 8px 12px;
 }
-.pikk-ai-player-link .btn {
+.pikk-ai-launcher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 440px);
+  padding: 8px 12px;
+  color: inherit;
+  text-decoration: none;
   border: 1px solid var(--pikk-red);
   background: #142750;
+  box-shadow: inset 0 -2px 0 var(--pikk-blue);
 }
+.pikk-ai-launcher small { display: block; opacity: .8; }
+.pikk-ai-launch-arrow { margin-inline-start: auto; }
+.pikk-ai-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: #142750;
+  border: 1px solid var(--pikk-blue);
+  color: #fff;
+  font-size: 20px;
+}
+.pikk-ai-workspace { max-width: 860px; margin-inline: auto; }
+.pikk-ai-toolbar, .pikk-ai-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pikk-ai-welcome { text-align: center; padding: clamp(20px, 6vw, 64px) 8px 24px; }
+.pikk-ai-welcome h2 { font-size: clamp(22px, 5vw, 34px); }
+.pikk-ai-starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pikk-ai-conversation { max-height: 54vh; overflow: auto; }
+.pikk-ai-message {
+  max-width: 90%;
+  padding: 12px;
+  margin: 10px 0;
+  border-inline-start: 2px solid var(--pikk-blue);
+  background: #142750;
+}
+.pikk-ai-message[data-role="user"] { margin-inline-start: auto; border-color: var(--pikk-red); }
+.pikk-ai-composer { padding: 10px; border: 1px solid var(--pikk-blue); }
+.pikk-ai-composer textarea { width: 100%; resize: vertical; }
+.pikk-ai-composer-bar { justify-content: flex-start; }
+.pikk-ai-composer-bar button { margin-inline-start: auto; }
+.pikk-ai-attachment { max-width: 100%; min-width: 0; }
+.pikk-ai-attachment input { display: block; max-width: 100%; }
+.pikk-ai-resources { max-width: 860px; margin-inline: auto; }
 .pikk-explore-rail {
   display: flex; align-items: center; gap: 9px;
   position: sticky; top: calc(var(--top-h) + var(--sp-h)); z-index: 43;
