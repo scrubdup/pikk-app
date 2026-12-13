@@ -1,4 +1,3 @@
-import { bindLivePlan, renderLivePlan } from './live-plan.js';
 import { EXTERNAL_LIVE_CATEGORY, externalLiveLink } from '../../backend/src/external-live.js';
 import { request } from '../api/auth-client.js';
 import {roomShelf,bindRoomShelf} from './test-rooms.js';
@@ -742,8 +741,8 @@ const EXTERNAL_LIVE_FEED = '#/test-rooms?category=' + encodeURIComponent(EXTERNA
 
 function renderExternalLiveForm() {
   return `<section class="card" aria-labelledby="external-live-heading">
-    <h3 id="external-live-heading">Share an external livestream</h3>
-    <p>Start your broadcast on YouTube Live, Twitch, Facebook Live, TikTok LIVE, or X, then share the public link in PIKK. Viewers watch on the provider.</p>
+    <h3 id="external-live-heading">Go live free with an external platform</h3>
+    <p>Start your broadcast on YouTube Live, Kick, Twitch, Facebook Live, TikTok LIVE, or X, then share the public link in PIKK. Viewers watch on the provider.</p>
     <form id="external-live-form">
       <div class="field"><label for="external-live-title">Broadcast title</label><input id="external-live-title" name="title" maxlength="100" required></div>
       <div class="field"><label for="external-live-url">Public broadcast link</label><input id="external-live-url" name="url" type="url" required maxlength="500"></div>
@@ -771,11 +770,11 @@ function bindExternalLiveForm(root) {
     submit.disabled = true;
     status.textContent = 'Sharing…';
     try {
-      await request('/test-rooms/posts', {
+      const saved = await request('/test-rooms/posts', {
         method: 'POST',
         body: { category: EXTERNAL_LIVE_CATEGORY, kind: 'video', title, url },
       });
-      if (form.isConnected) navigate(EXTERNAL_LIVE_FEED);
+      if (form.isConnected) navigate(saved.id ? '#/test-rooms?broadcast='+encodeURIComponent(saved.id) : EXTERNAL_LIVE_FEED);
     } catch (error) {
       status.textContent = error.code === 'email_unverified'
         ? 'Verify your PIKK email before sharing a broadcast.'
@@ -800,7 +799,6 @@ function renderGoLiveForm(user) {
     <div class="card" id="live-go">
       <h3>Go live · TEST MODE</h3>
       ${renderExternalLiveForm()}
-      ${renderLivePlan()}
       <p class="muted">Try the broadcast controls, chat, and gifts on this device. Use shared rooms to test with another account.</p>
       <a class="btn ghost" href="#/test-rooms">Open shared rooms &amp; topics</a>
       <div class="field"><label for="liveTitle">Stream title</label>
@@ -1249,7 +1247,6 @@ function bindGbChallengePop(root) {
 
 export function bindLive(root) {
   bindExternalLiveForm(root);
-  bindLivePlan(root);
   bindRoomShelf(root);
   bindGbChallengePop(root);
   mountLiveDirectorySearch(root);
