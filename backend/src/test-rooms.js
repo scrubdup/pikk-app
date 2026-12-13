@@ -50,7 +50,7 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     }
     if (category.toLowerCase() === EXTERNAL_LIVE_CATEGORY.toLowerCase()) {
       link = b.kind === 'video' ? externalLiveLink(link) : null;
-      if (!link) throw new ApiError(422, 'invalid_external_broadcast', 'Use a YouTube Live or Twitch channel link.');
+      if (!link) throw new ApiError(422, 'invalid_external_broadcast', 'Use a supported public broadcast link.');
     }
     const id=crypto.randomUUID();
     await db.prepare('INSERT INTO test_category_posts VALUES(?,?,?,?,?,?,?)').bind(id,category,uid,b.kind,title,link,now).run();
