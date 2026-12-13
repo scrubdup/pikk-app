@@ -3912,7 +3912,7 @@ input:focus, select:focus, textarea:focus {
   padding: 6px 12px;
 }
 .pikk-ai-player-link .btn {
-  border: 1px solid #ff435e;
+  border: 1px solid var(--pikk-red);
   background: #142750;
 }
 .pikk-explore-rail {
