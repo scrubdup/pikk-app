@@ -8,6 +8,19 @@ const states={
   not_connected:'Agent security is not connected. No information or controls are available.',
   error:'Agent security status could not be verified. No controls are available.'
 };
+const supervisorAreas = {
+  'master-mind': 'Owner dashboard and agent coordination',
+  'pikk-supervisor': 'Discovery, daily publishers, and communities',
+  broadcast: 'Live rooms, external broadcasts, voice, and battles',
+  vault: 'Camera media, uploads, playback, and backups',
+  shield: 'Spam, abuse, and security alerts',
+  'ai-support': 'Help, ticket guidance, and staff escalation',
+  payments: 'Gifts, paid rooms, purchases, and payouts',
+  revenue: 'Usage, earnings, and streaming cost reports',
+  engine: 'Backend health and recovery',
+  'trust-safety': 'Moderation, account safety, and rights intake',
+  'bug-fix': 'Regression reports and test fixes',
+};
 const stamp=(v)=>v?new Date(v).toLocaleString():'—';
 const label=(id)=>AGENT_LABELS[id]||'Owner / system';
 export function renderAgentControls(s,now=Math.floor(Date.now()/1000)) {
@@ -16,7 +29,7 @@ export function renderAgentControls(s,now=Math.floor(Date.now()/1000)) {
   const rows=s.agents.map(a=>{
     const valid=a.enabled&&a.expiresAt>now&&!s.killSwitch;
     const status=s.killSwitch?'Emergency stop active':!a.enabled?'Disabled':valid?'Credential issued · execution not verified':'Credential expired';
-    return `<li class="card"><strong>${esc(label(a.id))}</strong><p class="muted">${esc(status)} · ${esc(a.capability)}${a.expiresAt?' · expires '+esc(stamp(a.expiresAt*1000)):''}</p>${!readOnly&&a.enabled&&!s.killSwitch?`<button type="button" class="btn ghost" data-agent-action="disable" data-agent-id="${esc(a.id)}">Disable this agent</button>`:''}</li>`;
+    return `<li class="card"><strong>${esc(label(a.id))}</strong><p>${esc(supervisorAreas[a.id])}</p><p class="muted">${esc(status)} · ${esc(a.capability)}${a.expiresAt?' · expires '+esc(stamp(a.expiresAt*1000)):''}</p>${!readOnly&&a.enabled&&!s.killSwitch?`<button type="button" class="btn ghost" data-agent-action="disable" data-agent-id="${esc(a.id)}">Pause this supervisor</button>`:''}</li>`;
   }).join('');
   const jobs=s.jobs===null?'<p class="muted">Work history unavailable.</p>':s.jobs.length?`<ul>${s.jobs.map(j=>`<li>${esc(label(j.agent))} · ${esc(j.state)} · ${esc(stamp(j.at))}</li>`).join('')}</ul>`:'<p class="muted">No work records.</p>';
   const audit=s.audit===null?'<p class="muted">Audit history unavailable.</p>':s.audit.length?`<ul>${s.audit.map(e=>`<li>${esc(label(e.agent))} · ${esc(e.action.replaceAll('_',' '))} · ${esc(stamp(e.at))}</li>`).join('')}</ul>`:'<p class="muted">No recorded security events.</p>';
@@ -25,7 +38,7 @@ export function renderAgentControls(s,now=Math.floor(Date.now()/1000)) {
     <p><strong>${s.killSwitch?'Emergency stop is active':'Emergency stop is not active'}</strong></p>
     <div class="row wrap"><button type="button" class="btn ghost" data-agent-action="refresh">Refresh status</button>${!readOnly&&!s.killSwitch?'<button type="button" class="btn primary" data-agent-action="stop-all">Emergency stop all agents</button>':''}</div>
     <ul class="list">${rows}</ul><details><summary>Recent work records</summary>${jobs}</details><details><summary>Recent audited security events</summary>${audit}</details>
-    <p class="muted">This dashboard cannot issue credentials, reset an emergency stop, or restart agents.</p></section>`;
+    <p class="muted">Pausing one supervisor revokes its credential and cancels its tracked work. Other supervisors and PIKK features keep their existing state.</p></section>`;
 }
 export async function bindAgentControls(el,base,opts={}) {
   if(!el)return;
