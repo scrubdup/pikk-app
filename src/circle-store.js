@@ -3,7 +3,7 @@
 const KEYS = { circle: 'pikk.crew.v1', favorites: 'pikk.favorites.v1', stories: 'pikk.stories.v1' };
 const mem = {};
 const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
-function read(k) { const s = ls(); try { return JSON.parse((s ? s.getItem(k) : mem[k]) || '[]'); } catch { return []; } }
+function read(k) { const s = ls(); try { const value = JSON.parse((s ? s.getItem(k) : mem[k]) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } }
 function write(k, v) { const j = JSON.stringify(v); const s = ls(); if (s) s.setItem(k, j); else mem[k] = j; return v; }
 export function normalizeHandle(h) {
   const t = String(h || '').trim().replace(/^@+/, '').toLowerCase();
@@ -23,8 +23,8 @@ export function addStory({ text, audience = 'everyone', author = 'you' }) {
   write(KEYS.stories, [story, ...read(KEYS.stories)].slice(0, 50)); return story;
 }
 export const DAY_MS = 24 * 3600 * 1000;
-export function listStories(now = Date.now()) { return read(KEYS.stories).filter((s) => s && now - s.at < DAY_MS); }
-export function removeStory(id) { write(KEYS.stories, read(KEYS.stories).filter((s) => s.id !== id)); }
+export function listStories(now = Date.now()) { return read(KEYS.stories).filter((s) => s && typeof s.id === 'string' && typeof s.text === 'string' && normalizeHandle(s.author) && now - s.at < DAY_MS); }
+export function removeStory(id) { write(KEYS.stories, read(KEYS.stories).filter((s) => s?.id !== id)); }
 /** Who may see a story: Everyone stories → anyone; Crew → the poster and listed handles only. */
 export function canView(story, viewer, circle = crew.list()) {
   if (story.audience !== 'crew') return true;
