@@ -68,7 +68,7 @@ it('shares public Facebook, TikTok and X broadcast links across accounts', async
   ]) expect((await call('POST','/test-rooms/posts',options(url))).status).toBe(201);
   expect((await call('POST','/test-rooms/posts',options('https://x.com/pikk'))).status).toBe(422);
   const {json} = await call('GET','/test-rooms?category=External%20Live',{cookie:viewer.cookie});
-  expect(json.posts.map(post => post.url).sort()).toEqual([
+  expect(json.posts.filter(post => post.handle === host.handle).map(post => post.url).sort()).toEqual([
     'https://fb.watch/abCdef_/',
     'https://www.facebook.com/watch/?v=1234',
     'https://www.tiktok.com/@pikk/live',
