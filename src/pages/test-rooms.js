@@ -3,11 +3,12 @@ import {getRoute,navigate} from '../router.js';
 import {request} from '../api/auth-client.js';
 import {currentAuthGeneration,isAuthGenerationCurrent,onLiveAuthChange} from '../auth/readiness.js';
 
+const broadcastHref=id=>'#/test-rooms?broadcast='+encodeURIComponent(id);
 const roomHref=id=>'#/test-rooms?id='+encodeURIComponent(id);
 const roomLink=r=>`<a class="preview-card" href="${roomHref(r.id)}"><strong>${esc(r.title)}</strong><small>${esc(r.category)} · ${esc(r.kind)}${r.starts_at?' · '+esc(new Date(r.starts_at).toLocaleString()):''} · ${r.price?r.price+' test coins':'Free'}</small></a>`;
 
 function feed(data){
-  const posts=data.posts.map(p=>`<article class="preview-card"><small>${esc(p.kind)} · @${esc(p.handle)}</small><strong>${esc(p.title)}</strong>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(p.kind)} →</a>`:''}</article>`);
+  const posts=data.posts.map(p=>`<article class="preview-card"><small>${esc(p.kind)} · @${esc(p.handle)}</small><strong>${esc(p.title)}</strong>${p.category==='External Live'?`<a href="${broadcastHref(p.id)}">Open broadcast room →</a>`:p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(p.kind)} →</a>`:''}</article>`);
   return [...data.rooms.map(roomLink),...posts].join('')||'<p>No shared content yet.</p>';
 }
 
@@ -29,17 +30,37 @@ export function renderTestRooms(){
 }
 export function bindTestRooms(root){
   const host=root.querySelector('#testRooms'),content=host.querySelector('[data-content]'),status=host.querySelector('[role=status]');
-  const {id,channel,category='',owner=''}=getRoute().query;
+  const {id,channel,broadcast,category='',owner=''}=getRoute().query;
   const generation=currentAuthGeneration(),alive=()=>host.isConnected&&isAuthGenerationCurrent(generation);
   const off=onLiveAuthChange(()=>{if(!alive()){content.replaceChildren();status.textContent='Account changed. Reopen this page.'}});
   const observer=new MutationObserver(()=>{if(!host.isConnected){off();observer.disconnect()}});
   observer.observe(host.ownerDocument.body,{childList:true,subtree:true});
-  const path='/test-rooms'+(channel?'/lounge/'+encodeURIComponent(channel):id?'/'+encodeURIComponent(id):'');
+  const path='/test-rooms'+(broadcast?'/broadcasts/'+encodeURIComponent(broadcast):channel?'/lounge/'+encodeURIComponent(channel):id?'/'+encodeURIComponent(id):'');
   async function draw(){
-    const data=await request(path+(id||channel?'':'?'+new URLSearchParams({category,owner})));
+    const data=await request(path+(id||channel||broadcast?'':'?'+new URLSearchParams({category,owner})));
     if(!alive())return;
     status.textContent='';
-    if(channel){
+    if (broadcast) {
+      const b = data.broadcast;
+      content.innerHTML = `<article class="card"><p class="kicker">External broadcast · @${esc(b.handle)}</p><h2>${esc(b.title)}</h2>
+        <p class="muted">Live status unconfirmed. The provider handles playback.</p>
+        <div class="row wrap"><a class="btn primary" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Watch on provider ↗</a>
+        <a class="btn ghost" href="#/test-rooms?category=External%20Live">Browse broadcasts</a></div>
+        ${b.can_edit ? `<form data-broadcast-update><label>Title<input name="title" value="${esc(b.title)}" required maxlength="100"></label>
+          <label>Public broadcast link<input name="url" type="url" value="${esc(b.url)}" required maxlength="500"></label>
+          <button class="btn" type="submit">Update playback link</button></form>` : ''}</article>`;
+      content.querySelector('[data-broadcast-update]')?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const save = form.querySelector('button');
+        save.disabled = true;
+        try {
+          await request(path,{method:'PUT',body:{title:form.elements.title.value,url:form.elements.url.value}});
+          if (alive()) { await draw(); status.textContent = 'Broadcast link updated. Room link stays the same.'; }
+        } catch (error) { if (alive()) status.textContent = error.message; }
+        finally { save.disabled = false; }
+      });
+    } else if(channel){
       content.innerHTML=`<h2>Lounge · ${esc(channel)}</h2>${chat(data.messages)}`;
     }else if(id){
       const r=data.room;
