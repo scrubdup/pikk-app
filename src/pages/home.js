@@ -632,7 +632,7 @@ export function renderHome() {
     <section class="pikk-home-visual" id="pikkHomeVisual" aria-labelledby="pikkHomeVisualTitle">
       <div class="pikk-home-visual-top">
         <div><p class="kicker">PIKK DISCOVER · ONE APP</p><h2 id="pikkHomeVisualTitle">Your music. <span>Your world.</span></h2><p class="pikk-premium-home-lead">Discover music, meet people and find what’s happening.</p></div>
-        <div class="row wrap"><a class="btn primary" href="#/live?go=1">Go Live</a><a href="#/explore" class="pikk-home-visual-more">Explore ↗</a></div>
+        <div class="row wrap"><a class="btn primary" href="#/live?go=1">Go Live</a><a href="#/explore" class="pikk-home-visual-more">Explore ↗</a><a class="btn ghost" href="#/ai-hub">PIKK AI</a></div>
       </div>
       <nav class="pikk-premium-shortcuts" aria-label="Popular destinations"><a href="#/interests"><span aria-hidden="true">✦</span><strong>My interests</strong><small>Make PIKK yours</small></a><a href="#/posts?tab=artists"><span aria-hidden="true">♫</span><strong>Artists</strong><small>Discover new voices</small></a><a href="#/live"><span aria-hidden="true">◉</span><strong>Find live room</strong><small>Browse live categories</small></a><a href="#/explore"><span aria-hidden="true">⌕</span><strong>Explore</strong><small>Discover all of PIKK</small></a></nav>
       <div class="pikk-story-divider"><strong>Stories &amp; picks</strong><div class="pikk-story-scroll-actions"><a href="#/story">View stories ›</a><button type="button" data-story-prev aria-label="Scroll stories left" aria-controls="pikkHomeStoryRail">‹</button><button type="button" data-story-next aria-label="Scroll stories right" aria-controls="pikkHomeStoryRail">›</button></div></div>
