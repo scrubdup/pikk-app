@@ -10,6 +10,15 @@ export async function pikkAiRoute(env, req, ctx) {
   const session = requireVerified(ctx);
   const body = await readJson(req);
   const prompt = requireString(body, 'prompt', { max: 2000 });
+  const history = body.history ?? [];
+  if (!Array.isArray(history) || history.length > 4 || history.length % 2 !== 0) {
+    throw new ApiError(422, 'invalid_history', 'Chat history must contain up to two recent exchanges.');
+  }
+  const context = history.map((message, index) => {
+    const role = index % 2 === 0 ? 'user' : 'assistant';
+    if (message?.role !== role) throw new ApiError(422, 'invalid_history', 'Chat history is out of order.');
+    return { role, content: requireString(message, 'content', { max: 2000 }) };
+  });
   await rateLimit(env, 'pikk-ai:user:' + session.user.id, 10, 86400);
   await rateLimit(env, 'pikk-ai:platform', 100, 86400);
 
@@ -18,6 +27,7 @@ export async function pikkAiRoute(env, req, ctx) {
     const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
       messages: [
         { role: 'system', content: 'You are PIKK AI. Help with general questions and creator drafts. Be clear about uncertainty. You do not have web, account, or file access.' },
+        ...context,
         { role: 'user', content: prompt },
       ],
       max_tokens: 384,
