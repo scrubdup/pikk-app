@@ -1,3 +1,4 @@
+import { pikkAiRoute } from './pikk-ai.js';
 import { publisherFeed, refreshPublishers } from './daily-publishers.js';
 import {testRoomsRoute} from './test-rooms.js';
 import { ApiError, json, errorResponse, corsHeaders, readJson, clientIp } from './http.js';
@@ -77,6 +78,7 @@ async function route(req, env, ctx) {
   if (p.startsWith('/agent/capabilities/') || p.startsWith('/agent/jobs')) return agentSecurityRoute(env, req, ctx, m, p);
   await rejectAgentOnHumanRoute(env, req);
   if (p.startsWith('/admin/agents')) return agentSecurityRoute(env, req, ctx, m, p);
+  if (m === 'POST' && p === '/pikk-ai/chat') return pikkAiRoute(env, req, ctx);
   if (m==='GET' && p==='/daily-publishers') return json(200,await publisherFeed(env));
   if (p==='/test-rooms' || p.startsWith('/test-rooms/')) return testRoomsRoute(env,req,ctx,m,url);
   if (p.startsWith('/rights/intakes') || p.startsWith('/admin/rights-intakes')) return rightsIntakeRoute(env,req,ctx,m,p);
