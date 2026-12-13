@@ -1,3 +1,4 @@
+import { EXTERNAL_LIVE_CATEGORY, externalLiveLink } from '../../backend/src/external-live.js';
 import { request } from '../api/auth-client.js';
 import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
@@ -736,25 +737,7 @@ function renderLiveDailyGoalCard(live, user) {
     </div>`;
 }
 
-const EXTERNAL_LIVE_CATEGORY = 'External Live';
 const EXTERNAL_LIVE_FEED = '#/test-rooms?category=' + encodeURIComponent(EXTERNAL_LIVE_CATEGORY);
-
-function externalLiveLink(input) {
-  try {
-    const url = new URL(input);
-    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-    if (['www.youtube.com', 'youtube.com'].includes(url.hostname) &&
-        /^\/live\/[\w-]{11}\/?$/.test(url.pathname)) {
-      return 'https://www.youtube.com' + url.pathname.replace(/\/$/, '');
-    }
-    if (['www.twitch.tv', 'twitch.tv'].includes(url.hostname) &&
-        /^\/[a-z0-9_]{3,25}\/?$/i.test(url.pathname) &&
-        !['directory', 'downloads', 'settings', 'subscriptions', 'inventory', 'dashboard', 'videos', 'wallet', 'drops', 'search'].includes(url.pathname.replaceAll('/', '').toLowerCase())) {
-      return 'https://www.twitch.tv/' + url.pathname.replaceAll('/', '').toLowerCase();
-    }
-  } catch { /* Invalid link. */ }
-  return null;
-}
 
 function renderExternalLiveForm() {
   return `<section class="card" aria-labelledby="external-live-heading">

@@ -44,3 +44,15 @@ it('shows all shared media types and scheduled rooms in the chosen category and 
  }
  expect((await call('GET','/test-rooms?category=Gaming',{cookie:b.cookie})).json.posts).toHaveLength(0);
 });
+
+it('keeps external broadcasts on supported providers without starting paid streams', async () => {
+  const host = await newUser(), viewer = await newUser();
+  const body = {category:'external live', title:'Test broadcast', kind:'video'};
+  const publish = url => call('POST','/test-rooms/posts',{cookie:host.cookie,body:{...body,url}});
+  expect((await publish('https://customer.example.cloudflarestream.com/video')).status).toBe(422);
+  expect((await publish('https://www.youtube.com.example.org/live/abcdefghijk')).status).toBe(422);
+  expect((await publish('https://youtube.com/live/abcdefghijk?source=test')).status).toBe(201);
+  const {json} = await call('GET','/test-rooms?category=External%20Live',{cookie:viewer.cookie});
+  expect(json.posts).toHaveLength(1);
+  expect(json.posts[0].url).toBe('https://www.youtube.com/live/abcdefghijk');
+});
