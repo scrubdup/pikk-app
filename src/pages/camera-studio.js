@@ -1,8 +1,28 @@
-import {shellPage} from '../ui.js';
-const EFFECTS=Object.freeze({original:'none',chrome:'contrast(1.18) saturate(.8)',afterHours:'contrast(1.15) saturate(1.45) hue-rotate(-12deg)',goldenHour:'sepia(.24) saturate(1.22)',coolWave:'hue-rotate(18deg) saturate(1.15)'});
+import {esc, shellPage} from '../ui.js';
+const EFFECTS = Object.freeze({
+ original: ['Original', 'none'],
+ chrome: ['Chrome Contrast', 'contrast(1.18) saturate(.8)'],
+ afterHours: ['After Hours', 'contrast(1.15) saturate(1.45) hue-rotate(-12deg)'],
+ goldenHour: ['Golden Hour', 'sepia(.24) saturate(1.22)'],
+ coolWave: ['Cool Wave', 'hue-rotate(18deg) saturate(1.15)'],
+ noir: ['Black & White', 'grayscale(1) contrast(1.15)'],
+ softSkin: ['Soft Skin · even light', 'brightness(1.07) contrast(.88) saturate(.92)'],
+ matteFilm: ['Matte Film', 'contrast(.83) saturate(.72) sepia(.17)'],
+ roseDust: ['Rose Dust', 'sepia(.2) hue-rotate(315deg) saturate(1.14)'],
+ electricInk: ['Electric Ink', 'contrast(1.42) saturate(.62) hue-rotate(45deg)'],
+ silverMist: ['Silver Mist', 'grayscale(.72) brightness(1.14) contrast(.86)'],
+ copperPrint: ['Copper Print', 'sepia(.66) contrast(1.12) saturate(1.18)'],
+ daylightPop: ['Daylight Pop', 'brightness(1.12) contrast(1.08) saturate(1.32)'],
+ violetFlash: ['Violet Flash', 'hue-rotate(55deg) saturate(1.45) contrast(1.1)'],
+ fadedSummer: ['Faded Summer', 'sepia(.35) brightness(1.15) contrast(.79)'],
+});
+const filterFor = mode => EFFECTS[mode]?.[1] || 'none';
+const effectOptions = Object.entries(EFFECTS).map(([id, [label]]) =>
+ `<option value="${id}">${esc(label)}</option>`
+).join('');
 export const MAX_RECORD_MS=30000;
 export function renderCameraStudio(){
- return shellPage('PIKK Camera Studio',`<section class="card"><p class="kicker">Original PIKK effects · local camera studio</p><p>Nothing is recorded, uploaded or streamed automatically. You decide when to start your camera. Local video is silent and limited to 30 seconds.</p><div style="position:relative"><video id="pikkCameraPreview" muted playsinline autoplay style="width:100%;max-height:55vh;background:#111;border-radius:12px"></video><div id="pikkCameraOverlay" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;border-radius:12px"></div></div><div class="row wrap"><button class="btn primary" id="pikkCameraStart">Start camera</button><button class="btn ghost" id="pikkCameraStop" disabled>Stop camera</button></div><label for="pikkCameraEffect">PIKK color effects</label><select id="pikkCameraEffect"><option value="original">Original</option><option value="chrome">Chrome Contrast</option><option value="afterHours">After Hours</option><option value="goldenHour">Golden Hour</option><option value="coolWave">Cool Wave</option></select><label for="pikkCameraFrame">Original PIKK frames</label><select id="pikkCameraFrame"><option value="none">No frame</option><option value="chrome">Chrome rails</option><option value="neon">Night pulse</option><option value="film">Cinema bars</option></select><div class="row wrap"><button class="btn" id="pikkCameraCapture" disabled>Capture photo</button><button class="btn" id="pikkCameraRecord" disabled>Record video</button><button class="btn ghost" id="pikkCameraEndRecord" disabled>Finish video</button></div><p id="pikkCameraStatus" role="status">Camera off</p><canvas id="pikkCameraPhoto" hidden style="width:100%;border-radius:12px"></canvas><a id="pikkCameraSavePhoto" class="btn" hidden download="PIKK-photo.png">Save photo locally</a><video id="pikkCameraClip" hidden controls playsinline style="width:100%;border-radius:12px"></video><a id="pikkCameraSaveVideo" class="btn" hidden>Save video locally</a><p class="muted">Color effects and graphic frames are applied locally; no face tracking or background replacement. Hosted uploads and live streaming require separate integration.</p></section>`,{badge:'LOCAL CAMERA'});
+ return shellPage('PIKK Camera Studio',`<section class="card"><p class="kicker">Original PIKK effects · local camera studio</p><p>Nothing is recorded, uploaded or streamed automatically. You decide when to start your camera. Local video is silent and limited to 30 seconds.</p><div style="position:relative"><video id="pikkCameraPreview" muted playsinline autoplay style="width:100%;max-height:55vh;background:#111;border-radius:12px"></video><div id="pikkCameraOverlay" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;border-radius:12px"></div></div><div class="row wrap"><button class="btn primary" id="pikkCameraStart">Start camera</button><button class="btn ghost" id="pikkCameraStop" disabled>Stop camera</button></div><label for="pikkCameraEffect">PIKK color effects</label><select id="pikkCameraEffect">${effectOptions}</select><label for="pikkCameraFrame">Original PIKK frames</label><select id="pikkCameraFrame"><option value="none">No frame</option><option value="chrome">Chrome rails</option><option value="neon">Night pulse</option><option value="film">Cinema bars</option></select><div class="row wrap"><button class="btn" id="pikkCameraCapture" disabled>Capture photo</button><button class="btn" id="pikkCameraRecord" disabled>Record video</button><button class="btn ghost" id="pikkCameraEndRecord" disabled>Finish video</button></div><p id="pikkCameraStatus" role="status">Camera off</p><canvas id="pikkCameraPhoto" hidden style="width:100%;border-radius:12px"></canvas><a id="pikkCameraSavePhoto" class="btn" hidden download="PIKK-photo.png">Save photo locally</a><video id="pikkCameraClip" hidden controls playsinline style="width:100%;border-radius:12px"></video><a id="pikkCameraSaveVideo" class="btn" hidden>Save video locally</a><p class="muted">Color effects and graphic frames are applied locally; no face tracking or background replacement. Hosted uploads and live streaming require separate integration.</p></section>`,{badge:'LOCAL CAMERA'});
 }
 function drawFrame(ctx,w,h,frame){
  ctx.save();ctx.filter='none';
@@ -12,7 +32,7 @@ function drawFrame(ctx,w,h,frame){
  ctx.restore();
 }
 function drawCamera(ctx,video,mode,frame,w,h){
- ctx.filter=EFFECTS[mode]||'none';ctx.drawImage(video,0,0,w,h);drawFrame(ctx,w,h,frame);
+ ctx.filter=filterFor(mode);ctx.drawImage(video,0,0,w,h);drawFrame(ctx,w,h,frame);
 }
 export function bindCameraStudio(root){
  const q=id=>root.querySelector('#'+id);
@@ -26,7 +46,7 @@ export function bindCameraStudio(root){
  window.addEventListener('hashchange',leave,{once:true});window.addEventListener('pagehide',leave,{once:true});
  start.addEventListener('click',async()=>{const e=++epoch;start.disabled=true;status.textContent='Requesting camera permission…';try{if(!navigator.mediaDevices?.getUserMedia)throw Error('unavailable');const acquired=await navigator.mediaDevices.getUserMedia({video:true,audio:false});if(e!==epoch||!v.isConnected){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;v.srcObject=stream;stop.disabled=false;capture.disabled=false;record.disabled=typeof MediaRecorder==='undefined'||typeof canvas.captureStream!=='function';status.textContent='Camera active · local only';}catch{if(e===epoch){start.disabled=false;status.textContent='Camera unavailable or permission denied.';}}});
  stop.addEventListener('click',stopAll);
- effect.addEventListener('change',()=>{v.style.filter=EFFECTS[effect.value]||'none';});
+ effect.addEventListener('change',()=>{v.style.filter=filterFor(effect.value);});
  frame.addEventListener('change',()=>{overlay.style.boxShadow=({chrome:'inset 0 0 0 5px #c0c6cf',neon:'inset 0 0 0 4px #ff3137,inset 0 0 0 9px #2f6bff',film:'inset 0 18px #000,inset 0 -18px #000'})[frame.value]||'none';});
  const size=()=>{const scale=Math.min(1,1280/v.videoWidth,720/v.videoHeight);return [Math.max(1,Math.round(v.videoWidth*scale)),Math.max(1,Math.round(v.videoHeight*scale))];};
  capture.addEventListener('click',()=>{if(!stream||!v.videoWidth)return;[canvas.width,canvas.height]=size();const ctx=canvas.getContext('2d');if(!ctx)return;drawCamera(ctx,v,effect.value,frame.value,canvas.width,canvas.height);canvas.hidden=false;canvas.toBlob(b=>{if(!b||disposed)return;revoke(photoUrl);photoUrl=URL.createObjectURL(b);savePhoto.href=photoUrl;savePhoto.hidden=false;},'image/png');status.textContent='Photo captured locally; not uploaded.';});
