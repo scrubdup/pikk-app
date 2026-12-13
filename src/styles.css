@@ -3906,6 +3906,15 @@ input:focus, select:focus, textarea:focus {
 .top#topBar .header-notifications-label { display: none; }
 .top#topBar .top-actions svg { width: 19px; height: 19px; }
 .sticky-player#dbs-sticky-player { top: var(--top-h); z-index: 45; }
+.pikk-ai-player-link {
+  display: flex;
+  justify-content: center;
+  padding: 6px 12px;
+}
+.pikk-ai-player-link .btn {
+  border: 1px solid #ff435e;
+  background: #142750;
+}
 .pikk-explore-rail {
   display: flex; align-items: center; gap: 9px;
   position: sticky; top: calc(var(--top-h) + var(--sp-h)); z-index: 43;
