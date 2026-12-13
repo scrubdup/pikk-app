@@ -8,6 +8,7 @@ export const SOURCES = [
   ['Fitness', "Runner’s World", 'https://www.runnersworld.com/rss/all.xml/'],
   ['Recipes', 'Smitten Kitchen', 'https://smittenkitchen.com/feed/'],
   ['Shopping', 'Tom’s Guide Deals', 'https://www.tomsguide.com/feeds/tag/deal'],
+  ['Shopping', '9to5Toys', 'https://feeds.feedburner.com/9to5Toys'],
   ['Technology', 'BBC Technology', 'https://feeds.bbci.co.uk/news/technology/rss.xml'],
   ['Sports', 'BBC Sport', 'https://feeds.bbci.co.uk/sport/rss.xml'],
   ['World', 'BBC World', 'https://feeds.bbci.co.uk/news/world/rss.xml'],
