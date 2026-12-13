@@ -149,9 +149,6 @@ html body #app .pikk-section-heading {display:flex;align-items:center;justify-co
 html body #app .home-discovery-strip .grid-2 {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
 html body #app .home-discovery-strip .preview-card {width:auto;max-width:none;min-width:0}
 html body #app .support-creator-link {display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:normal}
-html body #topBar #paymentsBtn {display:flex;flex-direction:column;gap:0;justify-content:center;align-items:center}
-html body #topBar #paymentsBtn svg {width:14px;height:14px}
-html body #topBar .pikk-global-donate-label {font-size:8px;line-height:1.07;color:#fff}
 html body #app #creatorSupportForm {display:grid;gap:12px;max-width:640px}
 html body #app #creatorSupportForm label {display:grid;gap:5px}
 
@@ -319,10 +316,19 @@ html body #dbs-sticky-player.sticky-player :is(.sp-btn,.sp-play-next)::after,
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a .tab-ico::after {
   content:none!important;
 }
-html body #topBar .top-actions > :is(.pill,.icon-btn) svg,
-html body #dbs-sticky-player.sticky-player .sp-btn svg,
-html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg {
+html body #dbs-sticky-player.sticky-player .sp-btn svg {
   filter:drop-shadow(0 0 3px #ff3137b0);
+}
+html body #topBar .top-actions > :is(.pill,.icon-btn) svg,
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 1px #ff3137b0);
+}
+html body #topBar .top-actions svg [stroke-width],
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 .tab-ico svg [stroke-width] {
+  stroke-width: 2.15;
 }
 html body #topBar .top-actions #menuBtn {opacity:1!important;}
 html body #topBar .top-actions #menuBtn svg path {fill:none;stroke:#ff3137!important;}
