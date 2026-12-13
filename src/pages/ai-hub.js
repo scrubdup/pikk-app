@@ -7,7 +7,55 @@ const starters = [
   ['Post caption', 'Help me write three post captions. Ask what I am posting and what action I want people to take.'],
   ['Content plan', 'Help me plan a week of content. Ask about my goal and the formats I can realistically make.'],
 ];
-export function renderAiHub(){return shellPage('PIKK App · PIKK AI',`<section class="card" aria-labelledby="pikk-ai-heading"><h2 id="pikk-ai-heading">Ask PIKK AI</h2><p>Get help drafting captions, planning content, or exploring an idea.</p><div class="row wrap" aria-label="Prompt starters">${starters.map(([label, prompt]) => `<button type="button" class="btn ghost" data-ai-starter="${esc(prompt)}">${esc(label)}</button>`).join('')}<a class="btn ghost" href="#/support?s=tickets">Get PIKK support</a></div><div data-ai-chat role="log" aria-label="Conversation" style="max-height:50vh;overflow:auto"></div><form data-pikk-ai><div class="field"><label for="pikk-ai-mode">Task</label><select id="pikk-ai-mode" name="mode"><option value="general">Ask anything</option><option value="web">Search the web</option><option value="image">Create an image</option><option value="creator">Creator Studio</option><option value="summary">Summarize and extract action items</option><option value="rewrite">Rewrite or translate</option><option value="coding">Explain code</option></select><label for="pikk-ai-file">Attach a text file (optional, up to 3 KB)</label><input id="pikk-ai-file" name="attachment" type="file" accept=".txt,.md,.csv,.json,.log"><label for="pikk-ai-prompt">Your message</label><textarea id="pikk-ai-prompt" name="prompt" rows="4" maxlength="2000" required></textarea></div><button type="submit" class="btn primary">Send</button><p role="status" data-ai-status></p><button type="button" class="btn ghost" data-ai-reset>New chat</button><button type="button" class="btn ghost" data-ai-copy disabled>Copy last reply</button><button type="button" class="btn ghost" data-ai-export disabled>Download conversation</button></form><p class="muted">Hosted preview · Verified PIKK account required when enabled. <a href="#/profile">Open account</a></p></section><section class="card"><h2>Artificial intelligence</h2><p>Explore coding, bots, prompts, practical AI tips, creative tools and technology communities.</p><div class="grid-2">${topics.map(([name,href])=>`<a class="btn ghost" href="${esc(href)}">${esc(name)}</a>`).join('')}</div><p class="muted">Community discussions; automated source-verified news ingestion and personalized lessons are not connected yet.</p></section>`);}
+const modes = [
+  ['general', 'Ask anything'], ['web', 'Search the web'], ['image', 'Create an image'],
+  ['creator', 'Creator Studio'], ['summary', 'Summarize text'], ['rewrite', 'Rewrite or translate'],
+  ['coding', 'Explain code'],
+];
+
+export function renderAiHub() {
+  return shellPage('PIKK AI', `
+    <section class="pikk-ai-workspace card" aria-label="PIKK AI assistant">
+      <div class="pikk-ai-toolbar">
+        <span class="chip">Hosted preview</span>
+        <div class="row wrap">
+          <button type="reset" form="pikk-ai-form" class="btn ghost" data-ai-reset>New chat</button>
+          <a class="btn ghost" href="#/support?s=tickets">Support</a>
+        </div>
+      </div>
+      <div class="pikk-ai-welcome" data-ai-welcome>
+        <span class="pikk-ai-mark" aria-hidden="true">✦</span>
+        <h2>What can I help you with?</h2>
+        <div class="pikk-ai-starters" aria-label="Prompt starters">
+          ${starters.map(([label, prompt]) => `<button type="button" class="btn ghost" data-ai-starter="${esc(prompt)}">${esc(label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="pikk-ai-conversation" data-ai-chat role="log" aria-label="Conversation"></div>
+      <form id="pikk-ai-form" class="pikk-ai-composer" data-pikk-ai>
+        <label class="sr-only" for="pikk-ai-prompt">Your message</label>
+        <textarea id="pikk-ai-prompt" name="prompt" rows="3" placeholder="Message PIKK AI…" maxlength="2000" required></textarea>
+        <div class="pikk-ai-composer-bar">
+          <label class="sr-only" for="pikk-ai-mode">Task</label>
+          <select id="pikk-ai-mode" name="mode">${modes.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select>
+          <details class="pikk-ai-attachment"><summary>Attach text</summary>
+            <label for="pikk-ai-file">Text file, up to 3 KB</label>
+            <input id="pikk-ai-file" name="attachment" type="file" accept=".txt,.md,.csv,.json,.log">
+          </details>
+          <button type="submit" class="btn primary">Send ↑</button>
+        </div>
+        <p role="status" data-ai-status></p>
+        <div class="row wrap">
+          <button type="button" class="btn ghost" data-ai-copy disabled>Copy last reply</button>
+          <button type="button" class="btn ghost" data-ai-export disabled>Download chat</button>
+        </div>
+      </form>
+      <p class="muted"><a href="#/profile">Sign in with a verified PIKK account</a> to use the hosted preview when available.</p>
+    </section>
+    <details class="card pikk-ai-resources"><summary>AI and technology communities</summary>
+      <div class="grid-2">${topics.map(([name, href]) => `<a class="btn ghost" href="${esc(href)}">${esc(name)}</a>`).join('')}</div>
+    </details>
+  `);
+}
 
 export function bindAiHub(root) {
   const form = root.querySelector('[data-pikk-ai]');
@@ -16,7 +64,8 @@ export function bindAiHub(root) {
   const chat = root.querySelector('[data-ai-chat]');
   const input = form.elements.prompt;
   const send = form.querySelector('[type="submit"]');
-  const reset = form.querySelector('[data-ai-reset]');
+  const reset = root.querySelector('[data-ai-reset]');
+  const welcome = root.querySelector('[data-ai-welcome]');
   const copy = form.querySelector('[data-ai-copy]');
   const download = form.querySelector('[data-ai-export]');
   const modePicker = form.elements.mode;
@@ -29,7 +78,9 @@ export function bindAiHub(root) {
 
   const append = (label, content) => {
     const entry = document.createElement('div');
-    entry.className = 'card';
+    entry.className = 'pikk-ai-message';
+    entry.dataset.role = label === 'You' ? 'user' : 'assistant';
+    welcome.hidden = true;
     const heading = document.createElement('strong');
     heading.textContent = label;
     const text = document.createElement('p');
@@ -47,7 +98,9 @@ export function bindAiHub(root) {
       input.focus();
     });
   });
-  reset.addEventListener('click', () => {
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    welcome.hidden = false;
     history = [];
     transcript = [];
     form.elements.attachment.value = '';
