@@ -1,3 +1,4 @@
+import { bindLivePlan, renderLivePlan } from './live-plan.js';
 import { EXTERNAL_LIVE_CATEGORY, externalLiveLink } from '../../backend/src/external-live.js';
 import { request } from '../api/auth-client.js';
 import {roomShelf,bindRoomShelf} from './test-rooms.js';
@@ -799,6 +800,7 @@ function renderGoLiveForm(user) {
     <div class="card" id="live-go">
       <h3>Go live · TEST MODE</h3>
       ${renderExternalLiveForm()}
+      ${renderLivePlan()}
       <p class="muted">Try the broadcast controls, chat, and gifts on this device. Use shared rooms to test with another account.</p>
       <a class="btn ghost" href="#/test-rooms">Open shared rooms &amp; topics</a>
       <div class="field"><label for="liveTitle">Stream title</label>
@@ -1247,6 +1249,7 @@ function bindGbChallengePop(root) {
 
 export function bindLive(root) {
   bindExternalLiveForm(root);
+  bindLivePlan(root);
   bindRoomShelf(root);
   bindGbChallengePop(root);
   mountLiveDirectorySearch(root);
