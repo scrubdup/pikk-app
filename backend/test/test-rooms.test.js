@@ -56,3 +56,22 @@ it('keeps external broadcasts on supported providers without starting paid strea
   expect(json.posts).toHaveLength(1);
   expect(json.posts[0].url).toBe('https://www.youtube.com/live/abcdefghijk');
 });
+
+it('shares public Facebook, TikTok and X broadcast links across accounts', async () => {
+  const host = await newUser(), viewer = await newUser();
+  const options = url => ({cookie:host.cookie,body:{category:'External Live',kind:'video',title:'Live test',url}});
+  for (const url of [
+    'https://www.facebook.com/watch/?v=1234',
+    'https://fb.watch/abCdef_/',
+    'https://www.tiktok.com/@pikk/live?share=1',
+    'https://twitter.com/i/broadcasts/AbCdE123',
+  ]) expect((await call('POST','/test-rooms/posts',options(url))).status).toBe(201);
+  expect((await call('POST','/test-rooms/posts',options('https://x.com/pikk'))).status).toBe(422);
+  const {json} = await call('GET','/test-rooms?category=External%20Live',{cookie:viewer.cookie});
+  expect(json.posts.filter(post => post.handle === host.handle).map(post => post.url).sort()).toEqual([
+    'https://fb.watch/abCdef_/',
+    'https://www.facebook.com/watch/?v=1234',
+    'https://www.tiktok.com/@pikk/live',
+    'https://x.com/i/broadcasts/AbCdE123',
+  ]);
+});

@@ -742,10 +742,10 @@ const EXTERNAL_LIVE_FEED = '#/test-rooms?category=' + encodeURIComponent(EXTERNA
 function renderExternalLiveForm() {
   return `<section class="card" aria-labelledby="external-live-heading">
     <h3 id="external-live-heading">Share an external livestream</h3>
-    <p>Start your broadcast on YouTube or Twitch, then share the public link in PIKK. Viewers watch on the provider.</p>
+    <p>Start your broadcast on YouTube Live, Twitch, Facebook Live, TikTok LIVE, or X, then share the public link in PIKK. Viewers watch on the provider.</p>
     <form id="external-live-form">
       <div class="field"><label for="external-live-title">Broadcast title</label><input id="external-live-title" name="title" maxlength="100" required></div>
-      <div class="field"><label for="external-live-url">YouTube Live or Twitch channel link</label><input id="external-live-url" name="url" type="url" required maxlength="500"></div>
+      <div class="field"><label for="external-live-url">Public broadcast link</label><input id="external-live-url" name="url" type="url" required maxlength="500"></div>
       <button class="btn primary" type="submit">Share broadcast link</button>
       <p data-external-live-status role="status"></p>
     </form>
@@ -764,7 +764,7 @@ function bindExternalLiveForm(root) {
     const url = externalLiveLink(form.elements.url.value);
     const title = form.elements.title.value.trim();
     if (!url || !title) {
-      status.textContent = 'Enter a title and a public YouTube /live/ link or Twitch channel link.';
+      status.textContent = 'Enter a title and a public broadcast link from a supported provider.';
       return;
     }
     submit.disabled = true;
