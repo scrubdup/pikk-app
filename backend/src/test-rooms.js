@@ -75,7 +75,7 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     }
     const id=crypto.randomUUID();
     await db.prepare('INSERT INTO test_category_posts VALUES(?,?,?,?,?,?,?)').bind(id,category,uid,b.kind,title,link,now).run();
-    return json(201,{id});
+    return json(201,category===EXTERNAL_LIVE_CATEGORY?{id,broadcast_room:true}:{id});
   }
   if(path==='/test-rooms' && method==='POST'){
     if(session.status.muted_until) throw new ApiError(403,'account_muted','Posting unavailable');
