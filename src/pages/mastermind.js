@@ -1,3 +1,4 @@
+import { bindLivePlan, renderLivePlan } from './live-plan.js';
 import { esc, shellPage } from '../ui.js';
 import { asset } from '../asset.js';
 import { apiBase, loadOpsSummary, displayStatus, PANEL_LABELS } from '../mastermind.js';
@@ -72,6 +73,7 @@ export async function bindMastermind(root = document) {
   const base=apiBase(import.meta.env || {});
   const r = await loadOpsSummary(base);
   if(el.isConnected===false)return;
-  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary)+renderPlannedTeam()+'<div id="mastermindAgentControls"></div>' : stateCard(r.state);
+  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary)+renderPlannedTeam()+renderLivePlan()+'<div id="mastermindAgentControls"></div>' : stateCard(r.state);
+  bindLivePlan(el);
   if(r.state==='ok') await bindAgentControls(el.querySelector('#mastermindAgentControls'),base);
 }

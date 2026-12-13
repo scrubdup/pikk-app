@@ -38,6 +38,27 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     const posts=await db.prepare(`SELECT p.id,p.title,p.kind,p.url,p.category,u.handle FROM test_category_posts p JOIN users u ON u.id=p.author WHERE u.banned_at IS NULL AND ${NOT_BLOCKED_SQL('p.author')} AND (?2='' OR p.category=?2) AND (?3='' OR u.handle=?3) ORDER BY p.created DESC LIMIT 100`).bind(uid,category,owner).all();
     return json(200,{rooms:rooms.results,posts:posts.results.filter(post => post.category.toLowerCase() !== EXTERNAL_LIVE_CATEGORY.toLowerCase() || (post.kind === 'video' && externalLiveLink(post.url))),wallet,receipts:receipts.results});
   }
+  const broadcastId = path.match(/^\/test-rooms\/broadcasts\/([a-f0-9-]{36})$/)?.[1];
+  if (broadcastId && method === 'GET') {
+    const broadcast = await db.prepare(`SELECT p.id,p.title,p.url,u.handle,p.author=?1 AS can_edit
+      FROM test_category_posts p JOIN users u ON u.id=p.author
+      WHERE p.id=?2 AND p.category=?3 AND p.kind='video' AND u.banned_at IS NULL AND ${NOT_BLOCKED_SQL('p.author')}`)
+      .bind(uid,broadcastId,EXTERNAL_LIVE_CATEGORY).first();
+    if (!broadcast || !externalLiveLink(broadcast.url)) throw new ApiError(404,'not_found','Broadcast unavailable');
+    return json(200,{broadcast});
+  }
+  if (broadcastId && method === 'PUT') {
+    if (session.status.muted_until) throw new ApiError(403,'account_muted','Posting unavailable');
+    await rateLimit(env,'test-room:post:'+uid,30,3600);
+    const body = await readJson(req);
+    const title = requireString(body,'title',{max:100});
+    const link = externalLiveLink(requireString(body,'url',{max:500}));
+    if (!link) throw new ApiError(422,'invalid_external_broadcast','Use a supported public broadcast link.');
+    const result = await db.prepare("UPDATE test_category_posts SET title=?,url=? WHERE id=? AND author=? AND category=? AND kind='video'")
+      .bind(title,link,broadcastId,uid,EXTERNAL_LIVE_CATEGORY).run();
+    if (!result.meta?.changes) throw new ApiError(404,'not_found','Broadcast unavailable');
+    return json(200,{id:broadcastId});
+  }
   if(path==='/test-rooms/posts' && method==='POST'){
     if(session.status.muted_until) throw new ApiError(403,'account_muted','Posting unavailable');
     await rateLimit(env,'test-room:post:'+uid,30,3600);
@@ -54,7 +75,7 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     }
     const id=crypto.randomUUID();
     await db.prepare('INSERT INTO test_category_posts VALUES(?,?,?,?,?,?,?)').bind(id,category,uid,b.kind,title,link,now).run();
-    return json(201,{id});
+    return json(201,category===EXTERNAL_LIVE_CATEGORY?{id,broadcast_room:true}:{id});
   }
   if(path==='/test-rooms' && method==='POST'){
     if(session.status.muted_until) throw new ApiError(403,'account_muted','Posting unavailable');

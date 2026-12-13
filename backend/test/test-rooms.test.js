@@ -75,3 +75,17 @@ it('shares public Facebook, TikTok and X broadcast links across accounts', async
     'https://x.com/i/broadcasts/AbCdE123',
   ]);
 });
+
+it('keeps the broadcast room link stable when its host changes provider', async () => {
+  const host = await newUser(), viewer = await newUser();
+  const link = (url) => ({category:'External Live',kind:'video',title:'Marathon',url});
+  const start = await call('POST','/test-rooms/posts',{cookie:host.cookie,body:link('https://www.kick.com/Pikk_Test/?source=x')});
+  expect(start.status).toBe(201);
+  const room = '/test-rooms/broadcasts/'+start.json.id;
+  const read = await call('GET',room,{cookie:viewer.cookie});
+  expect(read.json.broadcast).toMatchObject({url:'https://kick.com/pikk_test',can_edit:0});
+  const update = {title:'Marathon',url:'https://twitch.tv/pikk_test'};
+  expect((await call('PUT',room,{cookie:viewer.cookie,body:update})).status).toBe(404);
+  expect((await call('PUT',room,{cookie:host.cookie,body:update})).status).toBe(200);
+  expect((await call('GET',room,{cookie:viewer.cookie})).json.broadcast.url).toBe('https://www.twitch.tv/pikk_test');
+});

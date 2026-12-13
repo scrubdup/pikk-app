@@ -13,6 +13,11 @@ export function externalLiveLink(input) {
         !['directory', 'downloads', 'settings', 'subscriptions', 'inventory', 'dashboard', 'videos', 'wallet', 'drops', 'search'].includes(url.pathname.replaceAll('/', '').toLowerCase())) {
       return 'https://www.twitch.tv/' + url.pathname.replaceAll('/', '').toLowerCase();
     }
+    if (['kick.com', 'www.kick.com'].includes(url.hostname) &&
+        /^\/[a-z0-9_][a-z0-9_-]{1,24}\/?$/i.test(url.pathname) &&
+        !['browse','categories','dashboard','following','search','settings','terms','privacy','login','signup','about','community','help','partners','security','dmca'].includes(url.pathname.replaceAll('/', '').toLowerCase())) {
+      return 'https://kick.com/' + url.pathname.replaceAll('/', '').toLowerCase();
+    }
     const path = url.pathname.replace(/\/$/, '');
     if (['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(url.hostname) &&
         /^\/@[a-z0-9_.]{2,24}\/live$/i.test(path)) {
