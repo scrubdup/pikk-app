@@ -1,3 +1,4 @@
+import { request } from '../api/auth-client.js';
 import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 import {
@@ -735,12 +736,78 @@ function renderLiveDailyGoalCard(live, user) {
     </div>`;
 }
 
+const EXTERNAL_LIVE_CATEGORY = 'External Live';
+const EXTERNAL_LIVE_FEED = '#/test-rooms?category=' + encodeURIComponent(EXTERNAL_LIVE_CATEGORY);
+
+function externalLiveLink(input) {
+  try {
+    const url = new URL(input);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    if (['www.youtube.com', 'youtube.com'].includes(url.hostname) &&
+        /^\/live\/[\w-]{11}\/?$/.test(url.pathname)) {
+      return 'https://www.youtube.com' + url.pathname.replace(/\/$/, '');
+    }
+    if (['www.twitch.tv', 'twitch.tv'].includes(url.hostname) &&
+        /^\/[a-z0-9_]{3,25}\/?$/i.test(url.pathname) &&
+        !['directory', 'downloads', 'settings', 'subscriptions', 'inventory', 'dashboard', 'videos', 'wallet', 'drops', 'search'].includes(url.pathname.replaceAll('/', '').toLowerCase())) {
+      return 'https://www.twitch.tv/' + url.pathname.replaceAll('/', '').toLowerCase();
+    }
+  } catch { /* Invalid link. */ }
+  return null;
+}
+
+function renderExternalLiveForm() {
+  return `<section class="card" aria-labelledby="external-live-heading">
+    <h3 id="external-live-heading">Share an external livestream</h3>
+    <p>Start your broadcast on YouTube or Twitch, then share the public link in PIKK. Viewers watch on the provider.</p>
+    <form id="external-live-form">
+      <div class="field"><label for="external-live-title">Broadcast title</label><input id="external-live-title" name="title" maxlength="100" required></div>
+      <div class="field"><label for="external-live-url">YouTube Live or Twitch channel link</label><input id="external-live-url" name="url" type="url" required maxlength="500"></div>
+      <button class="btn primary" type="submit">Share broadcast link</button>
+      <p data-external-live-status role="status"></p>
+    </form>
+    <a class="btn ghost" href="${EXTERNAL_LIVE_FEED}">Browse shared broadcasts</a>
+  </section>`;
+}
+
+function bindExternalLiveForm(root) {
+  const form = root.querySelector('#external-live-form');
+  if (!form) return;
+  const status = form.querySelector('[data-external-live-status]');
+  const submit = form.querySelector('button');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const url = externalLiveLink(form.elements.url.value);
+    const title = form.elements.title.value.trim();
+    if (!url || !title) {
+      status.textContent = 'Enter a title and a public YouTube /live/ link or Twitch channel link.';
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = 'Sharing…';
+    try {
+      await request('/test-rooms/posts', {
+        method: 'POST',
+        body: { category: EXTERNAL_LIVE_CATEGORY, kind: 'video', title, url },
+      });
+      if (form.isConnected) navigate(EXTERNAL_LIVE_FEED);
+    } catch (error) {
+      status.textContent = error.code === 'email_unverified'
+        ? 'Verify your PIKK email before sharing a broadcast.'
+        : error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
 function renderGoLiveForm(user) {
   if (!user) {
     return `
       <div class="card" id="live-go">
         <h3>Go live</h3>
-        <p class="muted">Sign in to open shared rooms or try the broadcast simulator.</p>
+        <p class="muted">Sign in to share an external broadcast, open shared rooms, or try the broadcast simulator.</p>
         <a class="btn primary" href="#/profile">Sign in</a>
         <p class="chip" style="margin-top:10px">TEST MODE</p>
       </div>`;
@@ -748,6 +815,7 @@ function renderGoLiveForm(user) {
   return `
     <div class="card" id="live-go">
       <h3>Go live · TEST MODE</h3>
+      ${renderExternalLiveForm()}
       <p class="muted">Try the broadcast controls, chat, and gifts on this device. Use shared rooms to test with another account.</p>
       <a class="btn ghost" href="#/test-rooms">Open shared rooms &amp; topics</a>
       <div class="field"><label for="liveTitle">Stream title</label>
@@ -1195,6 +1263,7 @@ function bindGbChallengePop(root) {
 }
 
 export function bindLive(root) {
+  bindExternalLiveForm(root);
   bindRoomShelf(root);
   bindGbChallengePop(root);
   mountLiveDirectorySearch(root);
