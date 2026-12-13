@@ -7,9 +7,12 @@ import pkg from '../package.json';
 const strip = (s) => s.replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str ?? '');
 
 describe('deploy config', () => {
-  it('declares no top-level r2_buckets (R2 not provisioned/approved)', () => {
+  it('binds only the approved PIKK media and backup buckets', () => {
     const c = JSON.parse(strip(cfg).replace(/,(\s*[}\]])/g, '$1'));
-    expect(c.r2_buckets).toBeUndefined();
+    expect(c.r2_buckets).toEqual([
+      { binding: 'MEDIA', bucket_name: 'pikk-vault' },
+      { binding: 'MEDIA_BACKUP', bucket_name: 'pikk-vault-backup' },
+    ]);
     expect(c.d1_databases?.[0]?.binding).toBe('DB');
   });
   it('has no build block and no script that auto-applies remote migrations', () => {
