@@ -774,7 +774,7 @@ function bindExternalLiveForm(root) {
         method: 'POST',
         body: { category: EXTERNAL_LIVE_CATEGORY, kind: 'video', title, url },
       });
-      if (form.isConnected) navigate(saved.id ? '#/test-rooms?broadcast='+encodeURIComponent(saved.id) : EXTERNAL_LIVE_FEED);
+      if (form.isConnected) navigate(saved.broadcast_room && saved.id ? '#/test-rooms?broadcast='+encodeURIComponent(saved.id) : EXTERNAL_LIVE_FEED);
     } catch (error) {
       status.textContent = error.code === 'email_unverified'
         ? 'Verify your PIKK email before sharing a broadcast.'
