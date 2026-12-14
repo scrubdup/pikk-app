@@ -89,3 +89,31 @@ it('keeps the broadcast room link stable when its host changes provider', async 
   expect((await call('PUT',room,{cookie:host.cookie,body:update})).status).toBe(200);
   expect((await call('GET',room,{cookie:viewer.cookie})).json.broadcast.url).toBe('https://www.twitch.tv/pikk_test');
 });
+
+it('connects a followed creator to broadcast activity, Lounge, music and merch across accounts', async () => {
+  const creator = await newUser(), fan = await newUser(), other = await newUser();
+  const send = (user, method, path, body) => call(method, path, {cookie:user.cookie, body});
+  expect((await send(fan,'POST','/follows',{handle:creator.handle})).status).toBe(200);
+  const music = {category:'Music',kind:'post',title:'New song',url:'https://example.org/song'};
+  const merch = {category:'Merch',kind:'post',title:'Tour hoodie',url:'https://example.org/hoodie'};
+  const live = {category:'External Live',kind:'video',title:'Listening party',url:'https://twitch.tv/pikk_test'};
+  for (const post of [music,merch]) {
+    expect((await send(creator,'POST','/test-rooms/posts',post)).status).toBe(201);
+  }
+  const broadcast = await send(creator,'POST','/test-rooms/posts',live);
+  expect(broadcast.status).toBe(201);
+  const lounge = await send(creator,'POST','/test-rooms',{category:'Lounge',kind:'room',title:'Creator Lounge',price:0});
+  expect(lounge.status).toBe(201);
+  const path = '/test-rooms/followed-broadcasts';
+  const {json: {alerts}} = await send(fan,'GET',path);
+  expect(alerts).toEqual([expect.objectContaining({id:broadcast.json.id,title:live.title})]);
+  expect((await send(other,'GET',path)).json.alerts).toEqual([]);
+  expect((await send(fan,'GET','/test-rooms/broadcasts/'+alerts[0].id)).json.broadcast.title).toBe(live.title);
+  expect((await send(fan,'GET','/test-rooms/'+lounge.json.id)).json.admitted).toBe(true);
+  const profile = (await send(fan,'GET','/test-rooms?owner='+creator.handle)).json;
+  expect((await send(fan,'GET','/test-rooms?q=hoodie')).json.posts.map(post => post.title)).toEqual(['Tour hoodie']);
+  expect(profile.posts).toEqual(expect.arrayContaining([
+    expect.objectContaining({category:'Music',url:music.url}),
+    expect.objectContaining({category:'Merch',url:merch.url}),
+  ]));
+});

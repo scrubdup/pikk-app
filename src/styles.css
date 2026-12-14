@@ -3916,7 +3916,7 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: min(100%, 620px);
+  width: min(100%, 820px);
   padding: 12px 16px;
   color: inherit;
   text-decoration: none;
@@ -3938,7 +3938,7 @@ input:focus, select:focus, textarea:focus {
   color: #fff;
   font-size: 20px;
 }
-.pikk-ai-workspace { max-width: 860px; margin-inline: auto; }
+.pikk-ai-workspace { width: 100%; max-width: 1120px; margin-inline: auto; }
 .pikk-ai-toolbar, .pikk-ai-composer-bar {
   display: flex;
   align-items: center;
@@ -3946,10 +3946,10 @@ input:focus, select:focus, textarea:focus {
   gap: 8px;
   flex-wrap: wrap;
 }
-.pikk-ai-welcome { text-align: center; padding: clamp(20px, 6vw, 64px) 8px 24px; }
+.pikk-ai-welcome { text-align: center; padding: clamp(32px, 8vw, 92px) 8px 32px; }
 .pikk-ai-welcome h2 { font-size: clamp(22px, 5vw, 34px); }
 .pikk-ai-starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.pikk-ai-conversation { max-height: 54vh; overflow: auto; }
+.pikk-ai-conversation { max-height: 65vh; overflow: auto; }
 .pikk-ai-message {
   max-width: 90%;
   padding: 12px;
@@ -3959,12 +3959,12 @@ input:focus, select:focus, textarea:focus {
 }
 .pikk-ai-message[data-role="user"] { margin-inline-start: auto; border-color: var(--pikk-red); }
 .pikk-ai-composer { padding: 10px; border: 1px solid var(--pikk-blue); }
-.pikk-ai-composer textarea { width: 100%; resize: vertical; }
+.pikk-ai-composer textarea { width: 100%; min-height: 112px; resize: vertical; }
 .pikk-ai-composer-bar { justify-content: flex-start; }
 .pikk-ai-composer-bar button { margin-inline-start: auto; }
 .pikk-ai-attachment { max-width: 100%; min-width: 0; }
 .pikk-ai-attachment input { display: block; max-width: 100%; }
-.pikk-ai-resources { max-width: 860px; margin-inline: auto; }
+.pikk-ai-resources { max-width: 1120px; margin-inline: auto; }
 .pikk-explore-rail {
   display: flex; align-items: center; gap: 9px;
   position: sticky; top: calc(var(--top-h) + var(--sp-h)); z-index: 43;
