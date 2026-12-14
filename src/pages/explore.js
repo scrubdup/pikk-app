@@ -1,3 +1,6 @@
+import { isPikkApiConfigured, request } from '../api/auth-client.js';
+import { currentAuthGeneration, isAuthGenerationCurrent } from '../auth/readiness.js';
+import { feed as renderSharedSearchResults } from './test-rooms.js';
 import {roomShelf,bindRoomShelf} from './test-rooms.js';
 import {renderArtistShelf,bindArtistShelf} from '../official-discovery.js';
 import {sectionGroups} from '../nav-sections.js';
@@ -337,10 +340,14 @@ export function renderExplore() {
         <button class="btn ghost" type="button" id="exploreClear">Clear</button>
       </div>
       <p class="muted" id="exploreSearchStatus" role="status" aria-live="polite" aria-atomic="true" style="margin:8px 0 0;font-size:12px">Ready to search PIKK.</p>
-      <p class="muted" style="margin:10px 0 0;font-size:12px">City/state filters search only explicitly opted-in public location tags. Your own profile needs both location and Explore discoverability enabled. Demo data may have none. No GPS, precise addresses, real-time presence or backend.</p>
+      <p class="muted" style="margin:10px 0 0;font-size:12px">City/state filters search only explicitly opted-in public location tags. Your own profile needs both location and Explore discoverability enabled. Demo data may have none. Location filters apply only to the location-tagged results.</p>
     </div>
     <div class="shop-chips" style="margin:0 0 12px" role="tablist" aria-label="Explore sections">${tabBtns}</div>
     <div id="explorePanel" role="tabpanel" aria-labelledby="explore-tab-${tab}">${panel}</div>
+    <section class="card" id="exploreSharedSearch" hidden aria-label="Shared PIKK search results">
+      <h3>Rooms, broadcasts, music &amp; merch</h3>
+      <div class="grid-2" data-shared-search-results aria-live="polite"></div>
+    </section>
     ${renderArtistShelf('explore')}
     ${roomShelf()}
       ${renderExploreDirectory()}
@@ -403,11 +410,31 @@ export function bindExplore(root) {
   const cityInput = root.querySelector('#exploreCity');
   const stateInput = root.querySelector('#exploreState');
 
-  const doSearch = () => runSearch(root, input?.value || '');
+  const shared = root.querySelector('#exploreSharedSearch');
+  let searchVersion = 0;
+  const doSearch = () => {
+    const query = (input?.value || '').trim();
+    runSearch(root, query);
+    const version = ++searchVersion;
+    if (!shared) return;
+    shared.hidden = true;
+    if (query.length < 2 || cityInput?.value.trim() || stateInput?.value.trim() ||
+        !isPikkApiConfigured() || getState().user?.authSource !== 'backend') return;
+    const generation = currentAuthGeneration();
+    const results = shared.querySelector('[data-shared-search-results]');
+    shared.hidden = false;
+    results.textContent = 'Searching shared content…';
+    const current = () => shared.isConnected && version === searchVersion && isAuthGenerationCurrent(generation);
+    request('/test-rooms?' + new URLSearchParams({q: query.slice(0, 100)}))
+      .then(data => { if (current()) results.innerHTML = renderSharedSearchResults(data); })
+      .catch(() => { if (current()) results.textContent = 'Shared results are unavailable.'; });
+  };
 
   go?.addEventListener('click', doSearch);
   function clearSearch() {
     clearTimeout(debounce);
+    searchVersion++;
+    if (shared) shared.hidden = true;
     if (input) input.value = '';
     if (cityInput) cityInput.value = '';
     if (stateInput) stateInput.value = '';
