@@ -673,12 +673,12 @@ export function renderHome() {
 
   const body = `
     ${appGoalCard}
-    <section class="card" aria-label="PIKK AI Super Assistant" style="border:1px solid #42649b;background:#121827;padding:16px">
-      <h2 style="color:inherit">✦ PIKK AI Super Assistant</h2>
+    <section class="card" aria-label="PIKK AI Super Assistant" style="border:1px solid #42649b;background:#121827;padding:clamp(8px,2vw,16px);margin-block:6px">
+      <h2 style="color:inherit;font-size:clamp(16px,3vw,22px);margin:0 0 6px">✦ PIKK AI Super Assistant</h2>
       <form id="homeAiComposer">
-        <textarea name="prompt" aria-label="Ask PIKK Anything" placeholder="Ask PIKK Anything…" rows="4" maxlength="2000" required style="width:100%;box-sizing:border-box;min-height:96px"></textarea>
-        <div class="row wrap"><label>📎 Attach text <input type="file" name="attachment" accept=".txt,.md,.csv,.json,.log"></label><button class="btn primary" type="submit">Send ↑</button><a class="btn ghost" href="#/ai-hub">Full assistant</a></div>
-        <p class="muted">Ask · Create · Discover · Analyze</p><p role="status" data-home-ai-status></p><div data-home-ai-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+        <textarea name="prompt" aria-label="Ask PIKK Anything" placeholder="Ask PIKK Anything…" rows="1" maxlength="2000" required style="width:100%;box-sizing:border-box;min-height:44px;resize:vertical"></textarea>
+        <div class="row wrap"><label class="btn ghost" style="position:relative;overflow:hidden;min-height:44px">📎 Attach<input aria-label="Attach text file" type="file" name="attachment" accept=".txt,.md,.csv,.json,.log" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer"></label><button class="btn primary" type="submit">Send ↑</button><a class="btn ghost" href="#/ai-hub">Full assistant</a></div>
+        <p class="muted" style="margin:4px 0;font-size:12px">Ask · Create · Discover · Analyze</p><p role="status" data-home-ai-status style="margin:0"></p><div data-home-ai-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
       </form>
     </section>
     ${visualFeed}
