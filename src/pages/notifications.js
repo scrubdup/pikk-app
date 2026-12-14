@@ -1,5 +1,7 @@
+import { isPikkApiConfigured, request } from '../api/auth-client.js';
+import { currentAuthGeneration, isAuthGenerationCurrent } from '../auth/readiness.js';
 import { getState, setNotifPrefs } from '../store.js';
-import { shellPage, toast } from '../ui.js';
+import { esc, shellPage, toast } from '../ui.js';
 
 // These four settings already exist in the browser-local PIKK demo store.
 // This screen does not imply that push delivery or subscriber events are live.
@@ -37,7 +39,7 @@ export function renderNotifications() {
           <p>Fine-tune the alerts you want while PIKK grows. Your current settings stay on this device.</p>
           <div class="pikk-notif-hero-actions">
             <a class="btn" href="#/live">Explore Live</a>
-            <a class="btn ghost" href="#/messages">Open Messages</a>
+            <a class="btn ghost" href="#/messages">Open Messages</a><a class="btn ghost" href="#/support?s=tickets">Support tickets</a>
           </div>
         </div>
         <div class="pikk-notif-hero-art" aria-hidden="true">
@@ -46,6 +48,7 @@ export function renderNotifications() {
           <span class="pikk-notif-art-label">PIKK ALERTS</span>
         </div>
       </header>
+      <section class="card"><h3>Broadcasts from creators you follow</h3><p class="muted">Newly shared broadcasts appear here. Check the provider for current live status.</p><div data-followed-broadcasts aria-live="polite"></div></section>
       <div class="pikk-notif-summary" aria-label="Notification settings overview">
         <div><span>Preference controls</span><strong>04</strong></div>
         <div><span>Currently enabled</span><strong id="pikkNotifEnabled">${enabled} of 4</strong></div>
@@ -80,6 +83,18 @@ export function renderNotifications() {
 export function bindNotifications(root) {
   const panel = root.querySelector('#notifPrefs');
   if (!panel) return;
+  const activity = panel.querySelector('[data-followed-broadcasts]');
+  if (activity && isPikkApiConfigured() && getState().user?.authSource === 'backend') {
+    const generation = currentAuthGeneration();
+    request('/test-rooms/followed-broadcasts').then(({ alerts }) => {
+      if (!activity.isConnected || !isAuthGenerationCurrent(generation)) return;
+      activity.innerHTML = alerts.map(alert => `<p><a href="#/test-rooms?broadcast=${encodeURIComponent(alert.id)}">${esc(alert.title)}</a> · @${esc(alert.handle)}</p>`).join('') || 'No new broadcasts.';
+    }).catch(() => {
+      if (activity.isConnected && isAuthGenerationCurrent(generation)) activity.textContent = 'Broadcast activity is unavailable.';
+    });
+  } else if (activity) {
+    activity.innerHTML = '<a href="#/profile">Sign in</a> to see broadcasts from creators you follow.';
+  }
   // These controls only update local demo preferences, never real push delivery.
   const setAlertPreferences = (enabled) => {
     const alertKeys = ['releases', 'lives', 'messages'];
