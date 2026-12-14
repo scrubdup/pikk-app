@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('visual evolution preserves approved navigation, home order and link destinations',()=>{
  const home=read('src/pages/home.js'), explore=read('src/pages/explore.js'), css=read('src/pikk-visual-evolution.css'), main=read('src/main.js');
- assert.match(home,/\$\{appGoalCard\}\s+\$\{visualFeed\}\s+\$\{stageBlock\}/);
+ assert.match(home,/\$\{appGoalCard\}\s+\$\{visualFeed\}/);
+ assert.match(home,/id="pikkHomeStoryRail"[\s\S]*?aria-label="PIKK AI Super Assistant"[\s\S]*?id="homeMorningBriefing"[\s\S]*?What's Hot[\s\S]*?id="homeTodayEngagement"[\s\S]*?<h2>What You Need<\/h2>/);
+ assert.match(home,/\$\{visualFeed\}\s+\$\{stageBlock\}/);
  for (const link of ['#/interests','#/posts?tab=artists','#/live','#/explore']) assert.ok(home.includes('href="'+link+'"'));
  assert.match(home,/\['Girl Talk','Women’s lifestyle/);
  assert.match(explore,/pikk-search-intro/);
