@@ -5,12 +5,14 @@ const rd = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const home = rd('pages/home.js'), main = rd('main.js'), mu = rd('home-matchup.js'), css = rd('pikk-pages.css');
 const body = home.slice(home.indexOf('const body = `'), home.indexOf("return shellPage('Home'"));
 const { renderHomeMatchUp, MATCHUP_SECONDS } = await import('../src/home-matchup.js');
-const { renderHomeShowcase, SHOWCASE_ORDER, HOME_MORE } = await import('../src/home-showcase.js');
+const { renderHomeShowcase, renderHomePosts, SHOWCASE_ORDER, HOME_MORE } = await import('../src/home-showcase.js');
 
 test('t383u: lower Posts/Shorts/Videos slideshow removed; upper showcase kept', () => {
   assert.ok(!body.includes('renderHomeMediaSlideshow()'));
   assert.ok(body.includes('${renderHomeShowcase('));
-  assert.ok(SHOWCASE_ORDER.includes('posts') && SHOWCASE_ORDER.includes('videos'));
+  assert.ok(!SHOWCASE_ORDER.includes('posts') && SHOWCASE_ORDER.includes('videos'));
+  assert.ok(body.includes('${renderHomePosts()}'));
+  assert.match(renderHomePosts(), /id="hs-posts"/);
 });
 test('t383u: PIKK Match Up has every element, TEST MODE, 18+', () => {
   const h = renderHomeMatchUp();
