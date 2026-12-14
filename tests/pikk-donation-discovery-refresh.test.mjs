@@ -8,7 +8,7 @@ test('community donations only display progress when a target is configured',()=
  assert.match(store,/goalConfigured: true/);
  assert.match(home,/configured \? `<span class="home-goal-slim-bar"/);
  assert.match(home,/No community target is set/);
- assert.match(home,/Girl Talk','Women’s lifestyle/);
+ assert.match(home,/Girl Talk','#\/girl-talk/); assert.doesNotMatch(home,/<h2>What You Need<\/h2>/);
 });
 test('Explore uses canonical navigation and shows actual media links',()=>{
  const source=read('src/pages/explore.js');
