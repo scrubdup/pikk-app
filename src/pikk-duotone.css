@@ -70,7 +70,7 @@ html body .home-goal-slim { border: 1.5px solid transparent !important; backgrou
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico { border: 3px solid transparent !important; background: radial-gradient(circle at 50% 40%, #1d4fd6, #0a2a8a 70%) padding-box, conic-gradient(from 0deg, #2f6bff, #c0c6cf 25%, #ff3137 50%, #c0c6cf 75%, #2f6bff) border-box !important; box-shadow: 0 0 12px rgba(47, 107, 255, .55), 0 0 10px rgba(255, 49, 55, .45) !important; }
 
 /* Owner-approved larger navigation glyphs; retain seven tabs and existing colors. */
-html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg { width: clamp(23px, 6vw, 28px); height: clamp(23px, 6vw, 28px); }
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg { width: clamp(28px, 7.5vw, 34px); height: clamp(28px, 7.5vw, 34px); max-width: 100%; max-height: 100%; }
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico svg { width: 30px; height: 30px; }
 html body .top#topBar :is(.pill, .icon-btn, .header-notifications, .header-msg) svg { width: 25px; height: 25px; max-width: 85%; max-height: 85%; }
 
