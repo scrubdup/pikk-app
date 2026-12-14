@@ -689,6 +689,30 @@ export function renderHome() {
     <section class="card home-discovery-strip" aria-label="What You Need"><p class="kicker">Daily inspiration, news and conversations</p><div class="pikk-section-heading"><h2>What You Need</h2><a class="btn ghost" href="#/directory">View more →</a></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px">
       ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate'],['Politics','News & debate','#/topics?topic=politics'],['History','Learn & discuss','#/topics?topic=history'],['Cooking','Recipes','#/topics?topic=cooking'],['Fitness','Wellness','#/topics?topic=fitness'],['Gaming','Fan discussions','#/topics?topic=gaming'],['Anime','Fan discussions','#/topics?topic=anime'],['Business','Opportunities','#/topics?topic=opportunities'],['Lifestyle','Home & style','#/topics?topic=home-and-lifestyle']].map(([name,desc,href])=>`<a class="preview-card" href="${href}" style="min-width:0;padding:10px;min-height:64px;overflow-wrap:anywhere"><strong style="font-size:13px">${esc(name)}</strong><span class="muted" style="font-size:11px;line-height:1.2">${esc(desc)}</span></a>`).join('')}
     </div>${renderHomeDaily()}<p class="muted">Community discussions</p></section>
+    <section class="home-arcade card" id="homeArcade" aria-label="PIKK Games featured slideshow">
+      <div class="home-arcade-top">
+        <div><p class="kicker">Discover the arcade</p><h2>PIKK Games</h2></div>
+        <a href="#/games" class="btn ghost">All games →</a>
+      </div>
+      <div class="home-arcade-stage" aria-live="off">
+        ${PIKK_GAMES.filter(game => game.name !== 'Block Wars').map((game, index) => `<article class="home-arcade-slide pikk-game-${esc(game.theme)}" data-game-slide="${index}" ${index ? 'hidden' : ''}>
+          <div class="home-arcade-image">${game.artwork ? `<img src="${esc(arcadeArtSrc(game))}" alt="" loading="lazy" decoding="async" />` : `<span class="home-arcade-symbol" aria-hidden="true">${game.icon}</span>`}</div>
+          <div class="home-arcade-info">
+            <span class="chip">GAME ${index+1} OF ${PIKK_GAMES.filter(game => game.name !== 'Block Wars').length} · COMING SOON</span>
+            <h3>${esc(game.name)}</h3>
+            <p>${esc(game.description)}</p>
+            <small>${esc(game.players)} ${game.players==='1'?'Player':'Players'} · Preview only</small>
+            <a class="btn primary" href="${esc(game.href || '#/games')}">View in Arcade</a>
+          </div>
+        </article>`).join('')}
+      </div>
+      <div class="home-arcade-controls">
+        <button type="button" class="btn ghost" data-arcade-prev aria-label="Previous game">‹</button>
+        <span id="homeArcadePosition" aria-live="polite">1 / ${PIKK_GAMES.filter(game => game.name !== 'Block Wars').length}</span>
+        <button type="button" class="btn ghost" data-arcade-next aria-label="Next game">›</button>
+      </div>
+      <p class="muted" style="font-size:11px;margin:8px 0 0">Concept previews · Games are not playable yet</p>
+    </section>
     ${renderHomeShowcase(`    ${renderHomeCommunityHub()}
     ${roomShelf()}
 
@@ -722,30 +746,7 @@ export function renderHome() {
     </section>
     ${sellPromo}
 
-    <section class="home-arcade card" id="homeArcade" aria-label="PIKK Games featured slideshow">
-      <div class="home-arcade-top">
-        <div><p class="kicker">Discover the arcade</p><h2>15 GAMES. ONE PIKK.</h2></div>
-        <a href="#/games" class="btn ghost">All games →</a>
-      </div>
-      <div class="home-arcade-stage" aria-live="off">
-        ${PIKK_GAMES.map((game, index) => `<article class="home-arcade-slide pikk-game-${esc(game.theme)}" data-game-slide="${index}" ${index ? 'hidden' : ''}>
-          <div class="home-arcade-image">${game.artwork ? `<img src="${esc(arcadeArtSrc(game))}" alt="" loading="lazy" decoding="async" />` : `<span class="home-arcade-symbol" aria-hidden="true">${game.icon}</span>`}</div>
-          <div class="home-arcade-info">
-            <span class="chip">GAME ${index+1} OF 15 · COMING SOON</span>
-            <h3>${esc(game.name)}</h3>
-            <p>${esc(game.description)}</p>
-            <small>${esc(game.players)} ${game.players==='1'?'Player':'Players'} · Preview only</small>
-            <a class="btn primary" href="${esc(game.href || '#/games')}">View in Arcade</a>
-          </div>
-        </article>`).join('')}
-      </div>
-      <div class="home-arcade-controls">
-        <button type="button" class="btn ghost" data-arcade-prev aria-label="Previous game">‹</button>
-        <span id="homeArcadePosition" aria-live="polite">1 / 15</span>
-        <button type="button" class="btn ghost" data-arcade-next aria-label="Next game">›</button>
-      </div>
-      <p class="muted" style="font-size:11px;margin:8px 0 0">Concept previews · Games are not playable yet</p>
-    </section>
+
 
 
 
