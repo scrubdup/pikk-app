@@ -1,3 +1,4 @@
+import { request as homeAiRequest } from '../api/auth-client.js';
 import { publisherSection, bindPublisherFeed } from '../home-publisher-feed.js';
 import { roomShelf, bindRoomShelf } from './test-rooms.js';
 import {renderOfficialDiscovery} from '../official-discovery.js';
@@ -668,6 +669,19 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
+    <section class="card" aria-label="PIKK AI Super Assistant" style="border:1px solid #42649b;background:#121827;padding:16px">
+      <h2 style="color:#8bb7ff">✦ PIKK AI Super Assistant</h2>
+      <form id="homeAiComposer">
+        <textarea name="prompt" aria-label="Ask PIKK Anything" placeholder="Ask PIKK Anything…" rows="5" maxlength="2000" required style="width:100%;box-sizing:border-box;min-height:120px"></textarea>
+        <div class="row wrap"><label>📎 Attach text <input type="file" name="attachment" accept=".txt,.md,.csv,.json,.log"></label><button class="btn primary" type="submit">Send ↑</button><a class="btn ghost" href="#/ai-hub">Full assistant</a></div>
+        <p class="muted">Ask · Create · Discover · Analyze</p><p role="status" data-home-ai-status></p><div data-home-ai-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+      </form>
+    </section>
+    <section class="card"><h2>What's Hot 🔥</h2><div class="grid-2">
+      <a class="btn ghost" style="min-height:76px" href="#/viral-live">🔥 Viral Now</a><a class="btn ghost" style="min-height:76px" href="#/talk?topic=news">Breaking News</a><a class="btn ghost" style="min-height:76px" href="#/music">♫ New Music</a><a class="btn ghost" style="min-height:76px" href="#/talk">Trending Talks</a>
+    </div></section>
+    <section class="card"><h2>PIKK Entertainment</h2><div class="grid-2"><a class="btn ghost" href="#/openmic">Got Talent</a><a class="btn ghost" href="#/roast-arena">Unfiltered</a><a class="btn ghost" href="#/videos">Originals · Videos</a><a class="btn ghost" href="#/topics?topic=home-and-lifestyle">Lifestyle</a></div></section>
+
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><div class="pikk-section-heading"><h2>What's happening</h2><a class="btn ghost" href="#/directory">View more →</a></div><div class="grid-2">
       ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions</p></section>
@@ -756,6 +770,28 @@ export function renderHome() {
 }
 
 export function bindHome(root) {
+  const ai = root.querySelector('#homeAiComposer');
+  ai?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = ai.querySelector('button[type="submit"]');
+    const status = ai.querySelector('[data-home-ai-status]');
+    const answer = ai.querySelector('[data-home-ai-answer]');
+    if (button.disabled) return;
+    const prompt = ai.elements.prompt.value.trim();
+    if (!prompt) return;
+    button.disabled = true;
+    status.textContent = 'Thinking…';
+    try {
+      const file = ai.elements.attachment.files[0];
+      if (file && (file.size > 3072 || !/\.(txt|md|csv|json|log)$/i.test(file.name))) throw new Error('Choose a supported text file up to 3 KB.');
+      const data = await homeAiRequest('/pikk-ai/chat', {method:'POST',body:{prompt,mode:'general',attachment:file ? await file.text() : undefined}});
+      if (typeof data?.response !== 'string') throw new Error('No answer returned.');
+      answer.textContent = data.response;
+      status.textContent = 'Answer ready.';
+    } catch (error) { status.textContent = error.message || 'Assistant unavailable.'; }
+    finally { button.disabled = false; }
+  });
+
   bindPublisherFeed(root);
   bindRoomShelf(root);
   const rail = root.querySelector('#pikkHomeStoryRail');
