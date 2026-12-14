@@ -86,3 +86,10 @@ html body :is(#hs-music,#hs-posts,#hs-videos) .pikk-hs-card :is(strong,small) {w
 html body #pikkHomeStoryRail {gap:12px;}
 html body #pikkHomeStoryRail > * {min-width:88px;}
 html body #pikkHomeStoryRail img {width:72px;height:72px;object-fit:cover;}
+
+/* Larger Home Live and Connect discovery cards. */
+html body :is(#hs-live,#hs-connect) .pikk-hs-card {flex:0 0 clamp(180px,48vw,260px);min-width:0;min-height:150px;padding:14px;box-sizing:border-box;}
+html body :is(#hs-live,#hs-connect) .pikk-hs-media {height:auto;min-height:86px;aspect-ratio:16/9;}
+html body :is(#hs-live,#hs-connect) .hs-ph {font-size:clamp(30px,8vw,46px);}
+html body :is(#hs-live,#hs-connect) .pikk-hs-card :is(strong,small) {display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-line-clamp:unset;max-height:none;line-height:1.4;}
+html body :is(#hs-live,#hs-connect) .pikk-hs-card strong {font-size:16px;}
