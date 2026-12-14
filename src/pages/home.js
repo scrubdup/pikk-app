@@ -767,7 +767,7 @@ export function renderHome() {
   /* t227u / reject fix: never pass badge / badgeHtml / badgeHref — HOME title stays clean */
   return shellPage('Home', body, {
     lead: 'Discover music, videos, communities, culture, games, shopping and creator tools — all in one PIKK. Features in development are marked TEST MODE or Planned.',
-  });
+  }).replace('<header class="page-head">', '<header class="page-head" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0">');
 }
 
 export function bindHome(root) {
