@@ -1,3 +1,4 @@
+import { favorites } from '../circle-store.js';
 import { postsApi } from '../api/posts-client.js';
 import { request as homeAiRequest } from '../api/auth-client.js';
 import { publisherSection, bindPublisherFeed } from '../home-publisher-feed.js';
@@ -786,13 +787,17 @@ export function bindHome(root) {
     } catch { /* Default to What You Missed. */ }
     const personal = briefing.querySelector('[data-personal-catchup]');
     if (personal && getState().user?.id) {
+      const preferenceKey = 'pikk.catchup.hidden.v1.' + getState().user.id;
+      let hidden = new Set();
+      try { hidden = new Set(JSON.parse(localStorage.getItem(preferenceKey)||'[]')); } catch {}
+      const favoriteHandles = new Set(favorites.list());
       personal.textContent = 'Loading your updates…';
       Promise.allSettled([postsApi.following(), postsApi.myInterestFeed(), postsApi.discover()]).then(results => {
         if (!personal.isConnected) return;
         const seen = new Set(); const ranked = [];
         results.forEach((result, tier) => { if (result.status !== 'fulfilled') return; for (const post of (result.value?.posts || [])) {
-          if (!post.id || seen.has(post.id) || !(Date.parse(post.created_at) > since)) continue;
-          seen.add(post.id); ranked.push({post,tier});
+          if (!post.id || seen.has(post.id) || hidden.has('post:'+post.id) || (post.topic && hidden.has('topic:'+post.topic)) || !(Date.parse(post.created_at) > since)) continue;
+          seen.add(post.id); ranked.push({post,tier:favoriteHandles.has(String(post.author||'').replace(/^@/,'').toLowerCase()) ? -1 : tier});
         }});
         ranked.sort((a,b)=>a.tier-b.tier || Date.parse(b.post.created_at)-Date.parse(a.post.created_at));
         personal.replaceChildren();
@@ -801,8 +806,12 @@ export function bindHome(root) {
           const link=document.createElement('a'); link.className='preview-card'; link.style.display='block'; link.href='#/posts?focus='+encodeURIComponent(post.id);
           const name=document.createElement('strong'); name.textContent='@'+(post.author||'creator');
           const detail=document.createElement('p'); detail.textContent=String(post.body||'New post').slice(0,180);
-          const reason=document.createElement('small'); reason.textContent=['Following','Your interests','Discover'][tier];
-          link.append(name,detail,reason); personal.append(link);
+          const reason=document.createElement('small'); reason.textContent=tier===-1?'Favorite person':['Following','Your interests','Discover'][tier];
+          link.append(name,detail,reason);
+          const item=document.createElement('article'); item.append(link);
+          const dismiss=document.createElement('button'); dismiss.type='button'; dismiss.className='btn ghost'; dismiss.textContent='Not interested';
+          dismiss.addEventListener('click',()=>{hidden.add('post:'+post.id); if(post.topic && tier>=1) hidden.add('topic:'+post.topic); try {localStorage.setItem(preferenceKey,JSON.stringify([...hidden].slice(-1000)));} catch {} item.remove();});
+          item.append(dismiss); personal.append(item);
         }
         if (!ranked.length) personal.append(results.every(r=>r.status==='rejected')?'Personal updates unavailable.':'No new matching posts found since your last visit.');
       });
