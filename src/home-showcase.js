@@ -15,7 +15,7 @@ const section = (id, title, seeAll, kicker, body, note = '') => `
   </section>`;
 const card = (href, media, title, sub, cls = '', badge = '') => `<a class="pikk-hs-card ${cls}" role="listitem" href="${href}"><span class="pikk-hs-media">${media}${badge ? `<span class="pikk-hs-badge">${esc(badge)}</span>` : ''}</span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`;
 
-export const SHOWCASE_ORDER = ['live', 'connect', 'posts', 'videos', 'music', 'dating', 'matchup', 'contest', 'battles', 'more'];
+export const SHOWCASE_ORDER = ['live', 'connect', 'videos', 'music', 'dating', 'matchup', 'contest', 'battles', 'more'];
 export const SHOWCASE_SEE_ALL = Object.freeze({ music: '#/music', posts: '#/posts', videos: '#/videos', live: '#/live', connect: '#/connect', dating: '#/dating', games: '#/games', battles: '#/giftbattles', contest: '#/contest/twerk', shop: '#/shop' });
 
 // t384u — compact cards for every feature that had no Home spot yet.
@@ -57,11 +57,17 @@ export function renderHomeShop() {
   return section('shop', 'Shop', SHOWCASE_SEE_ALL.shop, 'Featured products & stores', shop).replace('class="pikk-hs-row"', 'class="pikk-hs-row" style="--hs-card-width:240px"').replaceAll('class="pikk-hs-card is-wide"', 'class="pikk-hs-card is-wide" style="flex:0 0 clamp(200px,65vw,300px);min-width:200px"');
 }
 
+export function renderHomePosts() {
+  const mv = VIDEOS.filter((v) => v.category === 'Music Videos');
+  const posts = mv.slice(0, 6).map((v, i) => card(i % 3 === 1 ? '#/shorts' : '#/posts', img(thumb(v.youtube), v.title), v.title, i % 3 === 0 ? 'Picture · house' : i % 3 === 1 ? 'Short · house' : 'Video · house', i % 3 === 1 ? 'is-tall' : 'is-square', i % 3 === 0 ? 'Photo' : i % 3 === 1 ? 'Short' : 'Video')).join('');
+  return '<div class="pikk-home-showcase">' + section('posts', 'Posts', SHOWCASE_SEE_ALL.posts, 'Pictures · shorts · videos', posts, 'House samples from official releases.') + '</div>';
+}
+
 export function renderHomeShowcase(afterContest = '') {
   const music = STREAMING_RELEASES.map((r) => card('#/music', img(r.cover, r.title), r.title, `${r.artist} · ${r.type === 'album' ? 'Album' : 'Single'}${r.year ? ' · ' + r.year : ''}`, 'is-square', r.type === 'album' ? 'Album' : 'Track')).join('')
     + [['#/music?view=playlists', 'Playlists', 'Curated lists']].map(([h, t, s]) => card(h, '<span class="hs-ph" aria-hidden="true">♪</span>', t, s, 'is-chip')).join('');
   const mv = VIDEOS.filter((v) => v.category === 'Music Videos');
-  const posts = mv.slice(0, 6).map((v, i) => card(i % 3 === 1 ? '#/shorts' : '#/posts', img(thumb(v.youtube), v.title), v.title, i % 3 === 0 ? 'Picture · house' : i % 3 === 1 ? 'Short · house' : 'Video · house', i % 3 === 1 ? 'is-tall' : 'is-square', i % 3 === 0 ? 'Photo' : i % 3 === 1 ? 'Short' : 'Video')).join('');
+  
   const videos = VIDEOS.slice(0, 8).map((v) => card('#/videos', img(thumb(v.youtube), v.title), v.title, `${v.artist || 'DatBoiSkeet'} · PIKK Official`, 'is-wide')).join('');
   const live = [['#/live', 'Live Rooms', 'Directory preview · TEST MODE'], ['#/live?go=1', 'Go Live', 'Start a stream · TEST MODE'], ['#/viral-live', '24/7 Viral Live', 'Rotating clips · preview'], ...['Just Chatting','Gaming','IRL','Tennis','Basketball','Football','Food & Cooking','Podcasts & Talk Shows','Documentaries','Reactions & Commentary','Fitness','Education','City Connect'].map(t => ['#/live?tab=channels&category='+encodeURIComponent(t), t, 'Browse topic · TEST MODE'])]
     .map(([h, t, s]) => card(h, '<span class="hs-ph hs-live" aria-hidden="true">●</span>', t, s, 'is-chip')).join('');
@@ -76,7 +82,6 @@ export function renderHomeShowcase(afterContest = '') {
   const contest = `<div class="pikk-hs-contest" role="listitem" style="width:100%;min-height:112px;box-sizing:border-box;padding:20px;gap:12px;flex-wrap:wrap"><strong class="pikk-contest-title" style="font-size:clamp(20px,4vw,28px)">Twerk Contest</strong><span class="pikk-badge-18" aria-label="18 plus only">18+</span><a class="pikk-contest-enter" href="#/contest/twerk">Enter</a></div>`;
   const S = {
     music: section('music', 'Music', SHOWCASE_SEE_ALL.music, 'Tracks & albums', music),
-    posts: section('posts', 'Posts', SHOWCASE_SEE_ALL.posts, 'Pictures · shorts · videos', posts, 'House samples from official releases.'),
     videos: section('videos', 'Videos', SHOWCASE_SEE_ALL.videos, 'Long-form', videos),
     live: section('live', 'Live', SHOWCASE_SEE_ALL.live, 'Live now & go live', live, 'Live streaming is TEST MODE; no viewer counts are shown.'),
     connect: section('connect', 'Connect', SHOWCASE_SEE_ALL.connect, 'People · communities · live', connect),

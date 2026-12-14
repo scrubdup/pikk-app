@@ -95,5 +95,5 @@ html body :is(#hs-live,#hs-connect) .pikk-hs-card :is(strong,small) {display:blo
 html body :is(#hs-live,#hs-connect) .pikk-hs-card strong {font-size:16px;}
 
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico {width:38px!important;height:38px!important;}
-html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg {width:34px!important;height:34px!important;max-width:100%!important;max-height:100%!important;}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg {width:36px!important;height:36px!important;max-width:100%!important;max-height:100%!important;}
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico {width:46px!important;height:46px!important;}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PIKK_GAMES } from '../src/games/arcade-catalog.js';
 import { readFileSync } from 'node:fs';
-const { renderHomeShowcase, renderHomeShop, SHOWCASE_ORDER, SHOWCASE_SEE_ALL } = await import('../src/home-showcase.js');
+const { renderHomeShowcase, renderHomeShop, renderHomePosts, SHOWCASE_ORDER, SHOWCASE_SEE_ALL } = await import('../src/home-showcase.js');
 const html = renderHomeShowcase();
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const routeExists = (h) => { const p = '/' + h.replace(/^#\/?/, '').split(/[?#]/)[0]; return main.includes(`'${p}': {`); };
@@ -15,11 +15,11 @@ test('showcase sections render in owner order', () => {
   assert.equal((renderHomeShop().match(/data-hs="shop"/g)||[]).length,1);
   const home=readFileSync(new URL('../src/pages/home.js',import.meta.url),'utf8');
   assert.match(home,/id="homeTodayEngagement"[\s\S]*?<\/section>\s*\$\{renderHomeShop\(\)\}/);
-  assert.deepEqual(core, ['connect', 'posts', 'videos', 'music', 'dating']);
+  assert.deepEqual(core, ['connect', 'videos', 'music', 'dating']);
 });
 test('every See all and every card link resolves to a real route', () => {
   for (const [k, h] of Object.entries(SHOWCASE_SEE_ALL)) assert.ok(routeExists(h), `${k} ${h}`);
-  for (const [, h] of (html+renderHomeShop()).matchAll(/href="(#\/[^"]+)"/g)) assert.ok(routeExists(h), h);
+  for (const [, h] of (html+renderHomeShop()+renderHomePosts()).matchAll(/href="(#\/[^"]+)"/g)) assert.ok(routeExists(h), h);
 });
 test('t392u single Games area (#homeArcade carousel, Block Wars excluded from Home); Dating 18+; lazy images; no promote/pink/YouTube branding', () => {
   // t392u: ONE Games area on Home = the #homeArcade carousel (Block Wars excluded from Home); showcase Games row removed.
@@ -36,10 +36,14 @@ test('t392u single Games area (#homeArcade carousel, Block Wars excluded from Ho
 test("Home renders visual feed, then ranked stage (t385u), then showcase", () => {
   assert.match(readFileSync(new URL("../src/pages/home.js", import.meta.url), "utf8"), /\$\{visualFeed\}\n    \$\{stageBlock\}\s+[\s\S]*?\$\{renderHomeShowcase\(/);
 });
-test('t391u/t392u: showcase starts Live → Connect → Posts → Videos → Music', () => {
-  assert.deepEqual(SHOWCASE_ORDER.slice(0, 5), ['live', 'connect', 'posts', 'videos', 'music']);
+test('t391u/t392u: Posts follows What’s Hot; remaining showcase starts Live → Connect → Videos → Music', () => {
+  assert.deepEqual(SHOWCASE_ORDER.slice(0, 5), ['live', 'connect', 'videos', 'music', 'dating']);
   const h = renderHomeShowcase();
-  assert.ok(h.indexOf('id="hs-posts"') < h.indexOf('id="hs-videos"') && h.indexOf('id="hs-videos"') < h.indexOf('id="hs-music"'));
+  assert.ok(!h.includes('id="hs-posts"'));
+  assert.equal((renderHomePosts().match(/id="hs-posts"/g)||[]).length,1);
+  const home=readFileSync(new URL('../src/pages/home.js',import.meta.url),'utf8');
+  assert.match(home, /What's Hot[\s\S]*?<\/section>\s*\$\{renderHomePosts\(\)\}\s*<section[^>]*id="homeTodayEngagement"/);
+  assert.ok(h.indexOf('id="hs-videos"') < h.indexOf('id="hs-music"'));
 });
 test('t395: 14 games render inside the single #homeArcade, Block Wars excluded from Home with its preview', async () => {
   const home = readFileSync(new URL('../src/pages/home.js', import.meta.url), 'utf8');
