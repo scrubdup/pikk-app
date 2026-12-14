@@ -305,15 +305,15 @@ export function renderPersistentThread(detail, currentUserId='') {
   const peer=convo.peer?.display_name||convo.peer?.handle||'PIKK user';
   const bubbles=messages.map(m=>{
     const mine=m.sender_id===currentUserId;
-    return `<div class="msg-bubble ${mine?'mine':''}">
+    return `<div class="msg-bubble ${mine?'mine':''}" style="max-width:85%;align-self:${mine?'flex-end':'flex-start'};border-radius:22px;padding:12px 16px;overflow-wrap:anywhere">
       <div class="msg-bubble-meta"><strong>${mine?'You':'@'+esc(m.sender_handle||convo.peer?.handle||'user')}</strong><span class="muted">${esc(timeAgo(Date.parse(m.created_at)))}</span></div>
       <div class="msg-bubble-text">${esc(m.body)}</div>
     </div>`;
   }).join('');
   return `<section class="pikk-msg-flow-hero pikk-msg-flow-hero-thread"><span class="pikk-msg-flow-kicker">PIKK CONNECT · DIRECT MESSAGES</span><h2>${esc(peer)}</h2><p>Persistent private conversation stored on PIKK.</p><span class="chip">Backend message thread</span></section>
-    <div class="card msg-thread-head pikk-msg-flow-panel"><button type="button" class="btn ghost" data-remote-inbox>← Inbox</button><h3 style="margin:10px 0 0">${esc(peer)}</h3>${convo.peer?.handle ? `<div class="row wrap" style="margin-top:8px"><button type="button" class="btn ghost pikk-safety-tap" data-remote-flag="block" data-peer-handle="${esc(convo.peer.handle)}">Block</button>${renderReportCategorySelect('data-report-category')}<button type="button" class="btn ghost danger pikk-safety-tap" data-remote-flag="report" data-peer-handle="${esc(convo.peer.handle)}">Report</button></div>` : ''}</div>
+    <div class="card msg-thread-head pikk-msg-flow-panel"><button type="button" class="btn ghost" data-remote-inbox>← Inbox</button><h3 style="margin:10px 0 0">${esc(peer)}</h3>${convo.peer?.handle ? `<p class="muted">@${esc(convo.peer.handle)}</p><a class="btn ghost" href="#/user?handle=${encodeURIComponent(convo.peer.handle)}">View profile</a>` : ''}${convo.peer?.handle ? `<div class="row wrap" style="margin-top:8px"><button type="button" class="btn ghost pikk-safety-tap" data-remote-flag="block" data-peer-handle="${esc(convo.peer.handle)}">Block</button>${renderReportCategorySelect('data-report-category')}<button type="button" class="btn ghost danger pikk-safety-tap" data-remote-flag="report" data-peer-handle="${esc(convo.peer.handle)}">Report</button></div>` : ''}</div>
     <div class="card msg-thread-card pikk-msg-flow-panel">
-      <div class="msg-thread" id="remoteMsgThread">${bubbles||'<p class="muted">No messages yet — say hi.</p>'}</div>
+      <div class="msg-thread" id="remoteMsgThread" style="display:flex;flex-direction:column;gap:8px;min-height:240px">${bubbles||'<p class="muted">No messages yet — say hi.</p>'}</div>
       <div class="msg-composer"><input id="remoteMsgInput" placeholder="Message…" maxlength="4000" /><button type="button" class="btn primary" id="remoteMsgSend">Send</button></div>
     </div>`;
 }
