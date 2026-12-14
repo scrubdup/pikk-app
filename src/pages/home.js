@@ -670,7 +670,7 @@ export function renderHome() {
     ${visualFeed}
     ${stageBlock}
     <section class="card" aria-label="PIKK AI Super Assistant" style="border:1px solid #42649b;background:#121827;padding:16px">
-      <h2 style="color:#8bb7ff">✦ PIKK AI Super Assistant</h2>
+      <h2 style="color:inherit">✦ PIKK AI Super Assistant</h2>
       <form id="homeAiComposer">
         <textarea name="prompt" aria-label="Ask PIKK Anything" placeholder="Ask PIKK Anything…" rows="5" maxlength="2000" required style="width:100%;box-sizing:border-box;min-height:120px"></textarea>
         <div class="row wrap"><label>📎 Attach text <input type="file" name="attachment" accept=".txt,.md,.csv,.json,.log"></label><button class="btn primary" type="submit">Send ↑</button><a class="btn ghost" href="#/ai-hub">Full assistant</a></div>
