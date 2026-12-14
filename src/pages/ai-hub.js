@@ -25,7 +25,7 @@ export function renderAiHub() {
       </div>
       <div class="pikk-ai-welcome" data-ai-welcome>
         <span class="pikk-ai-mark" aria-hidden="true">✦</span>
-        <h2>What can I help you with?</h2>
+        <h2>Ask PIKK Anything</h2>
         <div class="pikk-ai-starters" aria-label="Prompt starters">
           ${starters.map(([label, prompt]) => `<button type="button" class="btn ghost" data-ai-starter="${esc(prompt)}">${esc(label)}</button>`).join('')}
         </div>
@@ -33,11 +33,11 @@ export function renderAiHub() {
       <div class="pikk-ai-conversation" data-ai-chat role="log" aria-label="Conversation"></div>
       <form id="pikk-ai-form" class="pikk-ai-composer" data-pikk-ai>
         <label class="sr-only" for="pikk-ai-prompt">Your message</label>
-        <textarea id="pikk-ai-prompt" name="prompt" rows="3" placeholder="Message PIKK AI…" maxlength="2000" required></textarea>
+        <textarea id="pikk-ai-prompt" name="prompt" rows="7" style="min-height: 160px; width: 100%; box-sizing: border-box" placeholder="Ask PIKK Anything…" maxlength="2000" required></textarea>
         <div class="pikk-ai-composer-bar">
           <label class="sr-only" for="pikk-ai-mode">Task</label>
           <select id="pikk-ai-mode" name="mode">${modes.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select>
-          <details class="pikk-ai-attachment"><summary>Attach text</summary>
+          <details class="pikk-ai-attachment"><summary>📎 Attach file</summary>
             <label for="pikk-ai-file">Text file, up to 3 KB</label>
             <input id="pikk-ai-file" name="attachment" type="file" accept=".txt,.md,.csv,.json,.log">
           </details>
