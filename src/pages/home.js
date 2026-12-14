@@ -677,6 +677,7 @@ export function renderHome() {
         <p class="muted">Ask · Create · Discover · Analyze</p><p role="status" data-home-ai-status></p><div data-home-ai-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
       </form>
     </section>
+    <section class="card" id="homeMorningBriefing" style="background:#101521;padding:16px"><h2>☀ Good morning!</h2><p>Here's what happened while you slept.</p><div class="card" style="background:#182335"><h3>✦ Your AI Morning Briefing</h3><button type="button" class="btn primary" data-briefing-load>Get world briefing</button><button type="button" class="btn ghost" data-briefing-listen hidden>Listen to your briefing</button><p data-briefing-status role="status">On-demand world briefing. Personal overnight activity is not yet connected.</p><div data-briefing-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div></div><h3>The World While You Slept</h3><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/talk?topic=news">World & Breaking News<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/money-watch">Politics & Economy<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/money-watch">Stocks & Market News<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/money-watch">Crypto & Overnight Trading<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/talk">Entertainment News<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/topics?topic=sports">Sports & Results<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#a8c8ff" href="#/explore">Local News & Weather<span aria-hidden="true">›</span></a><h3>Your PIKK While You Slept</h3><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#ff9aa8" href="#/posts">Posts you missed<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#ff9aa8" href="#/live">Live highlights and replays<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#ff9aa8" href="#/music">New music releases<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#ff9aa8" href="#/messages">Messages and mentions<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#ff9aa8" href="#/talk">Trending conversations<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px;color:#ff9aa8" href="#/topics?topic=opportunities">New opportunities<span aria-hidden="true">›</span></a></section>
     <section class="card"><h2>What's Hot 🔥</h2><div class="grid-2">
       <a class="btn ghost" style="min-height:76px" href="#/viral-live">🔥 Viral Now</a><a class="btn ghost" style="min-height:76px" href="#/talk?topic=news">Breaking News</a><a class="btn ghost" style="min-height:76px" href="#/music">♫ New Music</a><a class="btn ghost" style="min-height:76px" href="#/talk">Trending Talks</a>
     </div></section>
@@ -770,6 +771,30 @@ export function renderHome() {
 }
 
 export function bindHome(root) {
+  const briefing = root.querySelector('#homeMorningBriefing');
+  if (briefing) {
+    const load = briefing.querySelector('[data-briefing-load]');
+    const listen = briefing.querySelector('[data-briefing-listen]');
+    const status = briefing.querySelector('[data-briefing-status]');
+    const answer = briefing.querySelector('[data-briefing-answer]');
+    if (new Date().getHours() >= 12) briefing.querySelector('h2').textContent = 'What you missed';
+    load.addEventListener('click', async () => {
+      load.disabled = true; status.textContent = 'Loading briefing…';
+      try {
+        const data = await homeAiRequest('/pikk-ai/chat',{method:'POST',body:{mode:'web',prompt:'Summarize verified world news from the past 12 hours as of '+new Date().toISOString()+'. Include politics, economy, markets, crypto, entertainment and sports. Distinguish market hours and cite dated sources. Do not invent prices or results.'}});
+        if (typeof data?.response !== 'string') throw new Error('No briefing returned.');
+        answer.textContent = data.response;
+        if (Array.isArray(data.sources)) for (const source of data.sources) {
+          if (!/^https:\/\//i.test(source.url)) continue;
+          const link = document.createElement('a'); link.href=source.url; link.textContent=source.title||source.url; link.target='_blank'; link.rel='noopener noreferrer'; answer.append(document.createElement('br'),link);
+        }
+        listen.hidden = !('speechSynthesis' in window); status.textContent='World briefing ready. Personal activity links are not personalized summaries.';
+      } catch(error) {status.textContent=error.message||'Briefing unavailable.';}
+      finally {load.disabled=false;}
+    });
+    listen.addEventListener('click',()=>{window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(answer.textContent));});
+  }
+
   const ai = root.querySelector('#homeAiComposer');
   ai?.addEventListener('submit', async event => {
     event.preventDefault();
