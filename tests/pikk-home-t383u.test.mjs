@@ -42,10 +42,10 @@ test('t384u: every missing feature has a Home card linking to a real route; no d
   assert.equal(new Set(hrefs).size, hrefs.length);
   for (const x of ['#/pricing', '#/promote', '#/live', '#/giftbattles', '#/roast-arena', '#/contest/twerk']) assert.ok((home + h).includes(`href="${x}`), x);
 });
-test('t384u: community hub and activity precede arcade', () => {
+test('t384u: arcade precedes community hub and activity', () => {
   const at = (k) => body.indexOf(k);
   assert.ok(at('${renderHomeShowcase(') < at('${renderHomeCommunityHub()}') && at('${renderHomeCommunityHub()}') < at('id="home-live-activity"'));
-  assert.ok(at('id="home-live-activity"') < at('id="homeArcade"'));
+  assert.ok(at('id="homeArcade"') < at('id="home-live-activity"'));
 });
 test('t385u: ranked feed stage comes immediately after the official-video grid (visualFeed)', () => {
   const v = body.indexOf('${visualFeed}'), st = body.indexOf('${stageBlock}');
