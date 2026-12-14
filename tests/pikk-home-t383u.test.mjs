@@ -11,7 +11,7 @@ test('t383u: lower Posts/Shorts/Videos slideshow removed; upper showcase kept', 
   assert.ok(!body.includes('renderHomeMediaSlideshow()'));
   assert.ok(body.includes('${renderHomeShowcase('));
   assert.ok(!SHOWCASE_ORDER.includes('posts') && SHOWCASE_ORDER.includes('videos'));
-  assert.ok(body.includes('${renderHomePosts()}'));
+  assert.equal((home.match(/\$\{renderHomePosts\(\)\}/g)||[]).length,1);
   assert.match(renderHomePosts(), /id="hs-posts"/);
 });
 test('t383u: PIKK Match Up has every element, TEST MODE, 18+', () => {
