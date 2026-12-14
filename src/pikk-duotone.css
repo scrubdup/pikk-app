@@ -73,3 +73,16 @@ html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico { 
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg { width: clamp(23px, 6vw, 28px); height: clamp(23px, 6vw, 28px); }
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico svg { width: 30px; height: 30px; }
 html body .top#topBar :is(.pill, .icon-btn, .header-notifications, .header-msg) svg { width: 25px; height: 25px; max-width: 85%; max-height: 85%; }
+
+/* Home media sizing: larger readable previews without changing global navigation. */
+html body #hs-posts .pikk-hs-card {flex:0 0 clamp(260px,86vw,480px);min-width:0;}
+html body #hs-posts .pikk-hs-media {height:auto;aspect-ratio:4/5;max-height:560px;}
+html body #hs-posts .is-tall .pikk-hs-media {aspect-ratio:9/16;}
+html body #hs-videos .pikk-hs-card {flex:0 0 clamp(280px,88vw,560px);min-width:0;}
+html body #hs-videos .pikk-hs-media {height:auto;aspect-ratio:16/9;}
+html body #hs-music .pikk-hs-card {flex:0 0 clamp(190px,57vw,290px);min-width:0;}
+html body #hs-music .pikk-hs-media {height:auto;aspect-ratio:1;}
+html body :is(#hs-music,#hs-posts,#hs-videos) .pikk-hs-card :is(strong,small) {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;display:block;-webkit-line-clamp:unset;max-height:none;line-height:1.4;}
+html body #pikkHomeStoryRail {gap:12px;}
+html body #pikkHomeStoryRail > * {min-width:88px;}
+html body #pikkHomeStoryRail img {width:72px;height:72px;object-fit:cover;}
