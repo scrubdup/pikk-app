@@ -85,7 +85,7 @@ test('both routes render approved images while preserving previews and coming-so
   const games = renderGames();
   const homeSource = readFileSync(new URL('../src/pages/home.js', import.meta.url), 'utf8');
   assert.equal((games.match(/\/games\/approved\/\d\d_[^"]+\.jpg/g) || []).length, 15);
-  assert.match(homeSource, /PIKK_GAMES\.map/);
+  assert.ok(homeSource.includes("PIKK_GAMES.filter(game => game.name !== 'Block Wars').map"));
   assert.match(homeSource, /arcadeArtSrc\(game\)/);
   assert.match(games, /ALL GAMES COMING SOON/);
   assert.match(games, /no cash value/);
