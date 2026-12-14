@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PIKK_GAMES } from '../src/games/arcade-catalog.js';
 import { readFileSync } from 'node:fs';
-const { renderHomeShowcase, SHOWCASE_ORDER, SHOWCASE_SEE_ALL } = await import('../src/home-showcase.js');
+const { renderHomeShowcase, renderHomeShop, SHOWCASE_ORDER, SHOWCASE_SEE_ALL } = await import('../src/home-showcase.js');
 const html = renderHomeShowcase();
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const routeExists = (h) => { const p = '/' + h.replace(/^#\/?/, '').split(/[?#]/)[0]; return main.includes(`'${p}': {`); };
@@ -10,11 +10,16 @@ test('showcase sections render in owner order', () => {
   const order = [...html.matchAll(/data-hs="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(order, SHOWCASE_ORDER);
   const core = order.filter((k) => !['live', 'battles', 'contest', 'matchup', 'more'].includes(k));
-  assert.deepEqual(core, ['connect', 'posts', 'videos', 'music', 'dating', 'shop']);
+  assert.equal(order.indexOf('battles'), order.indexOf('contest')+1);
+  assert.ok(!html.includes('data-hs="shop"'));
+  assert.equal((renderHomeShop().match(/data-hs="shop"/g)||[]).length,1);
+  const home=readFileSync(new URL('../src/pages/home.js',import.meta.url),'utf8');
+  assert.match(home,/id="homeTodayEngagement"[\s\S]*?<\/section>\s*\$\{renderHomeShop\(\)\}/);
+  assert.deepEqual(core, ['connect', 'posts', 'videos', 'music', 'dating']);
 });
 test('every See all and every card link resolves to a real route', () => {
   for (const [k, h] of Object.entries(SHOWCASE_SEE_ALL)) assert.ok(routeExists(h), `${k} ${h}`);
-  for (const [, h] of html.matchAll(/href="(#\/[^"]+)"/g)) assert.ok(routeExists(h), h);
+  for (const [, h] of (html+renderHomeShop()).matchAll(/href="(#\/[^"]+)"/g)) assert.ok(routeExists(h), h);
 });
 test('t392u single Games area (#homeArcade carousel, Block Wars first); Dating 18+; lazy images; no promote/pink/YouTube branding', () => {
   // t392u: ONE Games area on Home = the #homeArcade carousel (Block Wars first); showcase Games row removed.
