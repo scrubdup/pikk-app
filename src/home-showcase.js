@@ -51,7 +51,7 @@ export const HOME_MORE = Object.freeze([
   ['#/privacy', 'Privacy', 'Draft privacy policy'],
 ]);
 
-export function renderHomeShowcase() {
+export function renderHomeShowcase(afterContest = '') {
   const music = STREAMING_RELEASES.map((r) => card('#/music', img(r.cover, r.title), r.title, `${r.artist} · ${r.type === 'album' ? 'Album' : 'Single'}${r.year ? ' · ' + r.year : ''}`, 'is-square', r.type === 'album' ? 'Album' : 'Track')).join('')
     + [['#/music?view=playlists', 'Playlists', 'Curated lists']].map(([h, t, s]) => card(h, '<span class="hs-ph" aria-hidden="true">♪</span>', t, s, 'is-chip')).join('');
   const mv = VIDEOS.filter((v) => v.category === 'Music Videos');
@@ -84,5 +84,5 @@ export function renderHomeShowcase() {
     more: section('more', 'App essentials', '#/directory', 'Helpful shortcuts · one tap', HOME_MORE.map(([h, t, sub]) => h ? card(h, '<span class="hs-ph" aria-hidden="true">◆</span>', t, sub, 'is-chip') : `<div class="pikk-hs-card is-chip is-soon" role="listitem"><span class="pikk-hs-media"><span class="hs-ph" aria-hidden="true">◆</span></span><strong>${esc(t)}</strong><small>${esc(sub)}</small></div>`).join('')),
     shop: section('shop', 'Shop', SHOWCASE_SEE_ALL.shop, 'Featured products & stores', shop),
   };
-  return `<div class="pikk-home-showcase" id="pikkHomeShowcase">${SHOWCASE_ORDER.map((k) => S[k]).join('')}</div>`;
+  return `<div class="pikk-home-showcase" id="pikkHomeShowcase">${SHOWCASE_ORDER.map((k) => S[k] + (k === 'contest' ? afterContest : '')).join('')}</div>`;
 }
