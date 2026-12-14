@@ -1,4 +1,4 @@
-import {roomShelf,bindRoomShelf} from './test-rooms.js';
+import {creatorActivity,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 // Server user profile (#/user?h=handle): data from GET /users/:handle; Message / Report / Block.
 import { getState } from '../store.js';
@@ -15,9 +15,10 @@ export function renderServerUserCard(u, { selfHandle = '' } = {}) {
   return `<section class="card pikk-server-user" data-server-user="${esc(handle)}">
     <h2 style="margin:0">${esc(u.display_name || handle)}</h2>
     <p class="muted" style="margin:4px 0">@${esc(handle)} <span class="chip">PIKK account</span></p>
-    ${roomShelf('',handle)}
+    ${creatorActivity(handle)}
     ${u.bio ? `<p>${esc(u.bio)}</p>` : ''}
     ${self ? '' : `<div class="row wrap" style="gap:6px;margin-top:8px">
+      <button type="button" class="btn" data-user-follow="${esc(handle)}">Follow</button>
       ${supportLink(handle)}
       <button type="button" class="btn primary" data-user-message="${esc(handle)}">Message</button>
       <button type="button" class="btn ghost pikk-safety-tap" data-user-flag="block" data-peer-handle="${esc(handle)}">Block</button>
@@ -38,6 +39,17 @@ export function renderUser(route) {
 /** Bind Message / Report / Block on a rendered server user card. */
 export function bindServerUserActions(host) {
   bindRoomShelf(host);
+  host.querySelectorAll('[data-user-follow]').forEach(control => control.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await postsApi.follow(button.dataset.userFollow);
+      button.textContent = 'Following';
+    } catch (error) {
+      toast(error.message || 'Could not follow.');
+      button.disabled = false;
+    }
+  }));
   host.querySelectorAll('[data-user-flag]').forEach((btn) => btn.addEventListener('click', () =>
     runPeerSafetyAction(btn.dataset.userFlag === 'block' ? 'block' : 'report', btn.dataset.peerHandle, { details: 'Reported from profile', category: host.querySelector('[data-report-category]')?.value || '' })));
   host.querySelectorAll('[data-user-message]').forEach((btn) => btn.addEventListener('click', async () => {

@@ -417,6 +417,8 @@ function setDrawer(open, restoreFocus = false) {
 
 function updateChrome(route) {
   const path = route.path;
+  const aiEntry = document.getElementById('pikkAiPlayerLink');
+  if (aiEntry) aiEntry.hidden = path === '/ai-hub';
   buildTabbar();
   markActiveTab(document.getElementById('tabbar'), path);
   document.querySelectorAll('#sideNav a').forEach((a) => {
