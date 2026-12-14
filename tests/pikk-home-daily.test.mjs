@@ -15,6 +15,6 @@ test('Home puts Explore and Live in shortcuts, keeps Girl Talk below, and includ
  const s=readFileSync(new URL('../src/pages/home.js',import.meta.url),'utf8');
  const shortcuts=s.match(/<nav class="pikk-premium-shortcuts"[\s\S]*?<\/nav>/)[0];
  assert.match(shortcuts,/Find live room/);assert.match(shortcuts,/href="#\/explore"/);assert.doesNotMatch(shortcuts,/Girl Talk/);
- assert.match(s,/\['Girl Talk','Women’s lifestyle/);assert.match(s,/\$\{renderHomeDaily\(\)\}/);
+ assert.match(s,/Girl Talk','#\/girl-talk/); assert.doesNotMatch(s,/<h2>What You Need<\/h2>/);assert.match(s,/\$\{renderHomeDaily\(\)\}/);
  assert.equal((s.match(/\$\{renderHomeEcosystem\(\)\}/g)||[]).length,1);
 });
