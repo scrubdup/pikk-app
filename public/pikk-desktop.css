@@ -1,42 +1,9 @@
-/* Desktop width + force chrome visible. No restyle of button looks. */
+/* ============================================================
+   PIKK visual polish — same red/blue/black palette
+   Soft glass, thin edges, less outline noise. No layout rebuild.
+   ============================================================ */
 
-/* Always show bottom tabbar */
-#tabbar.tabbar,
-.tabbar {
-  display: grid !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 50 !important;
-}
-
-#tabbar.tabbar.tabbar-fit7,
-.tabbar.tabbar-fit7 {
-  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-}
-
-#tabbar.tabbar a,
-.tabbar a {
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
-/* Always show top header actions */
-.top#topBar,
-.top#topBar .top-actions {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
-.top#topBar .top-actions > a,
-.top#topBar .top-actions > button {
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-
-/* Desktop content width only */
+/* ---- Desktop width ---- */
 @media (min-width: 900px) {
   #app {
     max-width: 1100px !important;
@@ -45,15 +12,251 @@
   }
   .foot { max-width: 1100px !important; }
   .sp-row,
-  .sp-queue-panel {
-    max-width: 1160px !important;
-  }
+  .sp-queue-panel { max-width: 1160px !important; }
 }
 @media (min-width: 1280px) {
-  #app,
-  .foot { max-width: 1260px !important; }
+  #app, .foot { max-width: 1260px !important; }
 }
 @media (min-width: 1600px) {
-  #app,
-  .foot { max-width: 1400px !important; }
+  #app, .foot { max-width: 1400px !important; }
+}
+
+/* ---- Keep chrome visible ---- */
+#tabbar.tabbar,
+.tabbar {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 50 !important;
+}
+#tabbar.tabbar.tabbar-fit7,
+.tabbar.tabbar-fit7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+}
+#tabbar.tabbar a,
+.tabbar a {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.top#topBar,
+.top#topBar .top-actions {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.top#topBar .top-actions > a,
+.top#topBar .top-actions > button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* ---- Soften cut-corner geometry → rounded premium ---- */
+html body #app .pikk-home-circle-ring,
+html body #app .pikk-story-ring,
+html body #app .pikk-premium-shortcuts a,
+html body #app .pikk-home-media-card,
+html body #app .card,
+html body #app .preview-card,
+html body #app .pikk-home-visual,
+html body #app .home-goal-slim,
+html body #app section.card {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  border-radius: 16px !important;
+}
+
+html body #app .pikk-home-circle-ring :is(img, .pikk-home-circle-avatar),
+html body #app .pikk-story-ring img,
+html body #app .pikk-story-ring .pikk-home-circle-avatar {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  border-radius: 50% !important;
+}
+
+/* Story / circle rings — gradient ring, soft glow */
+html body #app .pikk-home-circle-ring,
+html body #app .pikk-story-ring {
+  padding: 2px !important;
+  background: linear-gradient(135deg, #ff2b3a, #5aa8ff 55%, #278cff) !important;
+  box-shadow: 0 0 18px rgba(255, 43, 58, 0.18), 0 0 24px rgba(39, 140, 255, 0.12) !important;
+  border: none !important;
+}
+html body #app .pikk-home-circle-ring > *,
+html body #app .pikk-story-ring > *:not(small):not(span.pikk-rail-tag) {
+  background: #0a0a0f;
+}
+
+/* Quiet story tags */
+html body #app .pikk-rail-tag,
+html body #app .pikk-story-ring small,
+html body #app [class*="house"] {
+  font-size: 9px !important;
+  letter-spacing: 0.06em !important;
+  opacity: 0.75 !important;
+  font-weight: 700 !important;
+}
+
+/* ---- Premium shortcut tiles: glass, thin edge ---- */
+html body #app .pikk-premium-shortcuts a {
+  border: 1px solid rgba(90, 168, 255, 0.28) !important;
+  background:
+    linear-gradient(160deg, rgba(30, 40, 60, 0.75), rgba(10, 12, 18, 0.92)) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  border-radius: 16px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
+}
+html body #app .pikk-premium-shortcuts a:hover {
+  border-color: rgba(255, 43, 58, 0.45) !important;
+  box-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(90, 168, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html body #app .pikk-premium-shortcuts a > span {
+  filter: drop-shadow(0 0 8px rgba(90, 168, 255, 0.45));
+}
+html body #app .pikk-premium-shortcuts a:nth-child(2n) > span {
+  filter: drop-shadow(0 0 8px rgba(255, 43, 58, 0.4));
+}
+html body #app .pikk-premium-shortcuts a strong {
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+}
+html body #app .pikk-premium-shortcuts a small {
+  color: rgba(160, 170, 190, 0.85) !important;
+}
+
+/* ---- Cards / visual shells: one soft surface ---- */
+html body #app .pikk-home-visual,
+html body #app .card,
+html body #app section.card,
+html body #app .home-goal-slim {
+  border: 1px solid rgba(90, 120, 180, 0.28) !important;
+  background:
+    linear-gradient(155deg, rgba(22, 26, 40, 0.95), rgba(8, 10, 16, 0.98)) !important;
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  border-radius: 18px !important;
+}
+
+/* Donate / goal strip — single accent, not a double frame */
+html body #app .home-goal-slim,
+html body #app [class*="goal"] {
+  border-color: rgba(255, 43, 58, 0.35) !important;
+}
+html body #app .btn.primary,
+html body #app .home-goal-slim-btn,
+html body #app button.btn.primary {
+  box-shadow: 0 4px 16px rgba(255, 43, 58, 0.35) !important;
+  border: 1px solid rgba(255, 90, 100, 0.5) !important;
+}
+
+/* ---- AI Super Assistant block ---- */
+html body #app section[aria-label*="AI Super Assistant"],
+html body #app section[aria-label*="PIKK AI"] {
+  border: 1px solid rgba(90, 168, 255, 0.32) !important;
+  background:
+    linear-gradient(160deg, rgba(18, 28, 48, 0.95), rgba(10, 14, 24, 0.98)) !important;
+  box-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(90, 168, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  border-radius: 18px !important;
+}
+html body #app section[aria-label*="AI"] h2 {
+  text-shadow: 0 0 24px rgba(105, 170, 255, 0.35);
+}
+html body #app #homeAiComposer textarea,
+html body #app section[aria-label*="AI"] textarea {
+  border: 1px solid rgba(90, 168, 255, 0.22) !important;
+  background: rgba(8, 12, 20, 0.85) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ---- Header icons: soft pills, not hard neon squares ---- */
+html body #topBar .top-actions > :is(.pill, .icon-btn, a, button) {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(90, 168, 255, 0.28) !important;
+  background: rgba(12, 16, 28, 0.75) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+html body #topBar .top-actions > :is(.pill, .icon-btn, a, button):hover {
+  border-color: rgba(255, 43, 58, 0.4) !important;
+  box-shadow: 0 0 14px rgba(90, 168, 255, 0.2) !important;
+}
+
+/* ---- Sticky player controls ---- */
+html body #dbs-sticky-player.sticky-player :is(.sp-btn, .sp-play-next) {
+  clip-path: none !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(90, 168, 255, 0.25) !important;
+  background: rgba(14, 18, 30, 0.9) !important;
+}
+html body #dbs-sticky-player .sp-btn.sp-play {
+  border-color: rgba(255, 43, 58, 0.55) !important;
+  background: linear-gradient(145deg, #ff2b3a, #c01030) !important;
+  box-shadow: 0 4px 18px rgba(255, 43, 58, 0.4) !important;
+  color: #fff !important;
+}
+
+/* ---- Tab bar: less box, soft active glow ---- */
+html body #tabbar.tabbar {
+  border-top: 1px solid rgba(90, 120, 180, 0.25) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(40, 80, 160, 0.18), transparent 55%),
+    rgba(10, 12, 18, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+html body #tabbar.tabbar a .tab-ico {
+  clip-path: none !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body #tabbar.tabbar a.on .tab-ico,
+html body #tabbar.tabbar a.tab-primary .tab-ico {
+  border-color: rgba(255, 43, 58, 0.35) !important;
+  box-shadow: 0 0 16px rgba(255, 43, 58, 0.35) !important;
+}
+html body #tabbar.tabbar a.tab-primary svg,
+html body #tabbar.tabbar a.tab-primary .tab-ico {
+  background: linear-gradient(145deg, #ff2b3a, #a01028 60%, #3a6ad8) !important;
+  border-radius: 50% !important;
+  box-shadow:
+    0 6px 20px rgba(255, 43, 58, 0.45),
+    0 0 0 3px rgba(58, 106, 216, 0.25) !important;
+  color: #fff !important;
+}
+html body #tabbar.tabbar a.on {
+  color: #ff6b75 !important;
+}
+
+/* ---- Story divider / section labels ---- */
+html body #app .pikk-story-divider strong,
+html body #app .kicker {
+  letter-spacing: 0.12em !important;
+  font-size: 11px !important;
+  color: rgba(200, 210, 230, 0.7) !important;
+}
+
+/* ---- Soft focus rings ---- */
+html body #app :focus-visible,
+html body #tabbar a:focus-visible,
+html body #topBar a:focus-visible {
+  outline: 2px solid rgba(90, 168, 255, 0.55) !important;
+  outline-offset: 2px !important;
 }
