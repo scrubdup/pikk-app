@@ -30,12 +30,23 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
       return json(201,{posted:true});
     }
   }
+  if (path === '/test-rooms/followed-broadcasts' && method === 'GET') {
+    const alerts = await db.prepare(`SELECT p.id,p.title,p.url,p.created,u.handle
+      FROM follows f JOIN test_category_posts p ON p.author=f.followee_id
+      JOIN users u ON u.id=p.author
+      WHERE f.follower_id=?1 AND p.category=?2 AND p.kind='video' AND p.created>=f.created_at
+      AND u.banned_at IS NULL AND ${NOT_BLOCKED_SQL('p.author')}
+      ORDER BY p.created DESC LIMIT 30`).bind(uid, EXTERNAL_LIVE_CATEGORY).all();
+    return json(200, { alerts: alerts.results.filter(alert => externalLiveLink(alert.url))
+      .map(({ id, title, created, handle }) => ({ id, title, created, handle })) });
+  }
   if(path==='/test-rooms' && method==='GET'){
     const category=url.searchParams.get('category')||'', owner=url.searchParams.get('owner')||'';
-    const rooms=await db.prepare(listing+" AND (?2='' OR r.category=?2) AND (?3='' OR u.handle=?3) ORDER BY r.created DESC LIMIT 100").bind(uid,category,owner).all();
+    const query=(url.searchParams.get('q')||'').trim().slice(0,100).toLowerCase();
+    const rooms=await db.prepare(listing+" AND (?2='' OR r.category=?2) AND (?3='' OR u.handle=?3) AND (?4='' OR instr(lower(r.title || ' ' || r.category || ' ' || u.handle),?4)>0) ORDER BY r.created DESC LIMIT 100").bind(uid,category,owner,query).all();
     const wallet=await db.prepare('SELECT '+balance+' AS balance,(SELECT COALESCE(SUM(amount),0) FROM test_room_receipts WHERE seller=?1) AS earnings').bind(uid).first();
     const receipts=await db.prepare('SELECT r.id,r.title,t.amount,t.created FROM test_room_receipts t JOIN test_rooms r ON r.id=t.room WHERE buyer=? ORDER BY t.created DESC LIMIT 100').bind(uid).all();
-    const posts=await db.prepare(`SELECT p.id,p.title,p.kind,p.url,p.category,u.handle FROM test_category_posts p JOIN users u ON u.id=p.author WHERE u.banned_at IS NULL AND ${NOT_BLOCKED_SQL('p.author')} AND (?2='' OR p.category=?2) AND (?3='' OR u.handle=?3) ORDER BY p.created DESC LIMIT 100`).bind(uid,category,owner).all();
+    const posts=await db.prepare(`SELECT p.id,p.title,p.kind,p.url,p.category,u.handle FROM test_category_posts p JOIN users u ON u.id=p.author WHERE u.banned_at IS NULL AND ${NOT_BLOCKED_SQL('p.author')} AND (?2='' OR p.category=?2) AND (?3='' OR u.handle=?3) AND (?4='' OR instr(lower(p.title || ' ' || p.category || ' ' || u.handle),?4)>0) ORDER BY p.created DESC LIMIT 100`).bind(uid,category,owner,query).all();
     return json(200,{rooms:rooms.results,posts:posts.results.filter(post => post.category.toLowerCase() !== EXTERNAL_LIVE_CATEGORY.toLowerCase() || (post.kind === 'video' && externalLiveLink(post.url))),wallet,receipts:receipts.results});
   }
   const broadcastId = path.match(/^\/test-rooms\/broadcasts\/([a-f0-9-]{36})$/)?.[1];
@@ -65,7 +76,8 @@ export async function testRoomsRoute(env,req,ctx,method,url) {
     const b=await readJson(req), category=requireString(b,'category',{max:80}),title=requireString(b,'title',{max:500});
     if(!['post','video','short','photo'].includes(b.kind)) throw new ApiError(422,'invalid_kind','Select a post type');
     let link=null;
-    if(b.kind!=='post'){
+    const creatorLink = ['music', 'merch'].includes(category.toLowerCase()) && b.kind === 'post';
+    if(b.kind!=='post' || creatorLink){
       try{const parsed=new URL(requireString(b,'url',{max:2000}));if(parsed.protocol!=='https:'||parsed.username||parsed.password)throw Error();link=parsed.href}
       catch{throw new ApiError(422,'invalid_link','Enter a public HTTPS media link')}
     }
