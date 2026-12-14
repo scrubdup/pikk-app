@@ -93,3 +93,7 @@ html body :is(#hs-live,#hs-connect) .pikk-hs-media {height:auto;min-height:86px;
 html body :is(#hs-live,#hs-connect) .hs-ph {font-size:clamp(30px,8vw,46px);}
 html body :is(#hs-live,#hs-connect) .pikk-hs-card :is(strong,small) {display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-line-clamp:unset;max-height:none;line-height:1.4;}
 html body :is(#hs-live,#hs-connect) .pikk-hs-card strong {font-size:16px;}
+
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico {width:38px!important;height:38px!important;}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a:not(.tab-primary) .tab-ico svg {width:34px!important;height:34px!important;max-width:100%!important;max-height:100%!important;}
+html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico {width:46px!important;height:46px!important;}
