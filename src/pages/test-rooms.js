@@ -15,13 +15,40 @@ function feed(data){
 export function roomShelf(category='',owner=''){
   return `<section class="card" data-room-shelf data-category="${esc(category)}" data-owner="${esc(owner)}"><h3>Rooms, topics &amp; posts</h3><div data-list class="grid-2"></div><a class="btn ghost" href="#/test-rooms?category=${encodeURIComponent(category)}&amp;owner=${encodeURIComponent(owner)}">Browse or create →</a></section>`;
 }
+export function creatorActivity(handle) {
+  const owner = encodeURIComponent(handle);
+  return `<section class="card" data-room-shelf data-creator-activity data-category="" data-owner="${esc(handle)}">
+    <h3>Creator activity</h3>
+    <nav class="row wrap" aria-label="Creator destinations">
+      <a class="btn ghost" href="#/test-rooms?owner=${owner}">Creator rooms &amp; topics</a>
+      <a class="btn ghost" href="#/test-rooms?category=External%20Live&amp;owner=${owner}">Creator broadcasts</a>
+      <a class="btn ghost" href="#/music">PIKK Music</a>
+      <a class="btn ghost" href="#/shop">PIKK Shop</a>
+    </nav>
+    <div data-list aria-live="polite"><p class="muted">Loading creator activity…</p></div>
+  </section>`;
+}
+
+function creatorActivityFeed(data) {
+  const scheduled = data.rooms.filter(room => room.starts_at && Date.parse(room.starts_at) > Date.now())
+    .sort((first, second) => Date.parse(first.starts_at) - Date.parse(second.starts_at));
+  const scheduledIds = new Set(scheduled.map(room => room.id));
+  const broadcasts = data.posts.filter(post => post.category === 'External Live');
+  const media = data.posts.filter(post => post.category !== 'External Live');
+  const section = (title, rooms, posts, empty) => `<section><h4>${esc(title)}</h4><div class="grid-2">${rooms.length || posts.length ? feed({ rooms, posts }) : `<p class="muted">${esc(empty)}</p>`}</div></section>`;
+  return section('Upcoming schedule', scheduled, [], 'No upcoming rooms are listed.') +
+    section('Shared broadcasts', [], broadcasts, 'No external broadcasts are listed.') +
+    section('Videos, photos & posts', [], media, 'No shared media is listed.') +
+    section('Community rooms & topics', data.rooms.filter(room => !scheduledIds.has(room.id)), [], 'No rooms or topics are listed.');
+}
+
 export function bindRoomShelf(root){
   const host=root.querySelector('[data-room-shelf]');
   if(!host?.dataset)return;
   const generation=currentAuthGeneration();
   const params=new URLSearchParams({category:host.dataset.category,owner:host.dataset.owner});
   request('/test-rooms?'+params).then(data=>{
-    if(host.isConnected&&isAuthGenerationCurrent(generation))host.querySelector('[data-list]').innerHTML=feed(data);
+    if(host.isConnected&&isAuthGenerationCurrent(generation))host.querySelector('[data-list]').innerHTML=host.hasAttribute('data-creator-activity') ? creatorActivityFeed(data) : feed(data);
   }).catch(e=>{if(host.isConnected&&isAuthGenerationCurrent(generation))host.querySelector('[data-list]').textContent=e.status===401?'Sign in to browse shared content.':'Shared content is unavailable.'});
 }
 function chat(messages){return `<div>${messages.map(m=>`<p>#${m.id} · <strong>@${esc(m.handle)}</strong> ${m.reply_to?'↳ #'+m.reply_to+' ':''}${esc(m.body)}</p>`).join('')||'Start the conversation.'}</div><button class="btn ghost" data-refresh>Refresh messages</button><form data-reply><label>Reply to<select name="reply_to"><option value="">New message</option>${messages.map(m=>`<option value="${m.id}">#${m.id} · ${esc(m.handle)} · ${esc(m.body.slice(0,45))}</option>`).join('')}</select></label><label>Message<textarea name="body" required maxlength="2000"></textarea></label><button class="btn primary">Send</button></form>`}
