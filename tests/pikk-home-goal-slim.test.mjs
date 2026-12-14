@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('Home: slim goal bar first (directly under player), full card removed from feed', () => {
   const home = read('src/pages/home.js');
-  assert.match(home, /\$\{appGoalCard\}\n    \$\{visualFeed\}/);
+  assert.match(home, /\$\{appGoalCard\}\s+<section[^>]*aria-label="PIKK AI Super Assistant"[\s\S]*?<\/section>\s+\$\{visualFeed\}/);
   assert.match(home, /const appGoalCard = slimGoalBar\(getAppDailyGoal\(\)\);/);
   assert.match(home, /class="home-goal-slim" id="home-app-goal" href="#\/donate"/);
   assert.match(home, /<span class="btn primary home-goal-slim-btn">Donate<\/span>/);
