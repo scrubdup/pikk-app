@@ -1,7 +1,6 @@
 import { request as homeAiRequest } from '../api/auth-client.js';
 import { publisherSection, bindPublisherFeed } from '../home-publisher-feed.js';
 import { roomShelf, bindRoomShelf } from './test-rooms.js';
-import {renderOfficialDiscovery} from '../official-discovery.js';
 import { VIDEOS, COMING_SOON, HOME_SECTIONS, YOUTUBE_MIXES, STREAMING_RELEASES } from '../data.js';
 import { notifyVideoPlaying, notifyVideoIdle, bindPageYoutubeEmbeds, bindYoutubeInterrupt, destroyPageYtPlayer } from '../player.js';
 import { listCatalog, getState, listHotLives, listRisingStreamers, getHotPosts, getMostPlayedSongToday, getAppDailyGoal, donateToGoal } from '../store.js';
@@ -683,12 +682,10 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
-    <section class="card"><h2>PIKK Entertainment</h2><div class="grid-2"><a class="btn ghost" href="#/openmic">Got Talent</a><a class="btn ghost" href="#/roast-arena">Unfiltered</a><a class="btn ghost" href="#/videos">Originals · Videos</a><a class="btn ghost" href="#/topics?topic=home-and-lifestyle">Lifestyle</a></div></section>
 
     <section class="card home-discovery-strip" aria-label="What You Need"><p class="kicker">Daily inspiration, news and conversations</p><div class="pikk-section-heading"><h2>What You Need</h2><a class="btn ghost" href="#/directory">View more →</a></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px">
-      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate'],['Politics','News & debate','#/topics?topic=politics'],['History','Learn & discuss','#/topics?topic=history'],['Cooking','Recipes','#/topics?topic=cooking'],['Fitness','Wellness','#/topics?topic=fitness'],['Gaming','Fan discussions','#/topics?topic=gaming'],['Anime','Fan discussions','#/topics?topic=anime'],['Business','Opportunities','#/topics?topic=opportunities'],['Lifestyle','Home & style','#/topics?topic=home-and-lifestyle']].map(([name,desc,href])=>`<a class="preview-card" href="${href}" style="min-width:0;padding:10px;min-height:64px;overflow-wrap:anywhere"><strong style="font-size:13px">${esc(name)}</strong><span class="muted" style="font-size:11px;line-height:1.2">${esc(desc)}</span></a>`).join('')}
+      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate'],['Politics','News & debate','#/topics?topic=politics'],['History','Learn & discuss','#/topics?topic=history'],['Cooking','Recipes','#/topics?topic=cooking'],['Fitness','Wellness','#/topics?topic=fitness'],['Gaming','Fan discussions','#/topics?topic=gaming'],['Anime','Fan discussions','#/topics?topic=anime'],['Business','Opportunities','#/topics?topic=opportunities'],['Lifestyle','Home & style','#/topics?topic=home-and-lifestyle']].map(([name,desc,href])=>`<a class="preview-card" href="${href}" style="min-width:0;padding:10px;min-height:64px;overflow-wrap:anywhere"><strong style="font-size:13px">${esc(name)}</strong><span class="muted" style="font-size:11px;line-height:1.2">${esc(desc)}</span></a>`).join('')}
     </div>${renderHomeDaily()}<p class="muted">Community discussions</p></section>
-    ${renderOfficialDiscovery()}
     ${renderHomeShowcase(`    ${renderHomeCommunityHub()}
     ${roomShelf()}
 
@@ -715,17 +712,10 @@ export function renderHome() {
 
     <section class="pikk-home-discover" aria-label="PIKK quick discovery">
       <div class="pikk-home-discover-heading">
-        <div><p class="kicker">Your world on PIKK</p><h2>Explore more</h2></div>
+        <div><p class="kicker">Search PIKK</p><h2>Quick search</h2></div>
         <a href="#/explore" class="pikk-home-explore-cta" aria-label="Open Explore search">⌕ Explore all</a>
       </div>
-      <nav class="pikk-home-discover-links" aria-label="Explore PIKK categories">
-        <a href="#/live"><span aria-hidden="true">●</span> Live</a>
-        <a href="#/videos"><span aria-hidden="true">▶</span> Videos</a>
-        <a href="#/music"><span aria-hidden="true">♫</span> Music</a>
-        <a href="#/posts"><span aria-hidden="true">▧</span> Posts</a>
-        <a href="#/community"><span aria-hidden="true">♧</span> Community</a>
-        <a href="#/games"><span aria-hidden="true">♜</span> Arcade</a>
-      </nav>
+
     </section>
     ${sellPromo}
 
