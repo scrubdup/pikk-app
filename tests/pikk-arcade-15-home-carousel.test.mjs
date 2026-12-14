@@ -20,7 +20,7 @@ test('gallery and Home slideshow share one catalog and do not claim gameplay',()
  assert.match(games,/Coming Soon/);
  assert.match(games,/not playable/);
  assert.match(games,/no cash value/);
- assert.match(home,/PIKK_GAMES\.map/);
+ assert.ok(home.includes("PIKK_GAMES.filter(game => game.name !== 'Block Wars').map"));
  assert.match(home,/data-game-slide/);
  assert.match(home,/homeArcadePosition/);
  assert.match(home,/data-arcade-prev/);
