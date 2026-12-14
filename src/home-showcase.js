@@ -15,7 +15,7 @@ const section = (id, title, seeAll, kicker, body, note = '') => `
   </section>`;
 const card = (href, media, title, sub, cls = '', badge = '') => `<a class="pikk-hs-card ${cls}" role="listitem" href="${href}"><span class="pikk-hs-media">${media}${badge ? `<span class="pikk-hs-badge">${esc(badge)}</span>` : ''}</span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</a>`;
 
-export const SHOWCASE_ORDER = ['live', 'connect', 'posts', 'videos', 'music', 'dating', 'matchup', 'battles', 'shop', 'more', 'contest'];
+export const SHOWCASE_ORDER = ['live', 'connect', 'posts', 'videos', 'music', 'dating', 'matchup', 'contest', 'battles', 'shop', 'more'];
 export const SHOWCASE_SEE_ALL = Object.freeze({ music: '#/music', posts: '#/posts', videos: '#/videos', live: '#/live', connect: '#/connect', dating: '#/dating', games: '#/games', battles: '#/giftbattles', contest: '#/contest/twerk', shop: '#/shop' });
 
 // t384u — compact cards for every feature that had no Home spot yet.
@@ -51,7 +51,7 @@ export const HOME_MORE = Object.freeze([
   ['#/privacy', 'Privacy', 'Draft privacy policy'],
 ]);
 
-export function renderHomeShowcase() {
+export function renderHomeShowcase(afterContest = '') {
   const music = STREAMING_RELEASES.map((r) => card('#/music', img(r.cover, r.title), r.title, `${r.artist} · ${r.type === 'album' ? 'Album' : 'Single'}${r.year ? ' · ' + r.year : ''}`, 'is-square', r.type === 'album' ? 'Album' : 'Track')).join('')
     + [['#/music?view=playlists', 'Playlists', 'Curated lists']].map(([h, t, s]) => card(h, '<span class="hs-ph" aria-hidden="true">♪</span>', t, s, 'is-chip')).join('');
   const mv = VIDEOS.filter((v) => v.category === 'Music Videos');
@@ -69,7 +69,7 @@ export function renderHomeShowcase() {
   const shop = MERCH.slice(0, 8).map((m) => card('#/shop', img(m.image, m.name), m.name, `$${m.price} · Foreign X-Change`, 'is-square')).join('')
     + card('#/shop', '<span class="hs-ph" aria-hidden="true">⌂</span>', 'Foreign X-Change store', 'Official merch store · checkout on merchant site', 'is-chip');
   // t356u — text-only Twerk Contest tile (no imagery), 18+ gated route.
-  const contest = `<div class="pikk-hs-contest" role="listitem"><strong class="pikk-contest-title">Twerk Contest</strong><span class="pikk-badge-18" aria-label="18 plus only">18+</span><a class="pikk-contest-enter" href="#/contest/twerk">Enter</a></div>`;
+  const contest = `<div class="pikk-hs-contest" role="listitem" style="width:100%;min-height:112px;box-sizing:border-box;padding:20px;gap:12px;flex-wrap:wrap"><strong class="pikk-contest-title" style="font-size:clamp(20px,4vw,28px)">Twerk Contest</strong><span class="pikk-badge-18" aria-label="18 plus only">18+</span><a class="pikk-contest-enter" href="#/contest/twerk">Enter</a></div>`;
   const S = {
     music: section('music', 'Music', SHOWCASE_SEE_ALL.music, 'Tracks & albums', music),
     posts: section('posts', 'Posts', SHOWCASE_SEE_ALL.posts, 'Pictures · shorts · videos', posts, 'House samples from official releases.'),
@@ -84,5 +84,5 @@ export function renderHomeShowcase() {
     more: section('more', 'App essentials', '#/directory', 'Helpful shortcuts · one tap', HOME_MORE.map(([h, t, sub]) => h ? card(h, '<span class="hs-ph" aria-hidden="true">◆</span>', t, sub, 'is-chip') : `<div class="pikk-hs-card is-chip is-soon" role="listitem"><span class="pikk-hs-media"><span class="hs-ph" aria-hidden="true">◆</span></span><strong>${esc(t)}</strong><small>${esc(sub)}</small></div>`).join('')),
     shop: section('shop', 'Shop', SHOWCASE_SEE_ALL.shop, 'Featured products & stores', shop),
   };
-  return `<div class="pikk-home-showcase" id="pikkHomeShowcase">${SHOWCASE_ORDER.map((k) => S[k]).join('')}</div>`;
+  return `<div class="pikk-home-showcase" id="pikkHomeShowcase">${SHOWCASE_ORDER.map((k) => S[k] + (k === 'contest' ? afterContest : '')).join('')}</div>`;
 }

@@ -14,6 +14,6 @@ test('Home surfaces all seven navigation groups and new communities with honest 
  assert.match(html,/aria-disabled="true"/);
  const home=readFileSync(new URL('../src/pages/home.js',import.meta.url),'utf8');
  const body=home.slice(home.indexOf('const body = `'),home.indexOf("return shellPage('Home'"));
- assert.ok(body.indexOf('${renderHomeShowcase()}')<body.indexOf('${renderHomeEcosystem()}'));
- assert.ok(body.indexOf('${renderHomeEcosystem()}')<body.indexOf('id="home-live-activity"'));
+ assert.ok(body.indexOf('${renderHomeShowcase(')<body.indexOf('${renderHomeEcosystem()}'));
+ assert.ok(body.indexOf('id="home-live-activity"')<body.indexOf('${renderHomeEcosystem()}'));
 });
