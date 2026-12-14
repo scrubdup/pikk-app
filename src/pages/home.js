@@ -1,3 +1,4 @@
+import { request as homeAiRequest } from '../api/auth-client.js';
 import { publisherSection, bindPublisherFeed } from '../home-publisher-feed.js';
 import { roomShelf, bindRoomShelf } from './test-rooms.js';
 import {renderOfficialDiscovery} from '../official-discovery.js';
@@ -668,12 +669,30 @@ export function renderHome() {
     ${appGoalCard}
     ${visualFeed}
     ${stageBlock}
+    <section class="card" aria-label="PIKK AI Super Assistant" style="border:1px solid #42649b;background:#121827;padding:16px">
+      <h2 style="color:inherit">✦ PIKK AI Super Assistant</h2>
+      <form id="homeAiComposer">
+        <textarea name="prompt" aria-label="Ask PIKK Anything" placeholder="Ask PIKK Anything…" rows="4" maxlength="2000" required style="width:100%;box-sizing:border-box;min-height:96px"></textarea>
+        <div class="row wrap"><label>📎 Attach text <input type="file" name="attachment" accept=".txt,.md,.csv,.json,.log"></label><button class="btn primary" type="submit">Send ↑</button><a class="btn ghost" href="#/ai-hub">Full assistant</a></div>
+        <p class="muted">Ask · Create · Discover · Analyze</p><p role="status" data-home-ai-status></p><div data-home-ai-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+      </form>
+    </section>
+    <section class="card" id="homeMorningBriefing" style="background:#101521;padding:16px"><h2>☀ Good morning!</h2><p>Here's what happened while you slept.</p><div class="card" style="background:#182335"><h3>✦ Your AI Morning Briefing</h3><button type="button" class="btn primary" data-briefing-load>Get world briefing</button><button type="button" class="btn ghost" data-briefing-listen hidden>Listen to your briefing</button><p data-briefing-status role="status">On-demand world briefing. Personal overnight activity is not yet connected.</p><div data-briefing-answer style="white-space:pre-wrap;overflow-wrap:anywhere"></div></div><h3>The World While You Slept</h3><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/talk?topic=news">World & Breaking News<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/money-watch">Politics & Economy<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/money-watch">Stocks & Market News<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/money-watch">Crypto & Overnight Trading<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/talk">Entertainment News<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/topics?topic=sports">Sports & Results<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/explore">Local News & Weather<span aria-hidden="true">›</span></a><h3>Your PIKK While You Slept</h3><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/posts">Posts you missed<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/live">Live highlights and replays<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/music">New music releases<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/messages">Messages and mentions<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/talk">Trending conversations<span aria-hidden="true">›</span></a><a class="btn ghost" style="display:flex;justify-content:space-between;min-height:48px;margin-bottom:6px" href="#/topics?topic=opportunities">New opportunities<span aria-hidden="true">›</span></a></section>
+    <section class="card"><h2>What's Hot 🔥</h2><div class="grid-2">
+      <a class="btn ghost" style="min-height:48px" href="#/viral-live">🔥 Viral Now</a><a class="btn ghost" style="min-height:48px" href="#/talk?topic=news">Breaking News</a><a class="btn ghost" style="min-height:48px" href="#/music">♫ New Music</a><a class="btn ghost" style="min-height:48px" href="#/talk">Trending Talks</a>
+    </div></section>
+    <section class="card"><h2>PIKK Entertainment</h2><div class="grid-2"><a class="btn ghost" href="#/openmic">Got Talent</a><a class="btn ghost" href="#/roast-arena">Unfiltered</a><a class="btn ghost" href="#/videos">Originals · Videos</a><a class="btn ghost" href="#/topics?topic=home-and-lifestyle">Lifestyle</a></div></section>
+
     <section class="card home-discovery-strip" aria-label="Explore news and conversations"><p class="kicker">News and conversations</p><div class="pikk-section-heading"><h2>What's happening</h2><a class="btn ghost" href="#/directory">View more →</a></div><div class="grid-2">
-      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['World news','Politics and international events','#/talk?topic=news-world'],['Entertainment','Music, film and culture','#/talk?topic=entertainment'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['AI & coding','Prompts, agents and tools','#/ai-hub'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
+      ${[['Girl Talk','Women’s lifestyle, wellness & conversations','#/girl-talk'],['Money Watch','Market discussion, business & crypto','#/money-watch'],['Men’s Room','Lifestyle, fitness & conversations','#/mens-room'],['Tech news','Devices and innovation','#/talk?topic=news-technology'],['Party Line','Find your state room','#/party-line'],['Camera Studio','Try original PIKK effects','#/camera-studio'],['Sports Central','Sports discussion','#/live?tab=categories'],['Creator Studio','Create posts, pictures and shorts','#/posts?compose=1'],['PIKK Lounge','Chat and communities','#/community'],['Games & battles','Arcade and competition','#/games'],['Marketplace','Shop & discover','#/marketplace'],['Education','Learning and discussion','#/topics'],['Donate & gifts','Support creators · test coins','#/donate']].map(([name,desc,href])=>`<a class="preview-card" href="${href}"><strong>${esc(name)}</strong><span class="muted">${esc(desc)}</span></a>`).join('')}
     </div><p class="muted">Community discussions</p></section>
     ${renderOfficialDiscovery()}
     ${renderHomeShowcase()}
     ${renderHomeEcosystem()}
+
+
+
+
     <section class="pikk-home-discover" aria-label="PIKK quick discovery">
       <div class="pikk-home-discover-heading">
         <div><p class="kicker">Your world on PIKK</p><h2>Discover what’s happening</h2></div>
@@ -688,9 +707,6 @@ export function renderHome() {
         <a href="#/games"><span aria-hidden="true">♜</span> Arcade</a>
       </nav>
     </section>
-
-
-
     ${sellPromo}
 
     <section class="home-arcade card" id="homeArcade" aria-label="PIKK Games featured slideshow">
@@ -752,10 +768,59 @@ export function renderHome() {
   /* t227u / reject fix: never pass badge / badgeHtml / badgeHref — HOME title stays clean */
   return shellPage('Home', body, {
     lead: 'Discover music, videos, communities, culture, games, shopping and creator tools — all in one PIKK. Features in development are marked TEST MODE or Planned.',
-  });
+  }).replace('<header class="page-head">', '<header class="page-head" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0">');
 }
 
 export function bindHome(root) {
+  const homeGoal = root.querySelector('#home-app-goal');
+  const homeHeading = root.querySelector('.page-head');
+  if (homeGoal && homeHeading) homeHeading.after(homeGoal), homeGoal.before(homeHeading), homeHeading.style.display = 'none';
+  const briefing = root.querySelector('#homeMorningBriefing');
+  if (briefing) {
+    const load = briefing.querySelector('[data-briefing-load]');
+    const listen = briefing.querySelector('[data-briefing-listen]');
+    const status = briefing.querySelector('[data-briefing-status]');
+    const answer = briefing.querySelector('[data-briefing-answer]');
+    if (new Date().getHours() >= 12) briefing.querySelector('h2').textContent = 'What you missed';
+    load.addEventListener('click', async () => {
+      load.disabled = true; status.textContent = 'Loading briefing…';
+      try {
+        const data = await homeAiRequest('/pikk-ai/chat',{method:'POST',body:{mode:'web',prompt:'Summarize verified world news from the past 12 hours as of '+new Date().toISOString()+'. Include politics, economy, markets, crypto, entertainment and sports. Distinguish market hours and cite dated sources. Do not invent prices or results.'}});
+        if (typeof data?.response !== 'string') throw new Error('No briefing returned.');
+        answer.textContent = data.response;
+        if (Array.isArray(data.sources)) for (const source of data.sources) {
+          if (!/^https:\/\//i.test(source.url)) continue;
+          const link = document.createElement('a'); link.href=source.url; link.textContent=source.title||source.url; link.target='_blank'; link.rel='noopener noreferrer'; answer.append(document.createElement('br'),link);
+        }
+        listen.hidden = !('speechSynthesis' in window); status.textContent='World briefing ready. Personal activity links are not personalized summaries.';
+      } catch(error) {status.textContent=error.message||'Briefing unavailable.';}
+      finally {load.disabled=false;}
+    });
+    listen.addEventListener('click',()=>{window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(answer.textContent));});
+  }
+
+  const ai = root.querySelector('#homeAiComposer');
+  ai?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = ai.querySelector('button[type="submit"]');
+    const status = ai.querySelector('[data-home-ai-status]');
+    const answer = ai.querySelector('[data-home-ai-answer]');
+    if (button.disabled) return;
+    const prompt = ai.elements.prompt.value.trim();
+    if (!prompt) return;
+    button.disabled = true;
+    status.textContent = 'Thinking…';
+    try {
+      const file = ai.elements.attachment.files[0];
+      if (file && (file.size > 3072 || !/\.(txt|md|csv|json|log)$/i.test(file.name))) throw new Error('Choose a supported text file up to 3 KB.');
+      const data = await homeAiRequest('/pikk-ai/chat', {method:'POST',body:{prompt,mode:'general',attachment:file ? await file.text() : undefined}});
+      if (typeof data?.response !== 'string') throw new Error('No answer returned.');
+      answer.textContent = data.response;
+      status.textContent = 'Answer ready.';
+    } catch (error) { status.textContent = error.message || 'Assistant unavailable.'; }
+    finally { button.disabled = false; }
+  });
+
   bindPublisherFeed(root);
   bindRoomShelf(root);
   const rail = root.querySelector('#pikkHomeStoryRail');
