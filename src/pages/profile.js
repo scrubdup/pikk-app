@@ -1,4 +1,4 @@
-import {roomShelf,bindRoomShelf} from './test-rooms.js';
+import {roomShelf,creatorActivity,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 import {
   getState,
@@ -305,7 +305,9 @@ export function bindProfile(root) {
             <a class="btn ghost" href="#/messages?view=new&handle=${encodeURIComponent(p.handle)}">Message</a>
             <a class="btn ghost" href="#/profile">My profile</a>
           </div>
-        </section>`;
+        </section>
+        ${creatorActivity(p.handle)}`;
+      bindRoomShelf(backendPublic);
       root.querySelector('#backendPubFollow')?.addEventListener('click', async (ev) => {
         const btn = ev.currentTarget;
         try {
