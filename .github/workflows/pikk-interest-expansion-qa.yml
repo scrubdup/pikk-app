@@ -1,0 +1,93 @@
+name: PIKK Interest Expansion QA (no deploy)
+on:
+  push:
+    branches: [review/interest-preferences-20261203]
+  pull_request:
+    branches: [master]
+    paths:
+      - 'backend/src/lib/interests.ts'
+      - 'backend/src/routes/interests.ts'
+      - 'backend/migrations/*interest*'
+      - 'backend/tests/*interest*'
+      - 'src/pages/interests.js'
+      - 'src/lib/interest-preferences.js'
+      - 'tests/pikk-interest-preferences-ui.test.mjs'
+      - '.github/workflows/pikk-interest-expansion-qa.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Run entire frontend regression suite
+        run: npm test
+  build_frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Test interest preference wiring
+        run: node --test tests/pikk-interest-preferences-ui.test.mjs
+      - name: Build frontend (no publish)
+        run: npm run build
+  build_backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Test interest preferences with local SQLite
+        run: node --test backend/tests/interest-preferences.test.mjs
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Compile Worker in dry run (no deploy or migrations)
+        working-directory: backend
+        run: npx --no-install wrangler deploy --dry-run --config wrangler.toml --outdir /tmp/pikk-interest-worker-build
+      - name: Apply database migrations ONLY to isolated local D1
+        working-directory: backend
+        run: npx --no-install wrangler d1 migrations apply pikk-engine-db --local --config wrangler.toml
+      - name: Test actual Worker locally with two isolated accounts
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --no-install wrangler dev --local --config wrangler.toml --port 8793 >/tmp/pikk-interest-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:8793/health >/dev/null; then
+              node tests/interest-worker-smoke.mjs
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Local Worker did not become healthy"
+          exit 1
+  baseline_regression:
+    # Diagnostic: run same complete tests at the reviewed, unchanged baseline.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9a77254f38e9a4c9da5b8b47f07874c89f0bf2c7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Run unchanged baseline regression suite
+        run: npm test

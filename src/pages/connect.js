@@ -105,6 +105,7 @@ export function renderConnect() {
             <a class="btn primary" href="#/communities">Explore communities</a>
             <a class="btn ghost" href="#/community">PIKK Lounge</a>
             <a class="btn ghost" href="#/messages">Messages</a>
+            <a class="btn ghost" href="#/interests">My interests</a>
           </div>
         </div>
         <div class="pikk-connect-hero-art" aria-hidden="true">
