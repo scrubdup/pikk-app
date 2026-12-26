@@ -1,6 +1,7 @@
 import { searchPikkWeb } from './pikk-ai-tools.js';
 import { askInfinityPublic, infinityConfigured } from './infinity-public-ai.js';
 import { requireVerified } from './auth.js';
+import { requirePikkAiBeta } from './pikk-ai-beta.js';
 import { ApiError, json, readJson } from './http.js';
 import { rateLimit } from './ratelimit.js';
 import { requireString } from './validate.js';
@@ -19,6 +20,7 @@ export async function pikkAiRoute(env, req, ctx) {
     throw new ApiError(503, 'pikk_ai_disabled', 'Hosted PIKK AI is awaiting activation.');
   }
   const session = requireVerified(ctx);
+  requirePikkAiBeta(env, session);
   if (!infinityConfigured(env)) throw new ApiError(503, 'infinity_not_connected', 'PIKK AI is awaiting its INFINITY connection.');
   const body = await readJson(req, 64 * 1024);
   const prompt = requireString(body, 'prompt', { max: 2000 });
