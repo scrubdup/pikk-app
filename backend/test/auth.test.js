@@ -214,6 +214,25 @@ describe('auth', () => {
     expect(cred.email_verified_at).toBe(original);
   });
 
+  it('session reads use a separate bounded budget and do not spend credential attempts', async () => {
+    const u = await newUser();
+    const ip = freshIp();
+    const t0 = Date.now(); const pinned = t0 - (t0 % 60000) + 30000;
+    const spy = vi.spyOn(Date, 'now').mockReturnValue(pinned);
+    try {
+      for (let i = 0; i < 11; i++) expect((await call('GET', '/auth/me', { ip })).status).toBe(401);
+      const first = await call('POST', '/auth/login', { ip, body: { email: u.email, password: u.password } });
+      expect(first.status).toBe(200);
+      for (let i = 0; i < 9; i++) expect((await call('POST', '/auth/login', {ip, body:{email:u.email,password:'wrong password 1'}})).status).toBe(401);
+      const blocked = await call('POST', '/auth/login', { ip, body: { email: u.email, password: u.password } });
+      expect(blocked.status).toBe(429);
+      expect(Number(blocked.res.headers.get('Retry-After'))).toBeGreaterThan(0);
+      expect((await call('GET', '/auth/me', { ip, cookie: first.cookie })).status).toBe(200);
+      for(let i=12;i<60;i++) expect((await call('GET','/auth/me',{ip})).status).toBe(401);
+      expect((await call('GET','/auth/me',{ip,cookie:first.cookie})).status).toBe(429);
+    } finally { spy.mockRestore(); }
+  });
+
   it('per-IP auth rate limit returns 429', async () => {
     const ip = '203.0.113.77'; let last;
     // Fixed 60s windows: pin the clock mid-window so the 11 calls can't straddle a boundary (CI flake).

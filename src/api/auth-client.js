@@ -35,6 +35,7 @@ export async function request(path, { method = 'GET', body } = {}) {
     err.code = data?.error?.code || 'request_failed';
     err.status = res.status;
     err.details = data?.error?.details || null;
+    if (res.status === 429) err.retryAfter = res.headers?.get?.('Retry-After') || null;
     err.requestId = data?.request_id || null;
     throw err;
   }
@@ -64,3 +65,9 @@ export const authApi = {
   resetPassword: ({ token, password }) =>
     request('/auth/reset-password', { method: 'POST', body: { token, password } }),
 };
+
+// Use the server retry interval; conservative fallback for a proxy-generated 429.
+export function signInRetrySeconds(error) {
+  const value = Number(error?.details?.retry_after_seconds ?? error?.retryAfter ?? 60);
+  return Number.isSafeInteger(value) && value > 0 ? Math.min(value, 86400) : 60;
+}

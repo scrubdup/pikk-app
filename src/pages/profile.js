@@ -18,7 +18,7 @@ import { esc, toast, shellPage } from '../ui.js';
 import { GENDER_LABELS, genderOptionsHtml } from '../../backend/src/genders.js';
 import { navigate } from '../router.js';
 import { profileRouteHref } from '../profile-links.js';
-import { authApi, isPikkApiConfigured } from '../api/auth-client.js';
+import { signInRetrySeconds, authApi, isPikkApiConfigured } from '../api/auth-client.js';
 import { noteLiveAuthMe, clearLiveAuthMe, currentAuthGeneration, isAuthGenerationCurrent, invalidateAuthProbes, getLiveAuthMeUserId } from '../auth/readiness.js';
 import { getMembershipView, requestMembershipSync } from '../membership-sync.js';
 import { membershipChipText, paintMembershipStatus } from '../membership-view.js';
@@ -408,9 +408,15 @@ export function bindProfile(root) {
     }
   });
   let signingIn = false;
+  let loginRetryUntil = 0;
   async function signIn(event) {
     event.preventDefault();
     if (signingIn) return;
+    if (Date.now() < loginRetryUntil) {
+      const status = root.querySelector('#loginStatus');
+      if (status) status.textContent = 'Please wait ' + Math.ceil((loginRetryUntil - Date.now()) / 1000) + ' seconds before trying again.';
+      return;
+    }
     const loginForm = root.querySelector('#pikkLoginForm');
     if (loginForm?.reportValidity && !loginForm.reportValidity()) return;
     signingIn = true;
@@ -432,7 +438,12 @@ export function bindProfile(root) {
       toast('Signed in');
       refresh('#/profile');
     } catch (err) {
-      const message = err?.status === 401 ? 'Sign-in could not be confirmed. Check your login and try again.' : (err?.message || 'Could not sign in');
+      let message = err?.status === 401 ? 'Sign-in could not be confirmed. Check your login and try again.' : (err?.message || 'Could not sign in');
+      if (err?.status === 429) {
+        const seconds = signInRetrySeconds(err);
+        loginRetryUntil = Date.now() + seconds * 1000;
+        message = 'Sign-in is temporarily rate limited. Wait ' + seconds + ' seconds, then try once. Do not create another account.';
+      }
       if (loginStatus) loginStatus.textContent = message;
       toast(message);
     } finally {
