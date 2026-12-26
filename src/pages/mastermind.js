@@ -90,5 +90,5 @@ export async function bindMastermind(root = document) {
   const doc = el.ownerDocument;
   updateRouteIdentity({path:'/mastermind'}, el.closest('.page'), doc.getElementById('pikkRouteAnnouncer'), doc);
   bindLivePlan(el);
-  await bindAgentControls(el.querySelector('#mastermindAgentControls'),base);
+  if(r.state==='ok') await bindAgentControls(el.querySelector('#mastermindAgentControls'),base);
 }
