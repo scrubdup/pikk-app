@@ -6,7 +6,7 @@ Scope: authentication, owner controls, Vault and email. Preserve approved visual
 - The deployed public `/health` returned `ok: true`, service pikk-api, database/auth/email-verification capability present.
 - Primary media and backup storage bindings configured; binding presence is not an upload, backup or restore test.
 - Email delivery missing its credential and verified sender; Vault signing credential absent. Membership billing disabled, payment webhook absent. No credential values collected.
-- Visiting the deployed Master Mind page as a guest showed "Not signed in"; no owner panel rendered. Server authorization still needs direct checks and a non-owner/owner test.
+- Visiting the deployed Master Mind page as a guest showed "Not signed in"; no owner panel rendered. Direct unauthenticated browser requests to /auth/me, /admin/ops/summary, /vault/health and /admin/audit all returned the JSON error code unauthenticated (Sign in required). A normal authenticated non-owner and owner test, response-header checks and CORS still need verification.
 - The Dec 21 GitHub Pages deployment passed 724 frontend tests and its CDN verification step (run 50892989473).
 - Repository's agent execution flag is disabled; live patrol/job settings and emergency controls require owner-authorized readback.
 
