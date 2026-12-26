@@ -19,7 +19,7 @@ import { GENDER_LABELS, genderOptionsHtml } from '../../backend/src/genders.js';
 import { navigate } from '../router.js';
 import { profileRouteHref } from '../profile-links.js';
 import { authApi, isPikkApiConfigured } from '../api/auth-client.js';
-import { noteLiveAuthMe, clearLiveAuthMe, currentAuthGeneration, isAuthGenerationCurrent, invalidateAuthProbes } from '../auth/readiness.js';
+import { noteLiveAuthMe, clearLiveAuthMe, currentAuthGeneration, isAuthGenerationCurrent, invalidateAuthProbes, getLiveAuthMeUserId } from '../auth/readiness.js';
 import { getMembershipView, requestMembershipSync } from '../membership-sync.js';
 import { membershipChipText, paintMembershipStatus } from '../membership-view.js';
 import { accountApi } from '../api/account-client.js';
@@ -52,7 +52,8 @@ function peopleList(title, people) {
 export function renderProfile(route) {
   const viewId = route?.parts?.[1] || null;
   const state = getState();
-  const user = isPikkApiConfigured() && state.user && state.user.authSource !== 'backend' ? null : state.user;
+  const cached = isPikkApiConfigured() && state.user && state.user.authSource !== 'backend' ? null : state.user;
+  const user = route?.path === '/sign-in' && isPikkApiConfigured() && getLiveAuthMeUserId() !== cached?.id ? null : cached;
   const { posts } = state;
   const isOwnPreview = !!(viewId && user && viewId === user.id && route?.query?.view === 'public');
   const viewingOther = !!viewId && (!user || viewId !== user.id);
@@ -136,7 +137,7 @@ export function renderProfile(route) {
   // Own profile / sign-in
   if (!user) {
     return shellPage(
-      'Profile',
+      'Sign in or create account',
       `
       <section class="pikk-profile-guest-hero" aria-label="Join PIKK">
         <p class="kicker">PIKK · YOUR PROFILE</p>
@@ -144,24 +145,27 @@ export function renderProfile(route) {
         <p>Create your PIKK account or sign in to follow creators, post, message and use account tools.</p>
         <span class="chip">${isPikkApiConfigured() ? "Account API configured · live availability not yet verified" : "Account service configuration pending"}</span>
       </section>
-      <div class="card">
+      <div class="card" id="signInCard">
+        <h3>Sign in</h3>
+        <form id="pikkLoginForm">
+        <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" required autocomplete="email" /></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" required autocomplete="current-password" /></div>
+        <button class="btn primary block" id="loginAccountBtn" type="submit">Sign in</button>
+        </form>
+        <p id="loginStatus" role="status" aria-live="polite"></p>
+        <p style="margin:10px 0 0"><a class="muted" href="#/forgot-password">Forgot password?</a></p>
+        <p class="muted" style="margin:10px 0 0">PIKK uses a secure server session cookie. Your password is not stored in browser-local profile state.</p>
+      </div>
+      <div class="card" id="createAccount">
         <p class="kicker">PIKK account</p>
         <h3>Create account</h3>
-        <div class="field"><label>Display name</label><input id="signupDisplay" autocomplete="name" maxlength="60" /></div>
-        <div class="field"><label>Username</label><input id="signupHandle" autocomplete="username" maxlength="30" placeholder="3–30 letters, numbers or _" /></div>
-        <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" /></div>
-        <div class="field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="10" placeholder="10+ chars · a letter + a number" /></div>
+        <div class="field"><label for="signupDisplay">Display name</label><input id="signupDisplay" autocomplete="name" maxlength="60" /></div>
+        <div class="field"><label for="signupHandle">Username</label><input id="signupHandle" autocomplete="username" maxlength="30" placeholder="3–30 letters, numbers or _" /></div>
+        <div class="field"><label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" /></div>
+        <div class="field"><label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="10" placeholder="10+ chars · a letter + a number" /></div>
         <div class="field"><label for="signupGender">Gender</label><select id="signupGender" required>${genderOptionsHtml()}</select><small class="muted">Chosen once at signup and cannot be changed later.</small></div>
         ${renderSignupSecurityNotice()}
         <button class="btn primary block" id="signupAccountBtn">Create PIKK account</button>
-      </div>
-      <div class="card">
-        <h3>Sign in</h3>
-        <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" /></div>
-        <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" /></div>
-        <button class="btn primary block" id="loginAccountBtn">Sign in</button>
-        <p style="margin:10px 0 0"><a class="muted" href="#/forgot-password">Forgot password?</a></p>
-        <p class="muted" style="margin:10px 0 0">PIKK uses a secure server session cookie. Your password is not stored in browser-local profile state.</p>
       </div>
       <div class="card">
         <h3>Official profile</h3>
@@ -187,6 +191,7 @@ export function renderProfile(route) {
   const following = listFollowing(user.id);
   const m = user.memberships || {};
   let body = `
+    ${user.authSource === 'backend' && getLiveAuthMeUserId() !== user.id ? '<div class="card" id="profileSessionWarning"><strong>Saved profile · session not confirmed</strong><p>Sign in again if the account service cannot confirm your session.</p><a class="btn primary" href="#/sign-in">Sign in</a></div>' : ''}
     ${user?.handle?roomShelf('',user.handle):''}
     <section class="pikk-profile-cover" aria-label="Your PIKK profile">
       <div class="pikk-profile-cover-inner">
@@ -216,6 +221,7 @@ export function renderProfile(route) {
       </div>
     </section>
 
+    <div id="profileOwnerTools" hidden></div>
     <div class="card" id="editCard">
       <h3>Edit profile</h3>
       <div class="field"><label>Bio</label>
@@ -354,12 +360,21 @@ export function bindProfile(root) {
         syncRemoteAuthUser(session.user);
         noteLiveAuthMe(session.user);
         requestMembershipSync();
-        if (!cachedUser || cachedUser.id !== session.user.id || !cachedUser.emailVerified === !session.user.email_verified) {
+        root.querySelector('#profileSessionWarning')?.remove();
+        const ownerTools = root.querySelector('#profileOwnerTools');
+        if (ownerTools && ownerTools.isConnected !== false) {
+          const isOwner = Array.isArray(session.roles) && session.roles.includes('owner');
+          ownerTools.hidden = !isOwner;
+          ownerTools.innerHTML = isOwner ? '<div class="card"><h3>Owner controls</h3><a class="btn primary" href="#/mastermind">PIKK Master Mind</a></div>' : '';
+        }
+        if (root.querySelector('#pikkLoginForm') || !cachedUser || cachedUser.id !== session.user.id || !cachedUser.emailVerified === !session.user.email_verified) {
           refresh('#/profile');
         }
       }).catch((err) => {
         if (!isAuthGenerationCurrent(probeGen)) return;
         clearLiveAuthMe();
+        const ownerTools = root.querySelector('#profileOwnerTools');
+        if (ownerTools) { ownerTools.hidden = true; ownerTools.replaceChildren(); }
         if (err?.status === 401 && cachedUser?.authSource === 'backend') {
           clearAuthenticatedUser();
           refresh('#/profile');
@@ -392,7 +407,17 @@ export function bindProfile(root) {
       toast(err?.message || 'Could not create account');
     }
   });
-  root.querySelector('#loginAccountBtn')?.addEventListener('click', async () => {
+  let signingIn = false;
+  async function signIn(event) {
+    event.preventDefault();
+    if (signingIn) return;
+    const loginForm = root.querySelector('#pikkLoginForm');
+    if (loginForm?.reportValidity && !loginForm.reportValidity()) return;
+    signingIn = true;
+    const loginBtn = root.querySelector('#loginAccountBtn');
+    if (loginBtn) loginBtn.disabled = true;
+    const loginStatus = root.querySelector('#loginStatus');
+    if (loginStatus) loginStatus.textContent = 'Signing in…';
     try {
       await authApi.login({
         email: root.querySelector('#loginEmail')?.value?.trim(),
@@ -407,9 +432,16 @@ export function bindProfile(root) {
       toast('Signed in');
       refresh('#/profile');
     } catch (err) {
-      toast(err?.message || 'Could not sign in');
+      const message = err?.status === 401 ? 'Sign-in could not be confirmed. Check your login and try again.' : (err?.message || 'Could not sign in');
+      if (loginStatus) loginStatus.textContent = message;
+      toast(message);
+    } finally {
+      signingIn = false;
+      if (loginBtn) loginBtn.disabled = false;
     }
-  });
+  }
+  root.querySelector('#pikkLoginForm')?.addEventListener('submit', signIn);
+  root.querySelector('#loginAccountBtn')?.addEventListener('click', signIn);
   root.querySelector('#resendVerifyBtn')?.addEventListener('click', async () => {
     try {
       const r = await authApi.resendVerification();

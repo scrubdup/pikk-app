@@ -3,3 +3,6 @@ html body .pikk-profile-creator-actions { display: grid; grid-template-columns: 
 html body .pikk-profile-creator-actions .btn { width: 100%; justify-content: center; text-align: center; min-height: 44px; padding: 8px 6px; font-size: 13px; white-space: nowrap; margin: 0; }
 html body #app .field input::placeholder { color: #8a919c; }
 html body #app .field input { text-overflow: ellipsis; }
+
+/* Guest sign-in and server-confirmed owner link are independent of layout display rules. */
+#pikkSignInLink[hidden], #profileOwnerTools[hidden] { display: none !important; }
