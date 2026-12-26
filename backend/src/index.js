@@ -115,7 +115,10 @@ async function route(req, env, ctx) {
   if (m === 'POST' && p === '/verification/age/consent') return postConsent(env, req, ctx);
   if (p.startsWith('/contests/') || p === '/account/gender' || p === '/admin/account/gender') { const r = await contestRoute(env, req, ctx, m, p); if (r) return r; }
 
-  if (p.startsWith('/auth/')) await rateLimit(env, `auth:${ip}`, 10, 60);
+  // Session restoration is read-only and must not exhaust the credential-attempt budget.
+  // The global IP cap above still applies; all other auth routes retain the original stricter cap.
+  if (m === 'GET' && p === '/auth/me') await rateLimit(env, `auth-session-read:${ip}`, 60, 60);
+  else if (p.startsWith('/auth/')) await rateLimit(env, `auth:${ip}`, 10, 60);
   if (m === 'POST' && p === '/auth/signup') return withCookie(await signup(env, req, await readJson(req)));
   if (m === 'POST' && p === '/auth/login') return withCookie(await login(env, req, await readJson(req)));
   if (m === 'POST' && p === '/auth/logout') return withCookie(await logout(env, req, ctx));
