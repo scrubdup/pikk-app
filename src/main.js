@@ -49,6 +49,7 @@ import { updateRouteIdentity } from './page-announcement.js';
 import { applyDrawerState } from './drawer-state.js';
 import { toggleMusicMenu, closeMusicMenu } from './music-menu.js';
 import { restoreBackendSession } from './auth/restore-session.js';
+import { getLiveAuthMeUserId, onLiveAuthChange } from './auth/readiness.js';
 import { MEMBERSHIP_EVENT } from './membership-sync.js';
 import { paintMembershipStatus } from './membership-view.js';
 import { messagesApi, isMessagesApiConfigured } from './api/messages-client.js';
@@ -170,6 +171,7 @@ const ROUTES = {
   '/vault': { render: renderMusic, bind: bindMusic },
   '/merch': { render: renderMerch, bind: bindMerch },
   '/profile': { render: renderProfile, bind: bindProfile },
+  '/sign-in': { render: renderProfile, bind: bindProfile },
   '/user': { render: renderUser, bind: bindUser },
   '/verify-email': { render: renderVerifyEmail, bind: bindVerifyEmail },
   '/forgot-password': { render: renderForgotPassword, bind: bindForgotPassword },
@@ -415,7 +417,22 @@ function setDrawer(open, restoreFocus = false) {
   }, open, restoreFocus);
 }
 
+function syncSignInEntry() {
+  const signedIn = !!getLiveAuthMeUserId();
+  const link = document.getElementById('pikkSignInLink');
+  if (link) link.hidden = signedIn;
+  const profile = document.getElementById('headerProfile');
+  if (profile) {
+    const label = signedIn ? 'Profile' : 'Sign in / Profile';
+    profile.setAttribute('aria-label', label);
+    profile.title = label;
+    const caption = profile.querySelector('.header-profile-label');
+    if (caption) caption.textContent = signedIn ? 'Profile' : 'Sign in';
+  }
+}
+
 function updateChrome(route) {
+  syncSignInEntry();
   const path = route.path;
   const aiEntry = document.getElementById('pikkAiPlayerLink');
   if (aiEntry) aiEntry.hidden = path === '/ai-hub' || path === '/home';
@@ -632,7 +649,9 @@ async function boot() {
     location.hash = '/notifications';
   });
 
+  onLiveAuthChange(syncSignInEntry);
   await restoreBackendSession();
+  syncSignInEntry();
   onRoute(render);
   startRouter();
 

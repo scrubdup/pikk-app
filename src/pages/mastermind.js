@@ -1,21 +1,25 @@
 import { bindLivePlan, renderLivePlan } from './live-plan.js';
 import { esc, shellPage } from '../ui.js';
 import { asset } from '../asset.js';
+import { currentAuthGeneration, isAuthGenerationCurrent } from '../auth/readiness.js';
+import { updateRouteIdentity } from '../page-announcement.js';
 import { apiBase, loadOpsSummary, displayStatus, PANEL_LABELS } from '../mastermind.js';
+import { getPikkApiBase } from '../api/auth-client.js';
 
 import {bindAgentControls} from './mastermind-agent-controls.js';
 
 const MESSAGES = {
-  loading: ['Checking…', 'Contacting the PIKK API.'],
+  loading: ['Checking access…', 'Contacting the PIKK account service.'],
   not_connected: ['Not connected', 'The PIKK API is not connected to this build yet, so there is no live data to show. Nothing on this screen is simulated.'],
-  unauthenticated: ['Not signed in', 'Sign in with the PIKK owner account to view Master Mind.'],
-  forbidden: ['Not authorized', 'Master Mind is owner-only. The server refused this account.'],
+  unauthenticated: ['Not signed in', 'Sign in to your PIKK account to continue.'],
+  forbidden: ['Not authorized', 'This account does not have access to the requested page.'],
   error: ['Unavailable', 'The PIKK API returned an error. No data is shown rather than guessing.'],
 };
 
 function stateCard(state) {
   const [title, body] = MESSAGES[state] || MESSAGES.error;
-  return `<article class="card mastermind-state" data-mastermind-state="${esc(state)}"><strong>${esc(title)}</strong><p class="muted">${esc(body)}</p></article>`;
+  const action = state === 'unauthenticated' ? '<a class="btn primary" href="#/sign-in">Sign in</a>' : state === 'forbidden' ? '<a class="btn ghost" href="#/profile">Back to Profile</a>' : '';
+  return `<article class="card mastermind-state" data-mastermind-state="${esc(state)}"><strong>${esc(title)}</strong><p class="muted">${esc(body)}</p>${action}</article>`;
 }
 
 function detailRows(detail) {
@@ -59,21 +63,32 @@ const plannedTeam = [
 ];
 function renderPlannedTeam(){return '<section class="card"><h2>Security response and service team · mixed readiness</h2><p>Guardian may recommend additional isolated workers within an owner-approved limit. No autonomous credential issuance, network retaliation or production code deployment. Sentinel and the current patrol remain independent.</p><ul>'+plannedTeam.map(([name,job])=>'<li><strong>'+esc(name)+'</strong> · '+esc(job)+'</li>').join('')+'</ul></section>';}
 export function renderMastermind() {
-  return shellPage('PIKK Master Mind', `
-    <div class="mastermind">
-      <header class="row wrap mastermind-head"><img src="${esc(asset('brand/pikk-logo-official.png'))}" alt="PIKK" width="40" height="40" loading="eager"/>
-        <p class="muted">Owner-only operations view. Monitoring is read-only; agent emergency controls are separate and available only when authorized by the server.</p></header>
-      <div id="mastermindBody">${stateCard('loading')}</div>
-    </div>`, { badge: 'OWNER ONLY' });
+  // A private route must not render its title, panel names or controls before the
+  // server has accepted the owner session. A guest sees only neutral account access.
+  return shellPage('Account access', '<div class="mastermind" id="mastermindBody">'+stateCard('loading')+'</div>');
 }
 
 export async function bindMastermind(root = document) {
   const el = root.querySelector('#mastermindBody');
   if (!el) return;
-  const base=apiBase(import.meta.env || {});
+  const base=apiBase({ VITE_PIKK_API_BASE: getPikkApiBase() });
+  const generation = currentAuthGeneration();
   const r = await loadOpsSummary(base);
-  if(el.isConnected===false)return;
-  el.innerHTML = r.state === 'ok' ? renderPanels(r.summary)+renderPlannedTeam()+renderLivePlan()+'<div id="mastermindAgentControls"></div>' : stateCard(r.state);
+  if (el.isConnected === false || !isAuthGenerationCurrent(generation)) return;
+  if (r.state !== 'ok') {
+    el.innerHTML = stateCard(r.state);
+    return;
+  }
+  const heading = el.closest('.page')?.querySelector('h1');
+  if (heading) {
+    heading.textContent = 'PIKK Master Mind ';
+    heading.insertAdjacentHTML('beforeend', '<span class="badge-phase">OWNER ONLY</span>');
+  }
+  el.innerHTML = `<header class="row wrap mastermind-head"><img src="${esc(asset('brand/pikk-logo-official.png'))}" alt="PIKK" width="40" height="40" loading="eager"/>
+    <p class="muted">Owner-only operations view. Monitoring is read-only; agent emergency controls are separate and available only when authorized by the server.</p></header>`
+    +renderPanels(r.summary)+renderPlannedTeam()+renderLivePlan()+'<div id="mastermindAgentControls"></div>';
+  const doc = el.ownerDocument;
+  updateRouteIdentity({path:'/mastermind'}, el.closest('.page'), doc.getElementById('pikkRouteAnnouncer'), doc);
   bindLivePlan(el);
   if(r.state==='ok') await bindAgentControls(el.querySelector('#mastermindAgentControls'),base);
 }

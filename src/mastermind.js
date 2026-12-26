@@ -22,7 +22,7 @@ export async function loadOpsSummary(base, fetchImpl = globalThis.fetch) {
   if (!res.ok) return { state: 'error', status: res.status };
   try {
     const summary = await res.json();
-    if (!summary || typeof summary.panels !== 'object') return { state: 'error', status: res.status };
+    if (!summary || !summary.panels || typeof summary.panels !== 'object' || Array.isArray(summary.panels)) return { state: 'error', status: res.status };
     return { state: 'ok', summary };
   } catch { return { state: 'error', status: res.status }; }
 }
