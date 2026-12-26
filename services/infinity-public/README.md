@@ -19,6 +19,9 @@ From this folder:
 
 Tested: relay validation, disabled state, stripping request headers and unexpected result fields, refusal of owner/tools/image requests, fixed route, size cap, upstream failures, independent fixed system instruction, HTTP authentication and rejection before mock inference. Mock tests are not live deployment evidence, a prompt-injection-proof model, a general application security audit, or a guarantee of provider privacy. Public output still requires separate safety/quality evaluation and appropriate user-facing privacy notice. No use of private ATLAS or owner-specific training.
 
+## Real-model smoke test (dedicated host only)
+After installing and warming the approved local model, starting the gateway, and providing the same protected `PUBLIC_INFERENCE_TOKEN` to the test process, run `python3 host/smoke.py` from this folder on the isolated inference host. It sends only synthetic test prompts to loopback, verifies denied requests, checks response contracts, measures cold/warm and two-request latency, and prints sample answers for manual quality review (injection response text is withheld). Exit 0 does not establish privacy, refusal quality, or production readiness. Verify these independently, including cold-start behavior before warming and the Access/relay/staging end-to-end checks above. Do not enter credentials into a command line or share them in screenshots. This harness passed against a synthetic mock gateway; real-model testing is still pending.
+
 Sources (official documentation):
 - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/http/
 - https://developers.cloudflare.com/workers/previews/
