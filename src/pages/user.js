@@ -1,6 +1,7 @@
 import {creatorActivity,bindRoomShelf} from './test-rooms.js';
 import { supportLink } from '../creator-support.js';
 // Server user profile (#/user?h=handle): data from GET /users/:handle; Message / Report / Block.
+import { favorites } from '../circle-store.js';
 import { getState } from '../store.js';
 import { esc, toast, shellPage } from '../ui.js';
 import { navigate } from '../router.js';
@@ -19,6 +20,7 @@ export function renderServerUserCard(u, { selfHandle = '' } = {}) {
     ${u.bio ? `<p>${esc(u.bio)}</p>` : ''}
     ${self ? '' : `<div class="row wrap" style="gap:6px;margin-top:8px">
       <button type="button" class="btn" data-user-follow="${esc(handle)}">Follow</button>
+      <button type="button" class="btn ghost" data-user-favorite="${esc(handle)}" aria-pressed="${favorites.has(handle)}">${favorites.has(handle) ? "★ Favorited" : "☆ Favorite"}</button>
       ${supportLink(handle)}
       <button type="button" class="btn primary" data-user-message="${esc(handle)}">Message</button>
       <button type="button" class="btn ghost pikk-safety-tap" data-user-flag="block" data-peer-handle="${esc(handle)}">Block</button>
@@ -39,6 +41,12 @@ export function renderUser(route) {
 /** Bind Message / Report / Block on a rendered server user card. */
 export function bindServerUserActions(host) {
   bindRoomShelf(host);
+  host.querySelectorAll("[data-user-favorite]").forEach(button => button.addEventListener("click", () => {
+    const selected = favorites.toggle(button.dataset.userFavorite);
+    button.setAttribute("aria-pressed", String(selected));
+    button.textContent = selected ? "★ Favorited" : "☆ Favorite";
+    toast(selected ? "Added to device favorites" : "Removed from device favorites");
+  }));
   host.querySelectorAll('[data-user-follow]').forEach(control => control.addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;
