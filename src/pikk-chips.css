@@ -349,7 +349,7 @@ html body #app .pikk-home-circle-ring > img {
   max-width: none;
   object-fit: contain;
   object-position: center;
-  clip-path: none;
+  clip-path: none !important;
   border: 0;
   background: #06080e;
 }
