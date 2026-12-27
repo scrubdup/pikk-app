@@ -339,12 +339,40 @@ html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.on .tab-ico {
 html body #app .pikk-home-circle-ring {
   position: relative;
 }
+/* Preserve the entire source image, including its corners. The bevel belongs to the frame,
+   not the photo: a 6px inner inset keeps a rectangular photo clear of the 12px outer cut. */
 html body #app .pikk-home-circle-ring > img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+  clip-path: none !important;
+  border: 0;
+  background: #06080e;
+}
+html body #app .pikk-home-circle-ring > img[data-story-image-failed] { display: none !important; }
+html body #app .pikk-home-circle > span:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The arcade retains its approved catalog and artwork, but the launch status is unmistakable. */
+html body #app .pikk-arcade-release {
+  color: #fff;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 900;
+  line-height: 1.15;
+  margin: 8px 0;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-shadow: 0 0 9px #278affaa;
+  overflow-wrap: anywhere;
 }
 html body #app .pikk-home-circle-ring > .pikk-home-circle-plus {
   inset: auto 5px 5px auto;
