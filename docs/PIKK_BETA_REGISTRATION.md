@@ -1,0 +1,22 @@
+# PIKK invitation-only registration (draft)
+
+Owner direction: continue building and testing free software first. Defer ASUS hardware upgrades, dedicated inference hosting and live INFINITY integration until the end of the roadmap. No paid services or production deployment in this change. The separate INFINITY adapter remains disabled pending host, security, real-model and owner approval checks.
+
+## What this provides
+Optional new-account registration gate for the first group of up to 50 active invitations. Each private 256-bit random code is bound to a particular normalized email and expiry. The API validates the invitation before account lookup, password hashing and database writes. Only the digest and expiry are configured server-side. Existing unique email/handle constraints still prevent registering the same account twice. No additional database migration, automatic email service, account privilege, payment, or AI access. The user must still complete the standard email verification separately. Existing accounts and existing login, recovery and verification flows are unaffected.
+
+## Staging and operator steps (do not enable yet)
+1. Review the code and full CI; independently verify the new signup form on mobile/desktop and ensure other signup paths have the invite form. Use a separate staging environment with synthetic addresses, no production secrets.
+2. On a private owner computer run `node scripts/create-beta-signup-invitations.mjs`. Enter one approved tester email per line; end input (Unix Ctrl+D / Windows Ctrl+Z then Enter). The script emits private per-recipient codes plus a digest-only JSON manifest, expiring in seven days. Run privately, never in CI, screenshots, ChatGPT, shell history or shared logs; if saving output, restrict access and delete it after securely distributing the invites. No external calls.
+3. Copy only the JSON array named manifest into the encrypted runtime secret `PIKK_SIGNUP_INVITE_MANIFEST`; do not copy codes or emails into source or shared configuration. Set `PIKK_SIGNUP_INVITES_REQUIRED=true` only in staging until owner approval. Setting is absent or false by default; malformed enabled configuration returns 503. An empty valid manifest with the gate enabled denies all new registration.
+4. Distribute each code privately to the corresponding tester after the required enrollment and age checks. Verify new signup, incorrect email/code, expiration, duplicate account, email delivery, verified ordinary member role, existing account login, and recovery. Email delivery to testers requires a verified sender domain; an email provider configured in the UI is not evidence of delivery to others.
+5. For ongoing invite revocation or replacement, update the manifest: keep unexpired approved digests, remove revoked/redeemed digests and rotate codes as needed. Removal prevents future signup after the updated configuration takes effect; it does not terminate any account or active session. If an account can later be hard-deleted, remove its invite digest rather than relying on email uniqueness.
+6. Only after review and explicit launch authorization can production signup be restricted. To pause registration entirely, keep the feature enabled and use an empty manifest; deliberately turning it off restores ordinary signup. No paid plan change.
+
+## Boundaries
+This restricts registration, not all site access or already-created accounts. It does not enforce 18+ age assurance or vet invitees, close guest content, create a total lifetime member cap, verify provider delivery, or activate PIKK AI. AI beta membership is independently restricted in the INFINITY adapter. A production signup restriction requires separate acceptance of these limits and appropriate moderation, privacy and verification checks. No real testers have received invitations.
+
+## Local testing evidence
+- Nine passing Node tests: defaults, valid/missing/incorrect/expired invitations, malformed config, denial before DB access, existing account guard, POST-only code, form integration source check, local generator.
+- Synthetic signup/login/email verification smoke against an in-memory SQLite schema and D1-like interface passed. This schema is not the actual production D1 database.
+- Added Cloudflare local-D1 integration test for CI; not run in this workspace. Full repo build, browser/visual verification, Worker CI and staging/live test remain pending. No production variables or data changed.
