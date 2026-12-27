@@ -1,0 +1,39 @@
+name: PIKK All Routes Responsive Audit
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/audit-all-routes.mjs'
+      - '.github/workflows/pikk-all-routes-audit.yml'
+jobs:
+  all-routes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start isolated UI preview
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/pikk-audit-vite.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/pikk-audit-vite.log
+          exit 1
+      - name: Audit every registered route on phone and desktop
+        run: node scripts/audit-all-routes.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pikk-all-routes-audit
+          path: visual-review/full-app/
+          retention-days: 7
+          if-no-files-found: warn
