@@ -18,7 +18,21 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm install --no-save --package-lock=false playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Read-only production provider readiness
+        env:
+          PIKK_API_URL: ${{ vars.PIKK_API_BASE }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {runPhase1} from './scripts/phase1-readiness.mjs';
+          try {
+            if (!process.env.PIKK_API_URL) throw new Error('API origin missing');
+            const result=await runPhase1({api:new URL(process.env.PIKK_API_URL).origin,app:'https://scrubdup.github.io'});
+            console.log(JSON.stringify(result,null,2));
+          } catch {
+            console.log(JSON.stringify({result:'configuration_blocked',launchVerified:false}));
+          }
+          NODE
       - name: Start isolated UI preview
         run: |
           npm run dev -- --host 127.0.0.1 > /tmp/pikk-audit-vite.log 2>&1 &
