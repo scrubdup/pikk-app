@@ -38,12 +38,16 @@
 .home-goal-slim-bar{flex:1 1 auto;height:8px;border-radius:99px;background:#1a1f2b;overflow:hidden;min-width:50px}
 .home-goal-slim-bar>span{display:block;height:100%;background:linear-gradient(90deg,#ff3137,#c0c6cf,#2f6bff);border-radius:99px;min-width:4px}
 .home-goal-slim-btn{flex:0 0 auto;padding:7px 14px!important;font-size:12px;min-height:0}
-/* Owner-requested compact player: retain controls and original palette. */
-html:root { --sp-h: 86px; }
-html body #dbs-sticky-player .sp-meta{position:relative}
-html body #dbs-sticky-player .sp-tag{position:absolute;top:-13px;right:0;margin:0;line-height:1.3;font-size:8px;padding:0 5px;background:#0b0d13;z-index:1}
+/* Keep every player label and time inside the player, including narrow handsets. */
+html:root { --sp-h: 104px; }
+html body #dbs-sticky-player .sp-meta{position:relative;min-width:0;display:flex;flex-direction:column;gap:0}
+html body #dbs-sticky-player .sp-tag{position:static;align-self:flex-start;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;line-height:1.15;font-size:8px;padding:0 5px;background:#0b0d13}
+html body #dbs-sticky-player .sp-title{line-height:1.15}
+html body #dbs-sticky-player .sp-sub{line-height:1.15}
 html body #dbs-sticky-player .sp-plays:empty{display:none}
-html body #dbs-sticky-player .sp-plays{position:absolute;bottom:-6px;right:0;font-size:9px}
+html body #dbs-sticky-player .sp-plays{position:static;margin:0;line-height:1.15;font-size:9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+html body #dbs-sticky-player .sp-progress{margin-top:2px}
+html body #dbs-sticky-player .sp-times{line-height:1.15;margin-top:0}
 /* t353u Payments hub */
 .pikk-pay-intro{color:#c0c6cf}
 .pikk-pay-list{display:grid;gap:10px}
