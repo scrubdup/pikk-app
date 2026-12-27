@@ -124,7 +124,8 @@ export const CREATE_MENU_GROUPS = Object.freeze([
     "items": [
       {
         "title": "PIKK Creator Studio",
-        "detail": "Planned · production creator tools",
+        "href": "#/creator-studio",
+        "detail": "Camera, private media, music drafts and publishing tools",
         "icon": "explore"
       },
       {
