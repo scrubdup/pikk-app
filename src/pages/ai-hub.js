@@ -17,7 +17,7 @@ export function renderAiHub() {
   return shellPage('PIKK AI', `
     <section class="pikk-ai-workspace card" aria-label="PIKK AI assistant">
       <div class="pikk-ai-toolbar">
-        <span class="chip">Hosted preview</span>
+        <span class="chip">Hosted preview</span><span class="muted pikk-ai-engine-note">INFINITY engine connection pending</span>
         <div class="row wrap">
           <button type="reset" form="pikk-ai-form" class="btn ghost" data-ai-reset>New chat</button>
           <a class="btn ghost" href="#/support?s=tickets">Support</a>
@@ -49,7 +49,7 @@ export function renderAiHub() {
           <button type="button" class="btn ghost" data-ai-export disabled>Download chat</button>
         </div>
       </form>
-      <p class="muted"><a href="#/profile">Sign in with a verified PIKK account</a> to use the hosted preview when available.</p>
+      <p class="muted"><a href="#/profile">Sign in with a verified PIKK account</a> to use the hosted preview when available. PIKK AI is the public-facing assistant; the isolated INFINITY connection is not active yet.</p>
     </section>
     <details class="card pikk-ai-resources"><summary>AI and technology communities</summary>
       <div class="grid-2">${topics.map(([name, href]) => `<a class="btn ghost" href="${esc(href)}">${esc(name)}</a>`).join('')}</div>
