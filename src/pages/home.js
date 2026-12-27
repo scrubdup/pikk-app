@@ -645,6 +645,7 @@ export function renderHome() {
     </section>
     <section class="card" aria-label="PIKK AI Super Assistant" style="border:1px solid #42649b;background:#121827;padding:clamp(18px,4vw,28px);margin-block:12px;border-radius:18px">
       <h2 style="color:#69aaff;font-size:clamp(22px,5vw,30px);margin:0 0 6px">✦ PIKK AI Super Assistant</h2>
+      <p class="muted pikk-ai-engine-note" style="margin:0 0 10px;font-size:12px">INFINITY engine connection pending · hosted preview only</p>
       <form id="homeAiComposer">
         <textarea name="prompt" aria-label="Ask PIKK Anything" placeholder="Ask PIKK Anything…" rows="5" maxlength="2000" required style="width:100%;box-sizing:border-box;min-height:148px;resize:vertical;background:#1b2432;border:0;border-radius:16px;padding:14px;font-size:16px"></textarea>
         <div class="row wrap"><label class="btn ghost" style="position:relative;overflow:hidden;min-height:44px">📎 Attach<input aria-label="Attach text file" type="file" name="attachment" accept=".txt,.md,.csv,.json,.log" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer"></label><button class="btn primary" type="submit">Send ↑</button><a class="btn ghost" href="#/ai-hub">Full assistant</a></div>
@@ -880,7 +881,17 @@ export function bindHome(root) {
     }
     const prev = root.querySelector('[data-story-prev]'), next = root.querySelector('[data-story-next]');
     const update = () => { prev.disabled = rail.scrollLeft <= 1; next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2; };
-    const scroll = direction => rail.scrollBy({left:direction * Math.max(90, rail.clientWidth * .75), behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth'});
+    const scroll = direction => {
+      const card = rail.querySelector('.pikk-home-circle');
+      if (!card) return;
+      const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      const step = card.getBoundingClientRect().width + gap;
+      if (step <= 0) return;
+      const visible = Math.max(1, Math.round((rail.clientWidth + gap) / step));
+      const index = Math.round(rail.scrollLeft / step);
+      const left = Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, (index + direction * visible) * step));
+      rail.scrollTo({left, behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth'});
+    };
     prev.addEventListener('click', () => scroll(-1)); next.addEventListener('click', () => scroll(1));
     rail.addEventListener('scroll', update, {passive:true});
     rail.addEventListener('keydown', e => { if (e.target === rail && ['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); scroll(e.key === 'ArrowLeft' ? -1 : 1); } });
