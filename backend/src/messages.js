@@ -146,7 +146,7 @@ export async function messagesRoute(env, req, ctx, method, path) {
     const before = new URL(req.url).searchParams.get('before');
     let cursor = null;
     if (before !== null) {
-      if (!/^[\\w-]{1,80}$/.test(before)) throw new ApiError(422, 'validation_failed', 'Invalid message cursor');
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(before)) throw new ApiError(422, 'validation_failed', 'Invalid message cursor');
       cursor = await env.DB.prepare('SELECT id,created_at FROM messages WHERE conversation_id=? AND id=? AND deleted_at IS NULL').bind(id,before).first();
       if (!cursor) throw new ApiError(404, 'not_found', 'Message cursor not found');
     }
