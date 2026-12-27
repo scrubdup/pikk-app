@@ -81,12 +81,12 @@ try {
     await page.locator('#splash').waitFor({state:'hidden',timeout:15000});
     let current = '/home';
     for (const path of size.paths) {
-      errors = [];
+      if (path !== '/home') errors = [];
       const row = { viewport:size.name, route:path, errors:[], overflow:0, brokenLocalImages:[], observations:[] };
       try {
         if (current !== path) {
           await page.evaluate(path => { window.__pikkAuditPrev = document.getElementById('app')?.firstElementChild; location.hash = path; }, path);
-          await page.waitForFunction(() => document.getElementById('app')?.firstElementChild && document.getElementById('app').firstElementChild !== window.__pikkAuditPrev, {timeout:6000});
+          await page.waitForFunction(() => document.getElementById('app')?.firstElementChild && document.getElementById('app').firstElementChild !== window.__pikkAuditPrev, undefined, {timeout:6000});
         }
         await page.locator('#app').waitFor({state:'visible',timeout:6000});
         await page.waitForTimeout(360);
@@ -126,11 +126,13 @@ try {
         if (report.broken.length) row.observations.push({brokenLocalImages: report.broken});
         if (path === '/home') await inspectStory(page);
         if (path === '/games') await inspectGames(page);
-        await page.evaluate(()=>window.scrollTo(0,0));
-        await page.screenshot({path:folder+'/'+size.name+'-'+path.slice(1).replaceAll('/','-')+'.png',animations:'disabled',timeout:10000});
       } catch (e) {
         row.errors.push(String(e.message));
       }
+      try {
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.screenshot({path:folder+'/'+size.name+'-'+path.slice(1).replaceAll('/','-')+'.png',animations:'disabled',timeout:10000});
+      } catch (e) { row.errors.push('Screenshot: '+String(e.message)); }
       row.errors.push(...errors);
       rows.push(row);
       console.log(size.name+' '+path+': '+(row.errors.length ? row.errors.join('; ') : 'PASS')+(row.observations.length?' · '+row.observations.length+' layout observations':''));
