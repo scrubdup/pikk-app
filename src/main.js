@@ -113,6 +113,8 @@ import { renderMensRoom, bindMensRoom } from './pages/mens-room.js';
 import { renderDirectory } from './pages/directory.js';
 import { renderPartyLine, bindPartyLine } from './pages/party-line.js';
 import { renderCameraStudio, bindCameraStudio } from './pages/camera-studio.js';
+import { renderCreatorStudio, bindCreatorStudio } from './pages/creator-studio.js';
+import './pikk-creator-studio.css';
 import { bindAiHub, renderAiHub } from './pages/ai-hub.js';
 import { renderMoneyWatch } from './pages/money-watch.js';
 import { renderTalk, renderTopicPosts, bindTopicPosts } from './pages/topic-posts.js';
@@ -231,6 +233,7 @@ const ROUTES = {
   '/money-watch': { render: renderMoneyWatch },
   '/party-line': { render: renderPartyLine, bind: bindPartyLine },
   '/camera-studio': { render: renderCameraStudio, bind: bindCameraStudio },
+  '/creator-studio': { render: renderCreatorStudio, bind: bindCreatorStudio },
   '/ai-hub': { render: renderAiHub, bind: bindAiHub },
   '/mens-room': { render: renderMensRoom, bind: bindMensRoom },
   '/girl-talk': { render: renderGirlTalk, bind: bindGirlTalk },

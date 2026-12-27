@@ -1,0 +1,15 @@
+/* Scope all styling to the Creator Studio route. Preserve approved chrome, player and seven tabs. */
+.pikk-creator-studio { width: 100%; min-width: 0; max-width: 1000px; margin: 0 auto; padding-bottom: 16px; }
+.pikk-creator-studio .pikk-studio-intro { display: grid; gap: 10px; margin-bottom: 14px; }
+.pikk-creator-studio .pikk-studio-intro h2, .pikk-creator-studio .pikk-studio-intro p { margin: 0; }
+.pikk-creator-studio .pikk-studio-intro .btn { justify-self: start; }
+.pikk-creator-studio .pikk-studio-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.pikk-creator-studio .pikk-studio-tool { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; margin: 0; }
+.pikk-creator-studio .pikk-studio-tool h3, .pikk-creator-studio .pikk-studio-tool p { margin: 0; overflow-wrap: anywhere; }
+.pikk-creator-studio .pikk-studio-tool p { flex: 1; }
+.pikk-creator-studio .btn { min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.pikk-creator-studio #vaultMediaFile { max-width: 100%; min-width: 0; }
+@media (max-width: 620px) {
+  .pikk-creator-studio .pikk-studio-grid { grid-template-columns: minmax(0,1fr); }
+  .pikk-creator-studio .pikk-studio-tool .btn, .pikk-creator-studio .pikk-studio-intro .btn { width: 100%; }
+}
