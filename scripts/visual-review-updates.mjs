@@ -42,10 +42,12 @@ for (const [name, width, height] of [['mobile', 390, 844], ['desktop', 1440, 900
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (overflow > 3) throw new Error(name + ': horizontal overflow ' + overflow + 'px');
   await page.screenshot({ path: 'visual-review/updates-' + name + '.png', fullPage: true });
-  for (const [route, heading] of [['support', 'PIKK Support'], ['communities', 'PIKK Communities'], ['profile', 'Profile']]) {
+  for (const [route, heading] of [['support', 'PIKK Support'], ['communities', 'PIKK Communities'], ['profile', 'Sign in or create account']]) {
     await page.locator('.pikk-update-card a[href="#/' + route + '"]').first().click();
     await page.waitForURL(url => url.hash === '#/' + route, { timeout: 10000 });
     await page.locator('#app h1').getByText(heading, { exact: false }).waitFor({ state: 'visible', timeout: 10000 });
+    // The guest Profile destination now intentionally opens sign-in; assert the real form, not an obsolete Profile heading.
+    if (route === 'profile') await page.locator('#signInCard').waitFor({ state: 'visible', timeout: 10000 });
     await page.goto('http://127.0.0.1:5173/#/updates', { waitUntil: 'domcontentloaded' });
     await page.locator('.pikk-update-card').first().waitFor({ state: 'visible' });
   }
