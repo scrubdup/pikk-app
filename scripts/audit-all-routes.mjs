@@ -25,14 +25,17 @@ await mkdir('visual-review/full-app', { recursive: true });
 const folder = 'visual-review/full-app';
 async function inspectStory(page) {
   const images = page.locator('#pikkHomeStoryRail .pikk-home-circle-ring > img');
+  await images.first().waitFor({state:'attached',timeout:8000});
   assert.ok(await images.count() > 0, 'Home story artwork missing');
   const styles = await images.evaluateAll(nodes => nodes.map(el => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect();
     return { fit:s.objectFit, clip:s.clipPath, width:r.width, height:r.height,
+      failed: el.hasAttribute('data-story-image-failed'), fallback: !!el.parentElement.querySelector('.pikk-home-circle-avatar'),
       inside: r.left >= p.left && r.right <= p.right + .5 && r.top >= p.top && r.bottom <= p.bottom + .5 };
   }));
-  assert.ok(styles.every(s => s.fit === 'contain' && s.clip === 'none'), 'Story images still cover-cropped or clipped');
+  assert.ok(styles.every(s => s.fit === 'contain' && s.clip === 'none'), 'Story images still cover-cropped or clipped: '+JSON.stringify(styles.slice(0,3))); 
+  assert.ok(styles.filter(s => s.failed).every(s=>!s.width && s.fallback), 'Unavailable artwork should show the existing avatar');
   assert.ok(styles.filter(s => s.width && s.height).every(s => s.inside), 'Story artwork exceeds its frame');
   // Check rectangular source artwork in a real frame without changing production media.
   const first = images.first();
@@ -41,19 +44,32 @@ async function inspectStory(page) {
       const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d'); ctx.fillStyle = '#162a64'; ctx.fillRect(0,0,w,h);
       ctx.fillStyle = '#ff3137'; ctx.fillRect(0,0,8,8); ctx.fillRect(w-8,h-8,8,8);
-      const saved = img.getAttribute('src'), failed = img.getAttribute('data-story-image-failed');
-      img.removeAttribute('data-story-image-failed'); img.src = canvas.toDataURL();
+      // A test-only image in the real story frame avoids mutating its original external
+      // content or racing its error listener when the external origin is blocked.
+      const fixture = document.createElement('img');
+      fixture.alt = ''; fixture.src = canvas.toDataURL();
+      img.parentElement.append(fixture);
       try {
-        await img.decode();
-        const cs = getComputedStyle(img), r = img.getBoundingClientRect();
-        return {w:img.naturalWidth,h:img.naturalHeight,fit:cs.objectFit,clip:cs.clipPath,visible:r.width>0&&r.height>0};
-      } finally {
-        if (saved !== null) img.setAttribute('src',saved);
-        if (failed !== null) img.setAttribute('data-story-image-failed',failed);
-      }
+        await fixture.decode();
+        const cs = getComputedStyle(fixture), r = fixture.getBoundingClientRect();
+        return {w:fixture.naturalWidth,h:fixture.naturalHeight,fit:cs.objectFit,clip:cs.clipPath,visible:r.width>0&&r.height>0};
+      } finally { fixture.remove(); }
     }, [width,height]);
     assert.deepEqual(result, {w:width,h:height,fit:'contain',clip:'none',visible:true});
   }
+}
+async function inspectPlayer(page) {
+  const misplaced = await page.evaluate(() => {
+    const player = document.querySelector('#dbs-sticky-player .sp-row');
+    if (!player || !player.getClientRects().length) return [];
+    const rect = player.getBoundingClientRect();
+    return [...player.querySelectorAll('.sp-tag,.sp-title,.sp-plays,.sp-progress,.sp-times')].filter(el=>{
+      if (getComputedStyle(el).display === 'none' || !el.getClientRects().length) return false;
+      const r = el.getBoundingClientRect();
+      return r.height>0 && (r.top<rect.top-2 || r.bottom>rect.bottom+2);
+    }).map(el=>el.className);
+  });
+  assert.deepEqual(misplaced,[],'Player labels extend outside the player row');
 }
 async function inspectGames(page) {
   const title = page.locator('.pikk-arcade-release');
@@ -124,7 +140,7 @@ try {
         assert.ok(!report.tabOverflow,'Bottom tab navigation overflows viewport');
         if (report.overflow>2) row.errors.push('Document horizontal overflow: '+report.overflow+'px');
         if (report.broken.length) row.observations.push({brokenLocalImages: report.broken});
-        if (path === '/home') await inspectStory(page);
+        if (path === '/home') { await inspectStory(page); await inspectPlayer(page); }
         if (path === '/games') await inspectGames(page);
       } catch (e) {
         row.errors.push(String(e.message));
