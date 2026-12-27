@@ -1,4 +1,5 @@
 import { ApiError, clientIp } from './http.js';
+import { requireBetaInvitation } from './beta-registration.js';
 import { hashPassword, verifyPassword, randomToken, sha256Hex, newId } from './crypto.js';
 import { validateSignup, validateLogin, requireString, validateSignupRoles, validatePasswordResetRequest, validatePasswordReset } from './validate.js';
 import { audit } from './audit.js';
@@ -118,6 +119,8 @@ export function requireRole(ctx, ...roles) {
 
 export async function signup(env, req, body) {
   const v = validateSignup(body);
+  // Gate new registrations before duplicate-account lookup, password hashing or database writes.
+  await requireBetaInvitation(env, v.email, body.invite_code);
   // Only whitelisted fields are read; client-supplied roles/email_verified/age_verified_18/session flags are ignored (cf. PR #29).
   const signupRoles = validateSignupRoles(body.signup_roles);
   // Owner rule: gender is chosen at signup and can never be self-changed afterwards.

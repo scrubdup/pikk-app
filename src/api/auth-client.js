@@ -52,10 +52,10 @@ export const authApi = {
   me: () => request('/auth/me'),
   sessions: () => request('/auth/sessions'),
   revokeOtherSessions: password => request('/auth/sessions/revoke-others',{method:'POST',body:{password}}),
-  signup: ({ email, handle, displayName, password, signupRoles = ['member'], gender }) =>
+  signup: ({ email, handle, displayName, password, signupRoles = ['member'], gender, inviteCode }) =>
     request('/auth/signup', {
       method: 'POST',
-      body: { email, handle, display_name: displayName, password, signup_roles: signupRoles, ...(gender ? { gender } : {}) },
+      body: { email, handle, display_name: displayName, password, signup_roles: signupRoles, ...(gender ? { gender } : {}), ...(inviteCode ? { invite_code: inviteCode } : {}) },
     }),
   login: ({ email, password }) => request('/auth/login', { method: 'POST', body: { email, password } }),
   logout: () => request('/auth/logout', { method: 'POST', body: {} }),

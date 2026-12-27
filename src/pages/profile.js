@@ -164,6 +164,10 @@ export function renderProfile(route) {
         <div class="field"><label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" /></div>
         <div class="field"><label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="10" placeholder="10+ chars · a letter + a number" /></div>
         <div class="field"><label for="signupGender">Gender</label><select id="signupGender" required>${genderOptionsHtml()}</select><small class="muted">Chosen once at signup and cannot be changed later.</small></div>
+        <details id="signupBetaInvite">
+          <summary>Have a beta invitation?</summary>
+          <div class="field"><label for="signupInviteCode">Invitation code</label><input id="signupInviteCode" type="password" autocomplete="off" spellcheck="false" maxlength="43" /><small class="muted">Use the email address your private invitation was issued for.</small></div>
+        </details>
         ${renderSignupSecurityNotice()}
         <button class="btn primary block" id="signupAccountBtn">Create PIKK account</button>
       </div>
@@ -396,6 +400,7 @@ export function bindProfile(root) {
         handle: root.querySelector('#signupHandle')?.value?.trim(),
         email: root.querySelector('#signupEmail')?.value?.trim(),
         password: root.querySelector('#signupPassword')?.value || '',
+        inviteCode: root.querySelector('#signupInviteCode')?.value?.trim() || '',
       });
       if (!isAuthGenerationCurrent(signupGen)) return; // signed out / superseded while the signup was pending
       invalidateAuthProbes(); // probes started while the signup was pending may still carry the old cookie
@@ -404,6 +409,11 @@ export function bindProfile(root) {
       toast(result.user?.email_verified ? 'Account created' : 'Account created · email verification pending');
       refresh('#/profile');
     } catch (err) {
+      if (err?.code === 'beta_invite_required') {
+        const invite = root.querySelector('#signupBetaInvite');
+        if (invite) invite.open = true;
+        root.querySelector('#signupInviteCode')?.focus();
+      }
       toast(err?.message || 'Could not create account');
     }
   });
