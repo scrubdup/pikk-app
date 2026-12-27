@@ -8,6 +8,7 @@ export function renderGames() {
         <div>
           <p class="kicker">Play · Compete · Hang out</p>
           <div class="pikk-arcade-brand"><img src="${esc(arcadeArtSrc({ artwork: '/brand/pikk-logo-official.png' }))}" alt="PIKK" loading="eager" decoding="async"/><span>ARCADE</span></div>
+          <p class="pikk-arcade-release">Coming Soon</p>
           <p>15 original game concepts. Find your favorites, see the art, and follow their development.</p>
         </div>
         <span class="pikk-arcade-icon" aria-hidden="true">🎮</span>
@@ -35,7 +36,7 @@ export function renderGames() {
             <span class="pikk-arcade-players">♙ ${esc(game.players)} ${game.players==='1'?'Player':'Players'}</span>
             <p>${esc(game.description)}</p>
             <button type="button" class="pikk-arcade-view" data-game-preview="${index}" aria-label="View ${esc(game.name)} concept artwork full size">View artwork <span aria-hidden="true">↗</span></button>
-            ${game.href ? `<a class="pikk-arcade-action" href="${esc(game.href)}">View preview →</a>` : `<span class="pikk-arcade-action" aria-label="${esc(game.name)} coming soon">Coming Soon</span>`}
+            ${game.href ? `<a class="pikk-arcade-action" href="${esc(game.href)}">Coming Soon · View preview →</a>` : `<span class="pikk-arcade-action" aria-label="${esc(game.name)} coming soon">Coming Soon</span>`}
           </div>
         </article>`).join('')}
     </div>
