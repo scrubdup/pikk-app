@@ -388,3 +388,80 @@ html body #app .pikk-story-item > div {
 html body #tabbar.tabbar.tabbar-reshaped.tabbar-fit7 > a.tab-primary .tab-ico {
   box-shadow: inset 0 0 0 2px #328cff, 0 0 12px #287fff99 !important;
 }
+
+
+/* Phone story pages show complete, equally sized cards. The bevel is a frame,
+   rather than a mask on an image; every card keeps the same visible blue edge. */
+html body #app #home-app-goal .home-goal-slim-btn {
+  margin-inline-start:auto;
+  margin-inline-end:0;
+}
+html body #app #home-app-goal .home-goal-slim-label { flex:1 1 auto; min-width:0; }
+html body #app #home-app-goal .home-goal-slim-label strong { overflow-wrap:anywhere; }
+html body #app #home-app-goal .home-goal-slim-bar { flex:1 1 50px; min-width:24px; }
+
+html body #app #pikkHomeStoryRail {
+  --story-tile-width:calc((100% - 16px) / 3);
+  gap:8px;
+  padding-inline:0;
+  scroll-padding-inline:0;
+  align-items:flex-start;
+}
+@media (min-width:561px) {
+  html body #app #pikkHomeStoryRail { --story-tile-width:calc((100% - 24px) / 4); }
+}
+@media (min-width:900px) {
+  html body #app #pikkHomeStoryRail { --story-tile-width:calc((100% - 40px) / 6); }
+}
+@media (min-width:1200px) {
+  html body #app #pikkHomeStoryRail { --story-tile-width:calc((100% - 56px) / 8); }
+}
+html body #app #pikkHomeStoryRail > .pikk-home-circle {
+  flex:0 0 var(--story-tile-width);
+  width:var(--story-tile-width);
+  min-width:0;
+  max-width:none;
+  gap:5px;
+  scroll-snap-align:start;
+}
+html body #app #pikkHomeStoryRail .pikk-home-circle-ring {
+  flex:none;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  padding:0;
+  border:0;
+  box-sizing:border-box;
+  position:relative;
+  background:#278aff!important;
+}
+html body #app #pikkHomeStoryRail .pikk-home-circle-avatar {
+  position:absolute;
+  inset:3px;
+  width:auto;
+  height:auto;
+  box-sizing:border-box;
+  background:#080b12;
+  border:0;
+}
+html body #app #pikkHomeStoryRail .pikk-home-circle-ring > img {
+  inset:8px;
+  width:calc(100% - 16px);
+  height:calc(100% - 16px);
+  max-width:none;
+  object-fit:contain;
+  background:#080b12;
+}
+html body #app #pikkHomeStoryRail .pikk-home-circle > span:last-child {
+  min-height:2.5em;
+  max-height:2.5em;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-overflow:clip;
+  line-height:1.25;
+}
+html body #app #pikkHomeStoryRail .pikk-rail-tag { margin:0; text-align:center; }
+@media (max-width:360px) {
+  html body #app #home-app-goal .home-goal-slim-label strong { font-size:11px; }
+  html body #app #home-app-goal .home-goal-slim-btn { padding-inline:10px!important; }
+}
