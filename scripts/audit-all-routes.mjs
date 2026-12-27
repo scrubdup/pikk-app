@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 // Read-only guest UI review. No production API, payment, camera, microphone,
 // external embeds, sign-in, message sends, or actual publishing is invoked.
@@ -57,6 +57,50 @@ async function inspectStory(page) {
     }, [width,height]);
     assert.deepEqual(result, {w:width,h:height,fit:'contain',clip:'none',visible:true});
   }
+}
+async function inspectStoryPagination(page) {
+  const rail = page.locator('#pikkHomeStoryRail');
+  const get = () => rail.evaluate(el => {
+    const view = el.getBoundingClientRect();
+    const cards = [...el.querySelectorAll(':scope > .pikk-home-circle')];
+    const entries = cards.map((card,index)=>{
+      const r = card.getBoundingClientRect(), frame = card.querySelector('.pikk-home-circle-ring').getBoundingClientRect();
+      return {index,left:r.left,right:r.right,width:r.width,frameWidth:frame.width,frameHeight:frame.height};
+    });
+    return {left:el.scrollLeft,width:el.clientWidth,max:el.scrollWidth-el.clientWidth,
+      full:entries.filter(x=>x.left>=view.left-2&&x.right<=view.right+2).map(x=>x.index),
+      partial:entries.filter(x=>x.right>view.left+2&&x.left<view.right-2&&(x.left<view.left-2||x.right>view.right+2)).map(x=>x.index),
+      entries};
+  });
+  await rail.evaluate(el=>{el.scrollLeft=0;});
+  await page.waitForTimeout(130);
+  const initial = await get(), seen = new Set(initial.full);
+  const width = initial.entries[0].width;
+  assert.ok(initial.entries.length>6,'Story rail lacks later picks');
+  assert.ok(initial.entries.every(e=>Math.abs(e.width-width)<1.5 && Math.abs(e.frameWidth-e.frameHeight)<1.5 && Math.abs(e.frameWidth-width)<1.5),'All cards, including off-screen picks, must have the same square frame');
+  assert.deepEqual(initial.partial,[],'Initial row must not cut the next card in half');
+  const next=page.locator('[data-story-next]'), prev=page.locator('[data-story-prev]');
+  for(let i=0;i<initial.entries.length && !(await next.isDisabled());i++){
+    const before=(await get()).left;
+    await next.click();
+    await page.waitForFunction(old=>document.getElementById('pikkHomeStoryRail').scrollLeft>old+1,before,{timeout:5000});
+    await page.waitForTimeout(150);
+    const view=await get();
+    assert.deepEqual(view.partial,[],'Later story page has a clipped card: '+JSON.stringify(view.partial));
+    for(const index of view.full)seen.add(index);
+  }
+  assert.equal(seen.size,initial.entries.length,'Every story card must become completely visible via the arrows');
+  assert.ok(await next.isDisabled(),'Next should disable at the end');
+  for(let i=0;i<initial.entries.length && !(await prev.isDisabled());i++){
+    await prev.click();await page.waitForTimeout(160);
+  }
+  assert.ok((await get()).left<=2,'Previous should return to the start');
+  const donate=await page.locator('#home-app-goal').evaluate(el=>{
+    const p=el.getBoundingClientRect(), b=el.querySelector('.home-goal-slim-btn').getBoundingClientRect();
+    return {right:p.right-b.right,left:b.left-p.left};
+  });
+  assert.ok(donate.right>=0&&donate.right<18&&donate.left>0,'Donate should sit at the right inner edge');
+  assert.match(await page.locator('.pikk-ai-engine-note').first().textContent(),/INFINITY engine connection pending/i);
 }
 async function inspectPlayer(page) {
   const misplaced = await page.evaluate(() => {
@@ -140,7 +184,7 @@ try {
         assert.ok(!report.tabOverflow,'Bottom tab navigation overflows viewport');
         if (report.overflow>2) row.errors.push('Document horizontal overflow: '+report.overflow+'px');
         if (report.broken.length) row.observations.push({brokenLocalImages: report.broken});
-        if (path === '/home') { await inspectStory(page); await inspectPlayer(page); }
+        if (path === '/home') { await inspectStory(page); await inspectStoryPagination(page); await inspectPlayer(page); }
         if (path === '/games') await inspectGames(page);
       } catch (e) {
         row.errors.push(String(e.message));
@@ -159,6 +203,29 @@ try {
   await browser.close();
   await writeFile(folder+'/audit.json',JSON.stringify({ routes:routes.length, routeViewportPairs:rows.length, rows },null,2));
 }
+// iPhone screenshots exposed a case Chromium alone could not cover. Check actual
+// WebKit layout, complete story pages and Donate placement at iPhone-like widths.
+const safari=await webkit.launch({headless:true});
+try {
+  for(const width of [320,390,430]){
+    const context=await safari.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    await context.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      return url.origin===new URL(base).origin||['data:','blob:'].includes(url.protocol)?route.continue():route.abort();
+    });
+    const page=await context.newPage();
+    await page.goto(base+'#/home',{waitUntil:'domcontentloaded'});
+    await page.locator('#pikkHomeStoryRail').waitFor({state:'visible',timeout:20000});
+    await page.locator('#splash').waitFor({state:'hidden',timeout:15000});
+    await inspectStory(page);
+    await inspectStoryPagination(page);
+    await inspectPlayer(page);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:folder+'/webkit-home-'+width+'.png',animations:'disabled',timeout:10000});
+    console.log('WebKit Home '+width+'px: PASS (all story pages, Donate, player, INFINITY identity)');
+    await context.close();
+  }
+} finally {await safari.close();}
 const failed = rows.filter(r=>r.errors.length);
 console.log('Audited '+rows.length+' guest route/viewport pairs; '+failed.length+' failed; '+rows.filter(r=>r.brokenLocalImages.length).length+' have local image observations.');
 assert.equal(failed.length,0,failed.map(r=>r.viewport+' '+r.route+': '+r.errors.join('; ')).join('\n'));
