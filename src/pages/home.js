@@ -762,12 +762,6 @@ export function renderHome() {
 }
 
 export function bindHome(root) {
-  // A failed external thumbnail must leave the existing letter/avatar, not a broken image.
-  root.querySelectorAll('#pikkHomeStoryRail .pikk-home-circle-ring > img').forEach(img => {
-    const failed = () => { img.dataset.storyImageFailed = 'true'; };
-    img.addEventListener('error', failed, { once: true });
-    if (img.complete && !img.naturalWidth) failed();
-  });
   root.querySelectorAll('[data-daily-debate-share]').forEach(button => button.addEventListener('click', async () => {
     const text = button.dataset.dailyDebateShare;
     const url = new URL(button.dataset.debateHref, location.href).href;
@@ -875,9 +869,14 @@ export function bindHome(root) {
   bindRoomShelf(root);
   const rail = root.querySelector('#pikkHomeStoryRail');
   if (rail) {
-    for (const img of rail.querySelectorAll('.pikk-home-circle-ring img')) {
-      img.addEventListener('error', () => img.remove(), { once: true });
-      if (img.complete && !img.naturalWidth) img.remove();
+    // Keep the image node and its fallback avatar; a blocked thumbnail must not
+    // destroy the rail's artwork structure or display a broken image icon.
+    for (const img of rail.querySelectorAll('.pikk-home-circle-ring > img')) {
+      const failed = () => { img.dataset.storyImageFailed = 'true'; };
+      const loaded = () => { delete img.dataset.storyImageFailed; };
+      img.addEventListener('error', failed);
+      img.addEventListener('load', loaded);
+      if (img.complete && !img.naturalWidth) failed();
     }
     const prev = root.querySelector('[data-story-prev]'), next = root.querySelector('[data-story-next]');
     const update = () => { prev.disabled = rail.scrollLeft <= 1; next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2; };
