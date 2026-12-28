@@ -1,0 +1,11 @@
+name = "pikk-infinity-public-relay"
+main = "index.mjs"
+compatibility_date = "2026-10-25"
+workers_dev = false
+preview_urls = false
+[vars]
+PUBLIC_INFERENCE_ENABLED = "false"
+[observability]
+enabled = false
+# UPSTREAM_ORIGIN is the dedicated Access-protected HTTPS origin.
+# Set PUBLIC_INFERENCE_TOKEN, CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET as secrets.
