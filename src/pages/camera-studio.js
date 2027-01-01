@@ -15,6 +15,16 @@ const EFFECTS = Object.freeze({
  daylightPop: ['Daylight Pop', 'brightness(1.12) contrast(1.08) saturate(1.32)'],
  violetFlash: ['Violet Flash', 'hue-rotate(55deg) saturate(1.45) contrast(1.1)'],
  fadedSummer: ['Faded Summer', 'sepia(.35) brightness(1.15) contrast(.79)'],
+ inkPaper: ['Ink on Paper', 'grayscale(1) brightness(1.12) contrast(1.55)'],
+ graphiteWash: ['Graphite Wash', 'grayscale(1) contrast(.78) brightness(.92)'],
+ silverNegative: ['Silver Negative', 'grayscale(1) invert(1) contrast(1.18)'],
+ tidalGlass: ['Tidal Glass', 'sepia(.35) hue-rotate(130deg) saturate(.82) contrast(1.08)'],
+ orchardSlide: ['Orchard Slide', 'hue-rotate(-24deg) saturate(1.24) brightness(1.05)'],
+ amberNegative: ['Amber Negative', 'invert(1) grayscale(1) sepia(.76) contrast(1.23)'],
+ windowBounce: ['Window Bounce', 'brightness(1.06) saturate(1.03)'],
+ shadeLift: ['Shade Lift', 'contrast(.94) brightness(1.11) saturate(.98)'],
+ studioNeutral: ['Studio Neutral', 'brightness(1.02) contrast(1.06) saturate(.85)'],
+ warmReflector: ['Warm Reflector', 'sepia(.08) brightness(1.04) saturate(1.04)'],
 });
 const filterFor = mode => EFFECTS[mode]?.[1] || 'none';
 const effectOptions = Object.entries(EFFECTS).map(([id, [label]]) =>
